@@ -146,58 +146,7 @@
     @yield('content')
 </main>
 
-<footer class="site-footer" id="bulten">
-    <div class="wrap">
-        <div class="foot">
-            <div>
-                <span class="label">{{ __('site.newsletter.label') }}</span>
-                <h3>{{ emphasis(tr(setting('contact.newsletter_heading')) ?: __('site.newsletter.heading')) }}</h3>
-                @if (session('subscribed'))
-                    <p class="serif" style="margin-top:24px;font-size:22px;font-style:italic">{{ __('site.newsletter.done') }}</p>
-                @else
-                    <form class="news-form" method="post" action="{{ lroute('newsletter.subscribe') }}">
-                        @csrf
-                        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-                        <div class="line">
-                            <label for="nl-email" class="visually-hidden">{{ __('site.form.email') }}</label>
-                            <input id="nl-email" type="email" name="email" required placeholder="{{ __('site.newsletter.placeholder') }}" value="{{ old('email') }}">
-                            <button type="submit">{{ __('site.newsletter.button') }}</button>
-                        </div>
-                        <label class="check"><input type="checkbox" name="consent" value="1" required> <span>{{ __('site.newsletter.consent') }}</span></label>
-                        @error('email', 'newsletter') <p class="field"><span class="err">{{ $message }}</span></p> @enderror
-                    </form>
-                @endif
-            </div>
-            <div>
-                <span class="label">{{ __('site.contact_col') }}</span>
-                <ul>
-                    @foreach ($footerMenu as $item)
-                        <li><a class="ulink" href="{{ $item->href() }}">{{ $item->t('label') }}</a></li>
-                    @endforeach
-                    @if ($email = setting('contact.email'))
-                        <li><a class="ulink" href="mailto:{{ $email }}">{{ $email }}</a></li>
-                    @endif
-                </ul>
-            </div>
-            <div>
-                <span class="label">{{ __('site.follow') }}</span>
-                <ul>
-                    @foreach ($socials as $s)
-                        <li><a class="ulink" href="{{ $s['url'] }}" target="_blank" rel="noopener me">{{ $s['label'] ?: \Illuminate\Support\Str::headline($s['platform']) }}</a></li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-        <div class="colo">
-            <i>{{ tr(setting('general.colophon')) ?: 'Bu sayfa Cormorant Garamond ve Inter harfleriyle dizilmiştir.' }}</i>
-            <nav aria-label="Yasal">
-                <a href="{{ lroute('privacy') }}">{{ __('site.privacy') }}</a>
-                <a href="{{ lroute('cookies') }}">{{ __('site.cookie_policy') }}</a>
-            </nav>
-            <span>© {{ now()->year }} {{ $siteName }}</span>
-        </div>
-    </div>
-</footer>
+@include('partials.footer')
 
 <div class="cookie" id="cookie" role="region" aria-label="Çerez">
     <p>{{ tr(setting('legal.cookie_banner')) ?: __('site.cookie.text') }}</p>

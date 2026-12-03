@@ -112,6 +112,17 @@ return [
     'unsubscribed_text' => 'You will no longer receive the newsletter. You can subscribe again at any time.',
 
     'follow' => 'Follow',
+    'footer' => [
+        'motto' => 'The *open* notebook of a life spent among books.',
+        'seal' => 'EX LIBRIS · :name · ISTANBUL · ',
+        'back_top' => 'Back to top',
+        'explore' => 'Explore',
+        'imprints' => 'Destek Media Group imprints',
+        'colophon' => 'This page is set in Cormorant Garamond and Inter.',
+        'legal' => 'Legal',
+        'sitemap' => 'Sitemap',
+        'rights' => 'All rights reserved',
+    ],
     'contact_col' => 'Contact',
     'cookie' => [
         'text' => 'This site uses only essential cookies and, with your consent, visit statistics.',

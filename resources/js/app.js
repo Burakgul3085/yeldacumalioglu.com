@@ -192,3 +192,9 @@ if (consent === 'all') loadAnalytics();
 if (!consent && cookie) setTimeout(() => cookie.classList.add('show'), 1500);
 cookie?.querySelector('[data-accept]')?.addEventListener('click', () => { store.set('yc-consent', 'all'); cookie.classList.remove('show'); loadAnalytics(); });
 cookie?.querySelector('[data-decline]')?.addEventListener('click', () => { store.set('yc-consent', 'essential'); cookie.classList.remove('show'); });
+
+// Footer: başa dön
+document.querySelectorAll('[data-to-top]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}));

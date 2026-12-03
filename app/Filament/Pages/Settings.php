@@ -43,7 +43,7 @@ class Settings extends Page
 
     protected static ?string $slug = 'ayarlar';
 
-    public const GROUPS = ['general', 'media', 'contact', 'social', 'seo', 'appearance', 'legal'];
+    public const GROUPS = ['general', 'media', 'contact', 'social', 'footer', 'seo', 'appearance', 'legal'];
 
     public ?array $data = [];
 
@@ -119,8 +119,18 @@ class Settings extends Page
                     Repeater::make('social.accounts')->hiddenLabel()->schema([
                         Select::make('platform')->label('Platform')->options(\App\Filament\Resources\Imprints\ImprintResource::platforms())->required(),
                         TextInput::make('label')->label('Görünen ad')->placeholder('Instagram'),
+                        TextInput::make('handle')->label('Kullanıcı adı')->placeholder('@yeldac7')->helperText('Boş bırakılırsa adresten üretilir.'),
                         TextInput::make('url')->label('Adres')->url()->required(),
-                    ])->columns(3)->reorderable()->defaultItems(0)->addActionLabel('Hesap ekle'),
+                    ])->columns(4)->reorderable()->defaultItems(0)->addActionLabel('Hesap ekle'),
+                ]),
+                Tab::make('Alt bilgi')->icon('heroicon-o-bars-3-bottom-left')->schema([
+                    Localized::tabs(fn (string $l) => [
+                        TextInput::make("footer.motto.{$l}")->label('Kapanış cümlesi')
+                            ->placeholder('Kitaplarla geçen bir ömrün *açık* defteri.')->helperText('*kelime* vurgulu (italik, renkli) görünür.'),
+                        TextInput::make("footer.seal.{$l}")->label('Mühür yazısı (dairesel)')->placeholder('EX LIBRIS · YELDA CUMALIOĞLU · İSTANBUL · '),
+                        TextInput::make("footer.imprints_label.{$l}")->label('Yayınevleri şeridi başlığı')->placeholder('Destek Medya Grubu yayınevleri'),
+                    ], 'footer'),
+                    Toggle::make('footer.show_imprints')->label('Yayınevleri şeridini göster')->default(true),
                 ]),
                 Tab::make('SEO ve analiz')->icon('heroicon-o-magnifying-glass')->schema([
                     Localized::tabs(fn (string $l) => [

@@ -66,7 +66,8 @@ class ContentSeeder extends Seeder
             ],
         ]);
         Setting::put('social', ['accounts' => [
-            ['platform' => 'x', 'label' => 'X', 'url' => 'https://x.com/yeldac'],
+            ['platform' => 'instagram', 'label' => 'Instagram', 'handle' => '@yeldac7', 'url' => 'https://www.instagram.com/yeldac7/'],
+            ['platform' => 'linkedin', 'label' => 'LinkedIn', 'handle' => 'Yelda Cumalıoğlu', 'url' => 'https://tr.linkedin.com/in/yelda-cumalioglu-34501212'],
         ]]);
         Setting::put('seo', [
             'title' => ['tr' => 'Yelda Cumalıoğlu — Yayıncı ve Yazar', 'en' => 'Yelda Cumalıoğlu — Publisher and Author'],

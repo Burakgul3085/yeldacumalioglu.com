@@ -31,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
             $view->with([
                 'headerMenu' => rescue(fn () => MenuItem::tree('header'), collect(), false),
                 'footerMenu' => rescue(fn () => MenuItem::tree('footer'), collect(), false),
+                'footerImprints' => rescue(fn () => \App\Models\Imprint::active()->get(['id', 'name', 'slug', 'color']), collect(), false),
             ]);
         });
     }

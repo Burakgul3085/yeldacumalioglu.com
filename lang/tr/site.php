@@ -113,6 +113,17 @@ return [
     'unsubscribed_text' => 'Artık bülten almayacaksınız. Dilediğiniz zaman yeniden abone olabilirsiniz.',
 
     'follow' => 'Takip',
+    'footer' => [
+        'motto' => 'Kitaplarla geçen bir ömrün *açık* defteri.',
+        'seal' => 'EX LIBRIS · :name · İSTANBUL · ',
+        'back_top' => 'Başa dön',
+        'explore' => 'Keşfet',
+        'imprints' => 'Destek Medya Grubu yayınevleri',
+        'colophon' => 'Bu sayfa Cormorant Garamond ve Inter harfleriyle dizilmiştir.',
+        'legal' => 'Yasal',
+        'sitemap' => 'Site haritası',
+        'rights' => 'Tüm hakları saklıdır',
+    ],
     'contact_col' => 'İletişim',
     'cookie' => [
         'text' => 'Bu site, deneyiminizi iyileştirmek için yalnızca zorunlu çerezleri ve onay vermeniz halinde ziyaret istatistiklerini kullanır.',

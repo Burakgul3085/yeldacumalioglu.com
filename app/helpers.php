@@ -87,3 +87,20 @@ if (! function_exists('storage_url')) {
         return $path ? \Illuminate\Support\Facades\Storage::disk('public')->url($path) : null;
     }
 }
+
+if (! function_exists('social_handle')) {
+    /**
+     * Sosyal medya adresinden okunur bir kullanıcı adı üretir:
+     * instagram.com/yeldac7 → @yeldac7 · linkedin.com/in/ad-soyad-123 → in/ad-soyad-123
+     */
+    function social_handle(?string $url): string
+    {
+        $path = trim((string) parse_url((string) $url, PHP_URL_PATH), '/');
+        if ($path === '') {
+            return (string) preg_replace('/^www\./', '', (string) parse_url((string) $url, PHP_URL_HOST));
+        }
+        $host = (string) parse_url((string) $url, PHP_URL_HOST);
+
+        return str_contains($host, 'linkedin.') ? $path : '@'.ltrim(explode('/', $path)[0], '@');
+    }
+}
