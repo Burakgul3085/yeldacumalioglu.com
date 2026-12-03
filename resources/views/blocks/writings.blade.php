@@ -8,7 +8,7 @@
     <section class="section" @if ($anchor) id="{{ $anchor }}" @endif>
         <div class="wrap">
             <x-sec-head :heading="tr($data['heading'] ?? null)" :number="$number" />
-            <div class="pen">
+            <div @class(['pen', 'no-essays' => $posts->isEmpty()])>
                 @foreach ($books as $book)
                     <x-book-card :book="$book" :meta="collect([$book->imprint?->name, $book->published_on?->year])->filter()->join(' · ')" />
                 @endforeach

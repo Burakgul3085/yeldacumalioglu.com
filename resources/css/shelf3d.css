@@ -4,10 +4,10 @@
    yaldız bantlar ve varak baskı. Seçilen kitap raftan çekilip kapağını gösterir.
    ========================================================================== */
 
-.shelf-wrap { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(30px, 6vw, 100px); align-items: end; }
+.shelf-wrap { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(30px, 6vw, 100px); align-items: start; }
 
 /* Sahne ve ışık */
-.shelf-scene { position: relative; perspective: 2200px; perspective-origin: 30% 18%; padding: 70px 0 0 0; isolation: isolate;
+.shelf-scene { position: relative; perspective: 2200px; perspective-origin: 30% 18%; padding: 20px 0 0 0; isolation: isolate;
     --rx: -3deg; --ry: -9deg; --lx: 30%; --ly: 42%; }
 .shelf-light { position: absolute; inset: 0 -40px 0 -20px; z-index: 3; pointer-events: none; mix-blend-mode: soft-light; opacity: .8;
     -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent); mask-image: radial-gradient(closest-side, #000 55%, transparent);
@@ -16,7 +16,7 @@
 :root[data-theme="dark"] .shelf-light { mix-blend-mode: screen; opacity: .5;
     background: radial-gradient(42% 48% at var(--lx) var(--ly), rgba(255, 214, 150, .3), rgba(255, 214, 150, 0) 100%); }
 
-.shelf3d { position: relative; z-index: 2; display: flex; align-items: flex-end; gap: 6px; height: 460px; padding: 0 0 0 clamp(30px, 3.4vw, 54px);
+.shelf3d { position: relative; z-index: 2; display: flex; align-items: flex-end; gap: 6px; height: 440px; padding: 0 0 0 clamp(30px, 3.4vw, 54px);
     transform-style: preserve-3d; transform-origin: 50% 100%;
     transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 1.4s var(--ease); }
 
@@ -118,7 +118,7 @@
 :root[data-theme="dark"] .shelf-board i { background: #1C1F28; box-shadow: inset 0 1px 0 rgba(217, 183, 122, .35), 0 22px 34px -18px rgba(0, 0, 0, .9); }
 
 /* Sağ panel */
-.imprint-card { min-height: 360px; perspective: 1200px; }
+.imprint-card { min-height: 360px; perspective: 1200px; padding-top: 38px; }
 .imprint-card [data-panel][hidden] { display: none; }
 .imprint-card [data-panel].on { animation: pageturn .85s var(--ease); transform-origin: 0 50%; }
 @keyframes pageturn { from { opacity: 0; transform: rotateY(-16deg) translateX(18px); } }
@@ -159,14 +159,15 @@
 @media (max-width: 1180px) { .shelf3d { gap: 5px; } }
 @media (max-width: 1000px) {
     .shelf-wrap { grid-template-columns: 1fr; }
-    .shelf-scene { overflow-x: auto; overflow-y: hidden; padding: 70px 0 0 10px; scrollbar-width: none; }
+    .shelf-scene { overflow-x: auto; overflow-y: hidden; padding: 24px 0 0 10px; scrollbar-width: none; }
+    .imprint-card { padding-top: 10px; }
     .shelf-scene::-webkit-scrollbar { display: none; }
     .shelf3d { height: 400px; width: max-content; padding-right: 40px; zoom: .78; }
     .shelf-board { width: max-content; min-width: 100%; }
     .shelf-hint { display: none; }
 }
 @media (max-width: 700px) {
-    .shelf-scene { padding-top: 40px; margin: 0 calc(var(--gutter) * -1); padding-left: var(--gutter); }
+    .shelf-scene { padding-top: 10px; margin: 0 calc(var(--gutter) * -1); padding-left: var(--gutter); }
     .shelf3d { zoom: .56; height: 470px; }
     .shelf-board { zoom: .56; }
     .shelf-picks ul { gap: 16px; }

@@ -154,6 +154,15 @@ class ContentSeeder extends Seeder
         }
     }
 
+    public static function attachCover(Book $book): void
+    {
+        // Gerçek kapak taramaları: assets/books/{slug}.jpg
+        $file = database_path("seeders/assets/books/{$book->slug}.jpg");
+        if (is_file($file) && ! $book->hasMedia('cover')) {
+            $book->copyMedia($file)->usingName($book->title)->toMediaCollection('cover');
+        }
+    }
+
     protected function timeline(): void
     {
         $rows = [
@@ -187,16 +196,17 @@ class ContentSeeder extends Seeder
 
         $b1 = Book::create([
             'title' => 'Yüzünü Güneşe Çevirenler', 'is_own' => true, 'published_on' => '2005-11-09', 'page_count' => 153,
-            'cover_color' => '#6E1A1F', 'format' => 'Roman',
+            'cover_color' => '#E6E0D2', 'format' => 'Roman',
             'description' => ['tr' => '<p>Yelda Cumalıoğlu\'nun ilk romanı (Piramit Yayıncılık, 2005).</p>', 'en' => '<p>Yelda Cumalıoğlu\'s first novel (Piramit, 2005).</p>'],
         ]);
         $b2 = Book::create([
             'title' => 'Aşkolsun', 'is_own' => true, 'imprint_id' => $destek?->id, 'published_on' => '2013-10-10', 'page_count' => 280,
-            'cover_color' => '#1E2A3A', 'format' => 'Roman',
+            'cover_color' => '#2A2A31', 'format' => 'Roman',
             'description' => ['tr' => '<p>Yelda Cumalıoğlu\'nun ikinci kitabı (Destek Yayınları, 2013).</p>', 'en' => '<p>Yelda Cumalıoğlu\'s second book (Destek, 2013).</p>'],
         ]);
         foreach ([$b1, $b2] as $b) {
             $b->contributors()->create(['person_id' => $yelda->id, 'role' => 'author']);
+            self::attachCover($b);
         }
     }
 

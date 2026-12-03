@@ -11,6 +11,7 @@
 @import '@fontsource/cormorant-garamond/500-italic.css';
 @import '@fontsource-variable/inter';
 @import './shelf3d.css';
+@import './book3d.css';
 
 :root {
     --paper: #F3EEE4; --paper-2: #EAE2D2; --ink: #17130F; --ink-soft: #4A433A; --muted: #847969;
@@ -194,20 +195,17 @@ h1 em, h2 em, h3 em, .display em { color: var(--accent); }
 .qdots button.on::after { opacity: 1; background: var(--gold); }
 
 /* ---------- Kitaplar ---------- */
-.book { perspective: 1200px; display: block; }
 .cover { aspect-ratio: 2/3; position: relative; transform-style: preserve-3d; transition: transform .9s var(--ease); box-shadow: 20px 24px 50px -20px rgba(0, 0, 0, .4); background: var(--paper-2); overflow: hidden; }
-.book:hover .cover { transform: rotateY(-18deg) translateX(8px); }
 .cover img { width: 100%; height: 100%; object-fit: cover; }
 .cover::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 14px; z-index: 2; background: linear-gradient(90deg, rgba(0, 0, 0, .22), transparent); }
 .cover .face { position: absolute; inset: 0; padding: 30px 24px; display: flex; flex-direction: column; justify-content: space-between; }
 .cover .face h5 { font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.05; font-style: italic; }
 .cover .face small { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; }
-.book .cap { margin-top: 22px; }
-.book .cap b { font-family: var(--serif); font-size: 22px; font-weight: 500; display: block; line-height: 1.2; }
-.book .cap span { font-size: 13px; color: var(--muted); }
 .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: clamp(30px, 4vw, 56px) clamp(22px, 3vw, 40px); }
 
-.pen { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: clamp(24px, 4vw, 60px); }
+.pen { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: clamp(24px, 4vw, 60px); align-items: start; }
+.pen .book { max-width: 380px; }
+.pen.no-essays { grid-template-columns: repeat(2, minmax(0, 360px)); gap: clamp(40px, 8vw, 140px); }
 .essay-list { border-top: 1px solid var(--ink); padding-top: 22px; }
 .essay-list a { display: block; padding: 20px 0; border-bottom: 1px solid var(--rule); transition: padding .4s var(--ease); }
 .essay-list a:hover { padding-left: 12px; }
