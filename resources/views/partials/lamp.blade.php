@@ -22,7 +22,7 @@
             <radialGradient id="lmp-bulb" cx=".5" cy=".5" r=".5">
                 <stop offset="0" stop-color="#FFFBEF"/><stop offset=".35" stop-color="#FFE3A6"/><stop offset="1" stop-color="#FFC56E" stop-opacity="0"/>
             </radialGradient>
-            <filter id="lmp-soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter>
+            <radialGradient id="lmp-halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD08A" stop-opacity=".75"/><stop offset=".45" stop-color="#FFC778" stop-opacity=".3"/><stop offset="1" stop-color="#FFC070" stop-opacity="0"/></radialGradient>
             <filter id="lmp-shadow" x="-30%" y="-300%" width="160%" height="700%"><feGaussianBlur stdDeviation="6"/></filter>
         </defs>
 
@@ -42,7 +42,7 @@
 
         {{-- başlık (pileli kumaş), söze doğru eğik --}}
         <g transform="translate(190 122) rotate(-28)">
-            <ellipse class="lamp-halo" cx="0" cy="98" rx="86" ry="34" fill="#FFD08A" filter="url(#lmp-soft)"/>
+            <ellipse class="lamp-halo" cx="0" cy="98" rx="120" ry="58" fill="url(#lmp-halo)"/>
             <ellipse cx="0" cy="88" rx="58" ry="10" fill="#3A2A12" opacity=".55"/>
             <path class="lamp-fabric" d="M-26 0 L26 0 L58 88 L-58 88 Z" fill="url(#lmp-fabric)"/>
             <g stroke="#7A6038" stroke-opacity=".28" stroke-width=".9">
@@ -50,7 +50,7 @@
                     <line x1="{{ -26 + $p * 52 / 9 }}" y1="1" x2="{{ -58 + $p * 116 / 9 }}" y2="87"/>
                 @endfor
             </g>
-            <path class="lamp-inner" d="M-26 0 L26 0 L58 88 L-58 88 Z" fill="#FFB75E" opacity=".0"/>
+            <path class="lamp-shade-dark" d="M-26 0 L26 0 L58 88 L-58 88 Z" fill="#140E06"/>
             <line x1="-26" y1="0" x2="26" y2="0" stroke="url(#lmp-brass)" stroke-width="2.4" stroke-linecap="round"/>
             <ellipse class="lamp-bulb" cx="0" cy="89" rx="57" ry="9.5" fill="url(#lmp-bulb)"/>
             <path d="M-58 88 L58 88" stroke="url(#lmp-brass)" stroke-width="2.6" stroke-linecap="round"/>

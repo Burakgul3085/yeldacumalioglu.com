@@ -204,7 +204,6 @@ document.querySelectorAll('[data-lamp]').forEach((sec) => {
     const mouth = sec.querySelector('.lamp-mouth');
     const cord = sec.querySelector('.lamp-cord');
     const right = sec.classList.contains('lamp-right');
-    const KEY = 'yc-lamp';
     let raf = 0;
 
     // Kelimeleri tek tek sarar ki her biri kendi ışığını alsın
@@ -259,42 +258,25 @@ document.querySelectorAll('[data-lamp]').forEach((sec) => {
     };
     const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(layout); };
 
-    const flicker = () => {
-        if (reduced || sec.classList.contains('lamp-off')) return;
-        sec.classList.remove('lamp-flicker');
-        void sec.offsetWidth;
-        sec.classList.add('lamp-flicker');
-        setTimeout(() => sec.classList.remove('lamp-flicker'), 750);
-    };
-
-    // Söz değişince alıntı bloğu bunu çağırır
-    sec.lampRelight = (changed) => {
+    // Söz değişince alıntı bloğu bunu çağırır: kelimeleri sarar, ışığı yeniden hesaplar
+    sec.lampRelight = () => {
         const bq = sec.querySelector('blockquote');
         if (bq) wrapWords(bq);
-        const mark = sec.querySelector('.mark');
-        mark?.classList.add('lw');
-        if (changed) flicker();
-        schedule();
+        sec.querySelector('.mark')?.classList.add('lw');
+        layout();
     };
 
-    const setOn = (on, save) => {
-        sec.classList.toggle('lamp-off', !on);
-        cord?.setAttribute('aria-pressed', String(on));
-        if (save) { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) { /* depolama kapalı */ } }
-    };
-    try { if (localStorage.getItem(KEY) === '0') setOn(false); } catch (e) { /* depolama kapalı */ }
-
+    // Çekme ipi: anında aç/kapat. Her sayfa açılışında lamba yanık başlar.
     cord?.addEventListener('click', () => {
         lamp.classList.add('pull');
-        setTimeout(() => lamp.classList.remove('pull'), 380);
-        const on = sec.classList.contains('lamp-off');
-        setTimeout(() => { setOn(on, true); if (on) flicker(); }, 160);
+        setTimeout(() => lamp.classList.remove('pull'), 360);
+        const on = sec.classList.toggle('lamp-off') === false;
+        cord.setAttribute('aria-pressed', String(on));
     });
-
     window.addEventListener('resize', schedule, { passive: true });
     document.fonts?.ready.then(schedule);
     if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(sec);
-    sec.lampRelight(false);
+    sec.lampRelight();
 });
 /* ---------- Dönen alıntılar ---------- */
 document.querySelectorAll('[data-quotes]').forEach((box) => {
@@ -305,14 +287,31 @@ document.querySelectorAll('[data-quotes]').forEach((box) => {
     const dots = box.querySelector('.qdots');
     const interval = (parseInt(box.dataset.interval, 10) || 7) * 1000;
     let i = 0, timer;
-    const set = (n, user) => {
-        i = n;
+    const lampSec = box.closest('[data-lamp]');
+    let swap = 0;
+    const render = (n) => {
         bq.innerHTML = items[n].html;
         cite.textContent = items[n].cite;
-        box.closest('[data-lamp]')?.lampRelight?.(user !== undefined || timer !== undefined);
-        if (!reduced) bq.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.2,.7,.1,1)' });
+        lampSec?.lampRelight?.();
+    };
+    const set = (n, user, first) => {
+        i = n;
         dots?.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === n));
         if (user) { clearInterval(timer); start(); }
+        if (first) { render(n); return; }
+        if (lampSec) {
+            // Abajur: ışık yavaşça kısılır, söz kaybolur → yeni söz gelir, ışık yavaşça açılır
+            const token = ++swap;
+            lampSec.classList.add('lamp-dim');
+            setTimeout(() => {
+                if (token !== swap) return;
+                render(n);
+                requestAnimationFrame(() => requestAnimationFrame(() => { if (token === swap) lampSec.classList.remove('lamp-dim'); }));
+            }, reduced ? 200 : 850);
+            return;
+        }
+        render(n);
+        if (!reduced) bq.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.2,.7,.1,1)' });
     };
     const start = () => { if (items.length > 1 && !reduced) timer = setInterval(() => set((i + 1) % items.length), interval); };
     if (dots && items.length > 1) {
@@ -324,7 +323,7 @@ document.querySelectorAll('[data-quotes]').forEach((box) => {
             dots.appendChild(b);
         });
     }
-    set(0);
+    set(0, false, true);
     start();
 });
 
