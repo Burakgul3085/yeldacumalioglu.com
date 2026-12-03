@@ -10,6 +10,7 @@
 @import '@fontsource/cormorant-garamond/500.css';
 @import '@fontsource/cormorant-garamond/500-italic.css';
 @import '@fontsource-variable/inter';
+@import './shelf3d.css';
 
 :root {
     --paper: #F3EEE4; --paper-2: #EAE2D2; --ink: #17130F; --ink-soft: #4A433A; --muted: #847969;
@@ -30,7 +31,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; }
 body {
     background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.65;
     -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden;
@@ -167,25 +168,7 @@ h1 em, h2 em, h3 em, .display em { color: var(--accent); }
 .colophon strong { display: block; font-family: var(--serif); font-weight: 300; font-size: clamp(46px, 5.2vw, 84px); line-height: 1; font-variant-numeric: lining-nums; }
 .colophon p { margin-top: 14px; font-size: 14px; color: var(--ink-soft); max-width: 230px; }
 
-/* ---------- Raf ---------- */
-.shelf-wrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(30px, 6vw, 100px); align-items: end; }
-.shelf { display: flex; align-items: flex-end; gap: 6px; height: 440px; border-bottom: 10px solid var(--ink); }
-.spine { position: relative; flex: 0 0 62px; border-radius: 2px 2px 0 0; cursor: pointer; border: 0; transition: transform .6s var(--ease), box-shadow .6s;
-    display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 0 16px;
-    box-shadow: inset -6px 0 10px rgba(0, 0, 0, .18), inset 3px 0 0 rgba(255, 255, 255, .08); }
-.spine::before, .spine::after { content: ""; position: absolute; left: 8px; right: 8px; height: 1px; background: currentColor; opacity: .45; }
-.spine::before { top: 52px; } .spine::after { bottom: 52px; }
-.spine span { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--serif); font-size: 21px; letter-spacing: .06em; white-space: nowrap; }
-.spine small { font-size: 9px; letter-spacing: .2em; font-family: var(--sans); }
-.spine:hover, .spine.active, .spine:focus-visible { transform: translateY(-34px); box-shadow: inset -6px 0 10px rgba(0, 0, 0, .18), 0 24px 40px -18px rgba(0, 0, 0, .45); outline: none; }
-.imprint-card { min-height: 320px; }
-.imprint-card [data-panel] { display: none; }
-.imprint-card [data-panel].on { display: block; animation: icin .7s var(--ease); }
-.imprint-card h3 { font-family: var(--serif); font-weight: 300; font-size: clamp(44px, 4.6vw, 70px); line-height: 1; margin: 14px 0 22px; }
-.imprint-card .desc { font-size: 16px; color: var(--ink-soft); max-width: 460px; }
-.meta-row { display: flex; gap: 34px; margin-top: 30px; flex-wrap: wrap; }
-.meta-row span { display: block; }
-.meta-row b { font-family: var(--serif); font-size: 22px; font-weight: 400; }
+/* ---------- Raf: resources/css/shelf3d.css ---------- */
 @keyframes icin { from { opacity: 0; transform: translateY(12px); } }
 
 /* ---------- Hikâye ---------- */
@@ -494,13 +477,10 @@ a.press-row:hover { background: color-mix(in srgb, var(--paper-2) 60%, transpare
     .nav, .tools .lang { display: none; }
     .menu-btn { display: grid; }
     .hero { grid-template-columns: 1fr; padding-top: 150px; }
-    .portrait { justify-self: start; max-width: 360px; margin: 20px 0 80px 30px; }
+    .portrait { justify-self: start; max-width: min(360px, calc(100% - 26px)); margin: 20px 0 80px 0; }
     .colophon { grid-template-columns: 1fr 1fr; }
     .colophon > div:nth-child(2n) { border-right: 0; }
     .colophon > div:nth-child(2n+1) { padding-left: 0; }
-    .shelf-wrap { grid-template-columns: 1fr; }
-    .shelf { height: 360px; overflow-x: auto; overflow-y: visible; padding-top: 40px; }
-    .spine { flex-basis: 50px; } .spine span { font-size: 17px; }
     .story { grid-template-columns: 1fr; }
     .chapter, .chapter + .chapter { border-right: 0; border-bottom: 1px solid var(--rule); padding: 26px 0; }
     .pen { grid-template-columns: 1fr 1fr; } .pen .essay-list { grid-column: 1 / -1; }

@@ -112,22 +112,92 @@ document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
     });
 });
 
-/* ---------- Kitap rafı ---------- */
+/* ---------- 3D kitap rafı ---------- */
 document.querySelectorAll('[data-shelf]').forEach((wrap) => {
-    const spines = wrap.querySelectorAll('.spine');
-    const panels = wrap.querySelectorAll('[data-panel]');
-    const show = (i) => {
-        spines.forEach((s, j) => { s.classList.toggle('active', j === i); s.setAttribute('aria-selected', j === i); });
-        panels.forEach((p, j) => p.classList.toggle('on', j === i));
+    const books = [...wrap.querySelectorAll('.book3d')];
+    const panels = [...wrap.querySelectorAll('[data-panel]')];
+    const scene = wrap.querySelector('[data-shelf-scene]');
+    const current = wrap.querySelector('[data-shelf-current]');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const delay = Number(wrap.dataset.autoplay || 0);
+    let index = -1;
+    let timer = null;
+    let visible = false;
+    let touched = false;
+
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const show = (i, focus = false) => {
+        i = (i + books.length) % books.length;
+        if (i === index) return;
+        index = i;
+        books.forEach((b, j) => {
+            const on = j === i;
+            b.classList.toggle('active', on);
+            b.classList.toggle('lean', j === i + 1);
+            b.setAttribute('aria-selected', on);
+            b.tabIndex = on ? 0 : -1;
+        });
+        panels.forEach((p, j) => {
+            const on = j === i;
+            p.hidden = !on;
+            p.classList.toggle('on', on);
+            if (on) p.querySelectorAll('[data-count]').forEach((el) => typeof countUp === 'function' && countUp(el));
+        });
+        if (current) current.textContent = pad(i + 1);
+        if (focus) books[i].focus({ preventScroll: true });
+        // Mobilde seçilen kitabı görünür alana kaydır
+        if (scene && scene.scrollWidth > scene.clientWidth) {
+            const b = books[i];
+            scene.scrollTo({ left: b.offsetLeft - scene.clientWidth / 2 + b.offsetWidth / 2, behavior: reduce ? 'auto' : 'smooth' });
+        }
     };
-    spines.forEach((s, i) => {
-        s.addEventListener('mouseenter', () => show(i));
-        s.addEventListener('focus', () => show(i));
-        s.addEventListener('click', () => show(i));
+
+    const stop = () => { clearInterval(timer); timer = null; };
+    const start = () => {
+        stop();
+        if (!delay || reduce || touched || !visible) return;
+        timer = setInterval(() => show(index + 1), delay);
+    };
+    const userPick = (i, focus) => { touched = true; stop(); show(i, focus); };
+
+    books.forEach((b, i) => {
+        b.addEventListener('click', () => userPick(i));
+        b.addEventListener('keydown', (e) => {
+            const map = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+            if (e.key in map) { e.preventDefault(); userPick(index + map[e.key], true); }
+            if (e.key === 'Home') { e.preventDefault(); userPick(0, true); }
+            if (e.key === 'End') { e.preventDefault(); userPick(books.length - 1, true); }
+        });
     });
+    wrap.querySelector('[data-shelf-prev]')?.addEventListener('click', () => userPick(index - 1));
+    wrap.querySelector('[data-shelf-next]')?.addEventListener('click', () => userPick(index + 1));
+
+    // Yalnızca ekrandayken kendi kendine çevir
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; visible ? start() : stop(); }, { threshold: .35 }).observe(wrap);
+
+    // Fareyle ışık ve hafif paralaks
+    if (scene && !reduce && matchMedia('(hover: hover)').matches) {
+        let raf = 0;
+        scene.addEventListener('pointermove', (e) => {
+            cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(() => {
+                const r = scene.getBoundingClientRect();
+                const x = (e.clientX - r.left) / r.width;
+                const y = (e.clientY - r.top) / r.height;
+                scene.style.setProperty('--lx', `${(x * 100).toFixed(1)}%`);
+                scene.style.setProperty('--ly', `${(20 + y * 60).toFixed(1)}%`);
+                scene.style.setProperty('--ry', `${(-9 + (x - .5) * 6).toFixed(2)}deg`);
+                scene.style.setProperty('--rx', `${(-3 + (y - .5) * -3).toFixed(2)}deg`);
+            });
+        });
+        scene.addEventListener('pointerleave', () => {
+            ['--lx', '--ly', '--ry', '--rx'].forEach((p) => scene.style.removeProperty(p));
+        });
+    }
+
     show(0);
 });
-
 /* ---------- Dönen alıntılar ---------- */
 document.querySelectorAll('[data-quotes]').forEach((box) => {
     const items = JSON.parse(box.dataset.quotes || '[]');

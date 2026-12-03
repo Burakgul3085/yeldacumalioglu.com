@@ -131,7 +131,10 @@ class ContentSeeder extends Seeder
             $imprint = Imprint::create([
                 'name' => $name, 'short_name' => $short, 'color' => $color, 'text_color' => $text, 'spine_height' => $h,
                 'founded_year' => $year, 'editor' => $editor, 'website' => $web, 'tagline' => $tagline, 'description' => $desc, 'sort' => $i,
-            ]);
+            ] + array_combine(['spine_width', 'binding', 'foil'], [
+                [68, 'leather', 'gold'], [58, 'cloth', 'silver'], [64, 'paper', 'gold'], [60, 'leather', 'gold'],
+                [56, 'cloth', 'silver'], [62, 'cloth', 'gold'], [72, 'paper', 'gold'],
+            ][$i] ?? [62, 'cloth', 'gold']));
             self::attachLogo($imprint);
         }
     }

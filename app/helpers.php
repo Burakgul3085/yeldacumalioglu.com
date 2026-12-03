@@ -120,3 +120,20 @@ if (! function_exists('logo_height')) {
         return (int) max($min, min($max, round($base / sqrt($size[0] / $size[1]))));
     }
 }
+
+if (! function_exists('is_dark_color')) {
+    /** Renk koyu mu? (algısal parlaklık) — koyu zeminlerde açık logo/yazı seçmek için. */
+    function is_dark_color(?string $hex): bool
+    {
+        $hex = ltrim((string) $hex, '#');
+        if (strlen($hex) === 3) {
+            $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
+        }
+        if (! ctype_xdigit($hex) || strlen($hex) !== 6) {
+            return true;
+        }
+        [$r, $g, $b] = array_map('hexdec', str_split($hex, 2));
+
+        return (0.299 * $r + 0.587 * $g + 0.114 * $b) < 150;
+    }
+}

@@ -57,8 +57,13 @@ class ImprintResource extends Resource
                     ColorPicker::make('color')->label('Sırt rengi')->required(),
                     ColorPicker::make('text_color')->label('Yazı rengi')->required(),
                     TextInput::make('spine_height')->label('Sırt yüksekliği')->numeric()->minValue(90)->maxValue(160)->default(130)->helperText('90–160 arası'),
+                    TextInput::make('spine_width')->label('Kitap kalınlığı')->numeric()->minValue(44)->maxValue(90)->default(62)->helperText('44–90 piksel'),
+                    \Filament\Forms\Components\Select::make('binding')->label('Cilt dokusu')->required()->default('cloth')
+                        ->options(['cloth' => 'Kumaş cilt', 'leather' => 'Deri cilt', 'paper' => 'Kâğıt / mat']),
+                    \Filament\Forms\Components\Select::make('foil')->label('Başlık baskısı')->required()->default('gold')
+                        ->options(['gold' => 'Altın varak', 'silver' => 'Gümüş varak', 'blind' => 'Kör baskı (renksiz kabartma)']),
                 ]),
-            ]),
+            ])->description('Ana sayfadaki 3D rafta bu yayınevinin kitabı. Kapakta yayınevi logosu görünür.'),
             Section::make('Metinler')->schema([
                 Localized::tabs(fn (string $l) => [
                     TextInput::make("tagline.{$l}")->label('Alan / slogan')->placeholder('Edebiyat · Araştırma · Anı'),
