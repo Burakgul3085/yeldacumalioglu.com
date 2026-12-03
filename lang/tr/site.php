@@ -120,7 +120,6 @@ return [
         'explore' => 'Keşfet',
         'imprints' => 'Destek Medya Grubu yayınevleri',
         'legal' => 'Yasal',
-        'sitemap' => 'Site haritası',
         'rights' => 'Tüm hakları saklıdır',
     ],
     'contact_col' => 'İletişim',

@@ -101,7 +101,7 @@
                 <ul>
                     @foreach ($footerImprints as $imprint)
                         @php($logo = $imprint->getFirstMediaUrl('logo'))
-                        @php($logoH = logo_height($imprint->getFirstMedia('logo')))
+                        @php($logoH = logo_height($imprint->getFirstMedia('logo'), 54, 30, 68))
                         <li>
                             <a href="{{ lroute('imprints.show', $imprint) }}" style="--spine: {{ $imprint->color }}" @class(['has-logo' => $logo]) title="{{ $imprint->name }}">
                                 @if ($logo)
@@ -120,15 +120,9 @@
             <nav aria-label="{{ __('site.footer.legal') }}">
                 <a href="{{ lroute('privacy') }}">{{ __('site.privacy') }}</a>
                 <a href="{{ lroute('cookies') }}">{{ __('site.cookie_policy') }}</a>
-                <a href="{{ route('sitemap') }}">{{ __('site.footer.sitemap') }}</a>
-                @if ($enEnabled)
-                    @foreach (\App\Support\Locale::SUPPORTED as $code => $name)
-                        @continue($code === app()->getLocale())
-                        <a href="{{ \App\Support\Locale::switchUrl($code) }}" hreflang="{{ $code }}" lang="{{ $code }}">{{ $name }}</a>
-                    @endforeach
-                @endif
             </nav>
-            <span>© {{ now()->year }} {{ $siteName }} · {{ __('site.footer.rights') }}</span>
+            <x-monogram :text="setting('general.monogram', 'YC')" class="colo-mark" />
+            <span class="colo-copy">© {{ now()->year }} {{ $siteName }} · {{ __('site.footer.rights') }}</span>
         </div>
     </div>
 </footer>

@@ -119,7 +119,6 @@ return [
         'explore' => 'Explore',
         'imprints' => 'Destek Media Group imprints',
         'legal' => 'Legal',
-        'sitemap' => 'Sitemap',
         'rights' => 'All rights reserved',
     ],
     'contact_col' => 'Contact',
