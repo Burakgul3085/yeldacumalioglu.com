@@ -24,22 +24,22 @@
     background: radial-gradient(ellipse 46% 42% at var(--tx, 50%) var(--ty, 50%), rgba(var(--lamp-c), .13), rgba(var(--lamp-c), .05) 55%, transparent 78%); }
 :root[data-theme="dark"] .lamp-spot { background: radial-gradient(ellipse 46% 42% at var(--tx, 50%) var(--ty, 50%), rgba(var(--lamp-c), .17), rgba(var(--lamp-c), .06) 55%, transparent 78%); }
 
-/* huzme: konik gradyan + boyuna sönümlenme maskesi (bulanıklık filtresi olmadan yumuşak kenar) */
+/* huzme: kaynak başlığın içinde; parlak çekirdek + geniş yumuşak saçılma,
+   uzaklıkla kademeli sönümlenme (bulanıklık filtresi olmadan doğal kenar) */
 .lamp-beam, .lamp-dust { position: absolute; left: var(--mx, -999px); top: var(--my, 0); z-index: 2; width: var(--spread, 600px); height: var(--len, 600px);
     transform-origin: 50% 0; transform: translateX(-50%) rotate(var(--ang, 0deg)); pointer-events: none; }
 .lamp-beam {
     background:
-        radial-gradient(ellipse 22% 16% at 50% 0, rgba(var(--lamp-c), .32), transparent 100%),
-        conic-gradient(from 157deg at 50% 0, transparent 0deg, rgba(var(--lamp-c), .1) 6deg, rgba(var(--lamp-c), .26) 16deg, rgba(var(--lamp-c), .3) 23deg, rgba(var(--lamp-c), .26) 30deg, rgba(var(--lamp-c), .1) 40deg, transparent 46deg);
-    -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .7) 40%, rgba(0, 0, 0, .25) 75%, transparent 100%);
-            mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .7) 40%, rgba(0, 0, 0, .25) 75%, transparent 100%); }
+        conic-gradient(from 160deg at 50% 0, transparent 0deg, rgba(var(--lamp-c), .05) 5deg, rgba(var(--lamp-c), .14) 11deg, rgba(var(--lamp-c), .2) 20deg, rgba(var(--lamp-c), .14) 29deg, rgba(var(--lamp-c), .05) 35deg, transparent 40deg),
+        conic-gradient(from 135deg at 50% 0, transparent 0deg, rgba(var(--lamp-c), .03) 16deg, rgba(var(--lamp-c), .06) 45deg, rgba(var(--lamp-c), .03) 74deg, transparent 90deg);
+    -webkit-mask-image: radial-gradient(farthest-side at 50% 0, #000 0%, rgba(0, 0, 0, .82) 16%, rgba(0, 0, 0, .48) 42%, rgba(0, 0, 0, .18) 72%, transparent 100%);
+            mask-image: radial-gradient(farthest-side at 50% 0, #000 0%, rgba(0, 0, 0, .82) 16%, rgba(0, 0, 0, .48) 42%, rgba(0, 0, 0, .18) 72%, transparent 100%); }
 :root[data-theme="dark"] .lamp-beam {
     background:
-        radial-gradient(ellipse 22% 16% at 50% 0, rgba(var(--lamp-c), .4), transparent 100%),
-        conic-gradient(from 157deg at 50% 0, transparent 0deg, rgba(var(--lamp-c), .12) 6deg, rgba(var(--lamp-c), .32) 16deg, rgba(var(--lamp-c), .37) 23deg, rgba(var(--lamp-c), .32) 30deg, rgba(var(--lamp-c), .12) 40deg, transparent 46deg); }
-
+        conic-gradient(from 160deg at 50% 0, transparent 0deg, rgba(var(--lamp-c), .06) 5deg, rgba(var(--lamp-c), .17) 11deg, rgba(var(--lamp-c), .25) 20deg, rgba(var(--lamp-c), .17) 29deg, rgba(var(--lamp-c), .06) 35deg, transparent 40deg),
+        conic-gradient(from 135deg at 50% 0, transparent 0deg, rgba(var(--lamp-c), .04) 16deg, rgba(var(--lamp-c), .075) 45deg, rgba(var(--lamp-c), .04) 74deg, transparent 90deg); }
 /* huzmedeki toz (yalnızca transform ve opacity; ucuz) */
-.lamp-dust { clip-path: polygon(38% 0, 62% 0, 92% 100%, 8% 100%); }
+.lamp-dust { clip-path: polygon(48% 0, 52% 0, 67% 100%, 33% 100%); }
 .lamp-dust i { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); border-radius: 50%;
     background: rgba(255, 236, 200, .9); box-shadow: 0 0 5px rgba(var(--lamp-c), .8); opacity: 0;
     animation: lamp-dust var(--d) linear var(--dl) infinite; will-change: transform, opacity; }
@@ -48,14 +48,13 @@
 .lamp { position: absolute; z-index: 3; bottom: 0; height: 94%; aspect-ratio: 3 / 8; left: max(-24px, calc(50% - 560px - 250px)); }
 .lamp svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .lamp-right .lamp { left: auto; right: max(-24px, calc(50% - 560px - 250px)); transform: scaleX(-1); }
-.lamp-mouth { position: absolute; left: 77.1%; top: 24.96%; width: 1px; height: 1px; }
 .lamp-halo { opacity: calc(.75 * var(--lamp-a) * var(--dim)); }
 .lamp-shade-dark { opacity: 0; transition: opacity .9s cubic-bezier(.4, 0, .2, 1); }
 .lamp-pull { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; }
 .lamp.pull .lamp-pull { transform: translateY(12px); }
 
 /* çekme ipi düğmesi (boncuğun üstünde) */
-.lamp-cord { position: absolute; left: 60%; top: 38.1%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border: 0; border-radius: 50%;
+.lamp-cord { position: absolute; left: 76%; top: 36%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border: 0; border-radius: 50%;
     background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .lamp-cord:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; }
 

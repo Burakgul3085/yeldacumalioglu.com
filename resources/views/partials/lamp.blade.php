@@ -40,8 +40,8 @@
         <circle cx="100" cy="172" r="8.5" fill="url(#lmp-brass-v)"/>
         <path d="M100 172 C108 120 150 104 190 121" fill="none" stroke="url(#lmp-brass-v)" stroke-width="5" stroke-linecap="round"/>
 
-        {{-- başlık (pileli kumaş), söze doğru eğik --}}
-        <g transform="translate(190 122) rotate(-28)">
+        {{-- başlık (pileli kumaş); JS söze doğru çevirir --}}
+        <g class="lamp-head" transform="translate(190 122) rotate(-50)">
             <ellipse class="lamp-halo" cx="0" cy="98" rx="120" ry="58" fill="url(#lmp-halo)"/>
             <ellipse cx="0" cy="88" rx="58" ry="10" fill="#3A2A12" opacity=".55"/>
             <path class="lamp-fabric" d="M-26 0 L26 0 L58 88 L-58 88 Z" fill="url(#lmp-fabric)"/>
@@ -58,10 +58,9 @@
 
         {{-- çekme ipi --}}
         <g class="lamp-pull">
-            <line x1="180" y1="226" x2="180" y2="300" stroke="#C9A867" stroke-width="1.3"/>
-            <circle cx="180" cy="305" r="5.5" fill="url(#lmp-brass-v)"/>
+            <line class="lamp-string" x1="228" y1="210" x2="228" y2="284" stroke="#C9A867" stroke-width="1.3"/>
+            <circle class="lamp-bead" cx="228" cy="289" r="5.5" fill="url(#lmp-brass-v)"/>
         </g>
     </svg>
-    <i class="lamp-mouth"></i>
-    <button type="button" class="lamp-cord" aria-pressed="true" aria-label="{{ __('site.lamp_toggle') }}" title="{{ __('site.lamp_toggle') }}"></button>
+   <button type="button" class="lamp-cord" aria-pressed="true" aria-label="{{ __('site.lamp_toggle') }}" title="{{ __('site.lamp_toggle') }}"></button>
 </div>
