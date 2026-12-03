@@ -140,4 +140,5 @@ return [
     'error' => 'Bir şeyler ters gitti.',
     'lang_switch' => 'English',
     'section' => '§',
+    'lamp_toggle' => 'Abajuru aç / kapat',
 ];

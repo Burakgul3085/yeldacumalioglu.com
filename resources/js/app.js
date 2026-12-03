@@ -198,6 +198,104 @@ document.querySelectorAll('[data-shelf]').forEach((wrap) => {
 
     show(0);
 });
+/* ---------- Abajur: ışık sözün üstüne düşer ---------- */
+document.querySelectorAll('[data-lamp]').forEach((sec) => {
+    const lamp = sec.querySelector('.lamp');
+    const mouth = sec.querySelector('.lamp-mouth');
+    const cord = sec.querySelector('.lamp-cord');
+    const right = sec.classList.contains('lamp-right');
+    const KEY = 'yc-lamp';
+    let raf = 0;
+
+    // Kelimeleri tek tek sarar ki her biri kendi ışığını alsın
+    const wrapWords = (el) => {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) if (walker.currentNode.nodeValue.trim()) nodes.push(walker.currentNode);
+        nodes.forEach((n) => {
+            const frag = document.createDocumentFragment();
+            n.nodeValue.split(/(\s+)/).forEach((part) => {
+                if (!part) return;
+                if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+                const s = document.createElement('span');
+                s.className = 'lw';
+                s.textContent = part;
+                frag.appendChild(s);
+            });
+            n.parentNode.replaceChild(frag, n);
+        });
+    };
+
+    const layout = () => {
+        const bq = sec.querySelector('blockquote');
+        if (!bq || !mouth) return;
+        const sr = sec.getBoundingClientRect();
+        const mr = mouth.getBoundingClientRect();
+        const br = bq.getBoundingClientRect();
+        if (!sr.width || !br.width) return;
+        const M = { x: mr.left - sr.left, y: mr.top - sr.top };
+        const T = { x: br.left - sr.left + br.width * (right ? 0.6 : 0.4), y: br.top - sr.top + br.height * 0.52 };
+        const dx = T.x - M.x, dy = T.y - M.y;
+        const dist = Math.hypot(dx, dy);
+        const ang = Math.atan2(dy, dx) * 180 / Math.PI - 90;
+        const s = sec.style;
+        s.setProperty('--mx', `${M.x}px`);
+        s.setProperty('--my', `${M.y}px`);
+        s.setProperty('--tx', `${T.x}px`);
+        s.setProperty('--ty', `${T.y}px`);
+        s.setProperty('--ang', `${ang}deg`);
+        s.setProperty('--len', `${dist * 1.45}px`);
+        s.setProperty('--spread', `${Math.max(520, Math.min(dist * 1.25, br.width * 1.15))}px`);
+
+        // Her kelimenin aydınlığı: ışığın odağına uzaklığa göre
+        const F = { x: M.x + dx * 0.82, y: M.y + dy * 0.82 };
+        const R = Math.max(br.width * 0.95, 420);
+        sec.querySelectorAll('.lw').forEach((w) => {
+            const r = w.getBoundingClientRect();
+            const cx = r.left - sr.left + r.width / 2, cy = r.top - sr.top + r.height / 2;
+            const l = Math.max(0, 1 - Math.hypot(cx - F.x, cy - F.y) / R);
+            w.style.setProperty('--l', (0.18 + 0.82 * l ** 1.1).toFixed(2));
+        });
+    };
+    const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(layout); };
+
+    const flicker = () => {
+        if (reduced || sec.classList.contains('lamp-off')) return;
+        sec.classList.remove('lamp-flicker');
+        void sec.offsetWidth;
+        sec.classList.add('lamp-flicker');
+        setTimeout(() => sec.classList.remove('lamp-flicker'), 750);
+    };
+
+    // Söz değişince alıntı bloğu bunu çağırır
+    sec.lampRelight = (changed) => {
+        const bq = sec.querySelector('blockquote');
+        if (bq) wrapWords(bq);
+        const mark = sec.querySelector('.mark');
+        mark?.classList.add('lw');
+        if (changed) flicker();
+        schedule();
+    };
+
+    const setOn = (on, save) => {
+        sec.classList.toggle('lamp-off', !on);
+        cord?.setAttribute('aria-pressed', String(on));
+        if (save) { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) { /* depolama kapalı */ } }
+    };
+    try { if (localStorage.getItem(KEY) === '0') setOn(false); } catch (e) { /* depolama kapalı */ }
+
+    cord?.addEventListener('click', () => {
+        lamp.classList.add('pull');
+        setTimeout(() => lamp.classList.remove('pull'), 380);
+        const on = sec.classList.contains('lamp-off');
+        setTimeout(() => { setOn(on, true); if (on) flicker(); }, 160);
+    });
+
+    window.addEventListener('resize', schedule, { passive: true });
+    document.fonts?.ready.then(schedule);
+    if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(sec);
+    sec.lampRelight(false);
+});
 /* ---------- Dönen alıntılar ---------- */
 document.querySelectorAll('[data-quotes]').forEach((box) => {
     const items = JSON.parse(box.dataset.quotes || '[]');
@@ -211,6 +309,7 @@ document.querySelectorAll('[data-quotes]').forEach((box) => {
         i = n;
         bq.innerHTML = items[n].html;
         cite.textContent = items[n].cite;
+        box.closest('[data-lamp]')?.lampRelight?.(user !== undefined || timer !== undefined);
         if (!reduced) bq.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.2,.7,.1,1)' });
         dots?.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === n));
         if (user) { clearInterval(timer); start(); }

@@ -1,0 +1,99 @@
+/* ==========================================================================
+   Abajur — büyük alıntı bölümünde ayaklı lamba ve söze düşen ışık
+   JS bölüme şu değişkenleri yazar: --mx --my (başlık ağzı), --tx --ty (ışığın
+   düştüğü nokta), --ang (huzme açısı), --len (uzunluk), --spread (genişlik).
+   ========================================================================== */
+
+.big-quote.has-lamp { --lamp-c: 255, 206, 140; --lamp-a: 1; --room: .42; isolation: isolate; }
+:root[data-theme="dark"] .big-quote.has-lamp { --lamp-c: 255, 200, 128; --room: .62; }
+.big-quote.has-lamp > .wrap { position: relative; z-index: 4; }
+
+/* odanın karanlığı: ışığın dışı koyulaşır */
+.lamp-room { position: absolute; inset: 0; z-index: 0; pointer-events: none; transition: opacity 1.2s var(--ease);
+    background: radial-gradient(ellipse 62% 70% at var(--tx, 50%) var(--ty, 50%), transparent 0%, rgba(0, 0, 0, calc(var(--room) * .45)) 55%, rgba(0, 0, 0, var(--room)) 100%); }
+
+/* sözün üstündeki sıcak ışık lekesi */
+.lamp-spot { position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen; opacity: var(--lamp-a);
+    background: radial-gradient(ellipse 46% 42% at var(--tx, 50%) var(--ty, 50%), rgba(var(--lamp-c), .2), rgba(var(--lamp-c), .07) 55%, transparent 78%);
+    transition: opacity 1s var(--ease); }
+:root[data-theme="dark"] .lamp-spot { background: radial-gradient(ellipse 46% 42% at var(--tx, 50%) var(--ty, 50%), rgba(var(--lamp-c), .26), rgba(var(--lamp-c), .09) 55%, transparent 78%); }
+
+/* huzme ve toz: başlık ağzından söze doğru açılan koni */
+.lamp-beam, .lamp-dust { position: absolute; left: var(--mx, -999px); top: var(--my, 0); z-index: 2; width: var(--spread, 600px); height: var(--len, 600px);
+    transform-origin: 50% 0; transform: translateX(-50%) rotate(var(--ang, 0deg)); pointer-events: none; }
+.lamp-dust, .lamp-beam::before { clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%); }
+.lamp-beam { mix-blend-mode: screen; filter: blur(22px); opacity: var(--lamp-a); transition: opacity 1s var(--ease);
+    animation: lamp-breathe 7s ease-in-out infinite alternate; }
+.lamp-beam::before { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(var(--lamp-c), .5) 0%, rgba(var(--lamp-c), .2) 30%, rgba(var(--lamp-c), .07) 70%, transparent 100%),
+                radial-gradient(ellipse 30% 100% at 50% 0, rgba(var(--lamp-c), .18), transparent 70%); }
+:root[data-theme="dark"] .lamp-beam::before { background: linear-gradient(180deg, rgba(var(--lamp-c), .6) 0%, rgba(var(--lamp-c), .25) 30%, rgba(var(--lamp-c), .09) 70%, transparent 100%),
+    radial-gradient(ellipse 30% 100% at 50% 0, rgba(var(--lamp-c), .22), transparent 70%); }
+.lamp-dust { opacity: var(--lamp-a); transition: opacity 1s var(--ease); }
+.lamp-dust i { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); border-radius: 50%;
+    background: rgba(255, 236, 200, .9); box-shadow: 0 0 6px rgba(var(--lamp-c), .9); opacity: 0;
+    animation: lamp-dust var(--d) linear var(--dl) infinite; }
+
+/* lamba gövdesi */
+.lamp { position: absolute; z-index: 3; bottom: 0; height: 94%; aspect-ratio: 3 / 8; left: max(-24px, calc(50% - 560px - 250px)); }
+.lamp svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.lamp-right .lamp { left: auto; right: max(-24px, calc(50% - 560px - 250px)); transform: scaleX(-1); }
+.lamp-mouth { position: absolute; left: 77.1%; top: 24.96%; width: 1px; height: 1px; }
+.lamp-halo { opacity: .55; transition: opacity 1s var(--ease); animation: lamp-breathe 7s ease-in-out infinite alternate; }
+.lamp-bulb { transition: opacity .8s var(--ease); }
+.lamp-fabric { transition: filter 1s var(--ease); }
+.lamp-inner { transition: opacity 1s var(--ease); opacity: .14; mix-blend-mode: multiply; }
+.lamp-pull { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; }
+.lamp.pull .lamp-pull { transform: translateY(12px); }
+
+/* çekme ipi düğmesi (boncuğun üstünde) */
+.lamp-cord { position: absolute; left: 60%; top: 38.1%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 0; border-radius: 50%;
+    background: transparent; cursor: pointer; }
+.lamp-cord:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; }
+.lamp-cord::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; box-shadow: 0 0 0 0 rgba(var(--lamp-c), .5); animation: lamp-hint 3.2s ease-out 2.5s 2; }
+
+/* sözün ışığı alması: JS her kelimeye --l (0–1) yazar */
+.has-lamp blockquote { color: color-mix(in oklab, currentColor 86%, transparent); }
+.has-lamp .lw { --l: 0; color: color-mix(in oklab, #FFF3DA calc(var(--l) * 80%), currentColor);
+    text-shadow: 0 0 calc(var(--l) * 34px) rgba(var(--lamp-c), calc(var(--l) * .45)), 0 0 calc(var(--l) * 8px) rgba(var(--lamp-c), calc(var(--l) * .25));
+    transition: color 1.2s var(--ease), text-shadow 1.2s var(--ease); }
+.has-lamp blockquote b .lw, .has-lamp blockquote em .lw { color: color-mix(in oklab, #FFE2A8 calc(var(--l) * 75%), currentColor); }
+.has-lamp .mark.lw { opacity: .75; }
+:root[data-theme="dark"] .has-lamp .lw { color: color-mix(in oklab, #FFF0D0 calc(var(--l) * 85%), currentColor); }
+
+/* lamba kapalı */
+.big-quote.has-lamp.lamp-off { --lamp-a: 0; --room: .6; }
+:root[data-theme="dark"] .big-quote.has-lamp.lamp-off { --lamp-a: 0; --room: .8; }
+.big-quote.lamp-off .lamp-halo, .big-quote.lamp-off .lamp-bulb { opacity: 0; animation: none; }
+.big-quote.lamp-off .lamp-fabric { filter: brightness(.4) saturate(.7); }
+.big-quote.lamp-off .lamp-inner { opacity: 0; }
+.big-quote.lamp-off .lamp-beam { animation: none; opacity: 0; }
+.big-quote.lamp-off .lamp-spot, .big-quote.lamp-off .lamp-dust { opacity: 0; }
+.big-quote.lamp-off .lw, :root[data-theme="dark"] .big-quote.lamp-off .lw,
+.big-quote.lamp-off blockquote b .lw, .big-quote.lamp-off blockquote em .lw { color: currentColor; text-shadow: none; }
+.big-quote.lamp-off blockquote { color: color-mix(in oklab, currentColor 58%, transparent); transition: color 1.2s var(--ease); }
+.big-quote.lamp-off .mark { opacity: .3; }
+.big-quote.lamp-off blockquote b, .big-quote.lamp-off blockquote em { opacity: .6; transition: opacity 1.2s var(--ease); }
+/* söz değişirken ampul hafifçe titrer */
+.lamp-flicker .lamp-beam, .lamp-flicker .lamp-spot, .lamp-flicker .lamp-halo, .lamp-flicker .lamp-bulb { animation: lamp-flicker .7s steps(1, end); }
+
+@keyframes lamp-breathe { from { opacity: calc(var(--lamp-a) * .9); } to { opacity: var(--lamp-a); } }
+@keyframes lamp-flicker { 0% { opacity: 1; } 12% { opacity: .55; } 22% { opacity: .95; } 34% { opacity: .7; } 48% { opacity: 1; } 70% { opacity: .88; } 100% { opacity: 1; } }
+@keyframes lamp-dust { 0% { opacity: 0; translate: 0 0; } 15% { opacity: .85; } 50% { opacity: .35; translate: 14px -26px; } 85% { opacity: .8; } 100% { opacity: 0; translate: -8px -54px; } }
+@keyframes lamp-hint { 0% { box-shadow: 0 0 0 0 rgba(var(--lamp-c), .55); } 100% { box-shadow: 0 0 0 14px rgba(var(--lamp-c), 0); } }
+
+@media (max-width: 900px) {
+    .big-quote.has-lamp { padding-top: 190px; }
+    .lamp { height: 96%; left: -44px; }
+    .lamp-right .lamp { right: -44px; }
+    .lamp-beam { filter: blur(12px); }
+}
+@media (max-width: 560px) {
+    .big-quote.has-lamp { padding-top: 170px; }
+    .lamp { height: 98%; max-height: 640px; left: -58px; }
+    .lamp-right .lamp { right: -58px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .lamp-beam, .lamp-halo, .lamp-dust i, .lamp-cord::after { animation: none; }
+    .lamp-dust i { opacity: .5; }
+}

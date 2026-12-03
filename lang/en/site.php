@@ -139,4 +139,5 @@ return [
     'error' => 'Something went wrong.',
     'lang_switch' => 'Türkçe',
     'section' => '§',
+    'lamp_toggle' => 'Turn the lamp on / off',
 ];

@@ -152,6 +152,10 @@ class PageBlocks
             Select::make('quote_ids')->label('Sözler')->multiple()->helperText('Boş bırakılırsa tüm aktif sözler döner.')
                 ->options(fn () => Quote::query()->orderBy('sort')->get()->mapWithKeys(fn ($q) => [$q->id => str($q->t('text'))->limit(80)])),
             TextInput::make('interval')->label('Geçiş süresi (saniye)')->numeric()->default(7),
+            Grid::make(2)->schema([
+                Toggle::make('lamp')->label('Ayaklı abajur')->helperText('Işığı söze düşen lamba; ziyaretçi ipini çekip söndürebilir.')->default(true),
+                Select::make('lamp_side')->label('Abajurun yeri')->options(['left' => 'Solda', 'right' => 'Sağda'])->default('left'),
+            ]),
             static::common(false),
         ]);
     }
