@@ -4,8 +4,8 @@
     $color = $book->coverColor();
     $text = is_dark_color($color) ? '#F1E3CC' : '#2A241C';
     $author = $book->people->where('pivot.role', 'author')->pluck('name')->join(', ');
-    // Kalınlık: sayfa sayısına göre, kitap genişliğinin %4,5–%15'i
-    $thick = round(min(15, max(4.5, ($book->page_count ?: 220) / 19)), 2);
+    // Kalınlık: sayfa sayısına göre, kitap genişliğinin %7–%16'sı (sırt yazısı okunur kalsın)
+    $thick = round(min(16, max(7, ($book->page_count ?: 220) / 17)), 2);
 @endphp
 <a href="{{ lroute('books.show', $book->slug) }}" {{ $attributes->class(['book', 'fade']) }}>
     <span class="bk-stage" style="--c: {{ $color }}; --t: {{ $text }}; --tk: {{ $thick }}cqw">
@@ -22,9 +22,9 @@
                 @endif
             </span>
             <span class="bk-face bk-spine" aria-hidden="true">
-                <small>{{ $author }}</small>
-                <b>{{ $book->title }}</b>
-                <i>✦</i>
+                @if ($author)<span class="sp-author">{{ $author }}</span>@endif
+                <span class="sp-title">{{ $book->title }}</span>
+                @if ($book->imprint)<span class="sp-mark">{{ $book->imprint->spineLabel() }}</span>@else<span class="sp-mark star">✦</span>@endif
             </span>
             <span class="bk-face bk-pages" aria-hidden="true"></span>
             <span class="bk-face bk-top" aria-hidden="true"></span>
