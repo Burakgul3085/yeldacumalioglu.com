@@ -1,0 +1,30 @@
+/* ==========================================================================
+   Yayınevi logo şeridi — kesintisiz akış (JS, Web Animations), kenarlarda solma
+   ========================================================================== */
+.ribbon.ribbon-logos { padding: clamp(26px, 3vw, 38px) 0; overflow: hidden; white-space: nowrap;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); }
+.ribbon.ribbon-logos .track { display: flex; align-items: center; width: max-content; gap: 0; animation: none; will-change: transform; }
+.rb-item { display: inline-flex; align-items: center; gap: 18px; flex: none; padding: 6px clamp(30px, 3.6vw, 58px); color: var(--ink);
+    transition: opacity .5s var(--ease); }
+.rb-logo { display: grid; place-items: center; }
+.ribbon .rb-logo .brand-logo { height: var(--h); max-width: 190px; max-height: none; }
+.rb-name { font-family: var(--serif); font-size: clamp(24px, 2.2vw, 30px); font-style: italic; font-weight: 300; }
+.ribbon.ribbon-logos em { flex: none; color: var(--gold); font-style: normal; font-size: 14px; opacity: .8; }
+
+/* üzerine gelince: diğerleri solar, seçilen tam canlı */
+@media (hover: hover) {
+    .ribbon.ribbon-logos:hover .rb-item { opacity: .38; }
+    .ribbon.ribbon-logos .rb-item:hover, .ribbon.ribbon-logos .rb-item:focus-visible { opacity: 1; }
+}
+.rb-item:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; opacity: 1; }
+
+/* hareketsiz mod (hareket azaltma): ortalanmış sabit sıra */
+.ribbon.ribbon-logos.static { -webkit-mask-image: none; mask-image: none; white-space: normal; }
+.ribbon.ribbon-logos.static .track { width: auto; flex-wrap: wrap; justify-content: center; row-gap: 18px; }
+
+@media (max-width: 700px) {
+    .ribbon .rb-logo .brand-logo { height: calc(var(--h) * .74); max-width: 140px; }
+    .rb-item { padding-inline: 26px; }
+    .ribbon.ribbon-logos { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%); }
+}

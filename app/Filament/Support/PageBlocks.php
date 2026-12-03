@@ -104,6 +104,11 @@ class PageBlocks
             Select::make('source')->label('İçerik')->options(['imprints' => 'Aktif yayınevleri (otomatik)', 'custom' => 'Kendi yazdıklarım'])->default('imprints')->live(),
             Repeater::make('items')->label('Öğeler')->visible(fn ($get) => $get('source') === 'custom')
                 ->schema([TextInput::make('text')->label('Metin')->required()])->simple(TextInput::make('text')->required()),
+            Grid::make(2)->visible(fn ($get) => $get('source') !== 'custom')->schema([
+                Select::make('display')->label('Görünüm')->options(['logo' => 'Logo', 'name' => 'İsim', 'both' => 'Logo + isim'])->default('logo')
+                    ->helperText('Logosu olmayan yayınevi ismiyle görünür.'),
+                Select::make('speed')->label('Akış hızı')->options(['slow' => 'Yavaş', 'normal' => 'Normal', 'fast' => 'Hızlı'])->default('normal'),
+            ]),
             static::common(false),
         ]);
     }

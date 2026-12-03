@@ -355,8 +355,79 @@ document.querySelectorAll('[data-quotes]').forEach((box) => {
 });
 
 /* ---------- Kayan şerit (kesintisiz döngü için kopya) ---------- */
-document.querySelectorAll('.ribbon .track').forEach((t) => { t.innerHTML += t.innerHTML; t.lastElementChild && [...t.children].slice(t.children.length / 2).forEach((c) => c.setAttribute('aria-hidden', 'true')); });
+document.querySelectorAll('.ribbon:not([data-ribbon]) .track').forEach((t) => { t.innerHTML += t.innerHTML; t.lastElementChild && [...t.children].slice(t.children.length / 2).forEach((c) => c.setAttribute('aria-hidden', 'true')); });
 
+/* ---------- Yayınevi logo şeridi: kesintisiz, görünürken akar, üzerine gelince yavaşça durur ---------- */
+document.querySelectorAll('[data-ribbon]').forEach((rb) => {
+    const track = rb.querySelector('[data-track]');
+    if (!track) return;
+    if (reduced) { rb.classList.add('static'); return; }
+    const speed = parseFloat(rb.dataset.speed) || 42; // px/sn
+    const original = [...track.children];
+    let anim = null, visible = false, hovering = false, rateRaf = 0;
+
+    const cloneSet = () => original.forEach((el) => {
+        const c = el.cloneNode(true);
+        c.setAttribute('aria-hidden', 'true');
+        if (c.tagName === 'A') c.tabIndex = -1;
+        c.querySelectorAll('img').forEach((img) => { img.alt = ''; img.loading = 'eager'; });
+        track.appendChild(c);
+    });
+
+    const build = () => {
+        anim?.cancel();
+        // yalnızca özgün öğeleri bırak, sonra ekranı dolduracak kadar çoğalt
+        [...track.children].forEach((el) => { if (!original.includes(el)) el.remove(); });
+        const unit = track.scrollWidth;
+        if (!unit || !rb.clientWidth) return;
+        let copies = 1;
+        while (unit * copies < rb.clientWidth + unit && copies < 12) { cloneSet(); copies++; }
+        // döngü: bir "set" genişliği kadar kay, sonra başa sar — fark edilmez
+        anim = track.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-unit}px)` }],
+            { duration: (unit / speed) * 1000, iterations: Infinity });
+        if (!visible) anim.pause();
+    };
+
+    // üzerine gelince akış yavaşça durur, ayrılınca yavaşça hızlanır
+    const easeRate = (to) => {
+        cancelAnimationFrame(rateRaf);
+        if (!anim) return;
+        const from = anim.playbackRate, t0 = performance.now(), dur = 700;
+        const step = (now) => {
+            const p = Math.min(1, (now - t0) / dur);
+            const e = 1 - (1 - p) ** 3;
+            anim.updatePlaybackRate(Math.max(0.0001, from + (to - from) * e));
+            if (p < 1) rateRaf = requestAnimationFrame(step);
+        };
+        rateRaf = requestAnimationFrame(step);
+    };
+    rb.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; easeRate(0.0001); } });
+    rb.addEventListener('pointerleave', () => { if (hovering) { hovering = false; easeRate(1); } });
+    rb.addEventListener('focusin', () => easeRate(0.0001));
+    rb.addEventListener('focusout', () => { if (!hovering) easeRate(1); });
+
+    // ekranda değilken dur (pil ve işlemci dostu)
+    new IntersectionObserver(([en]) => {
+        visible = en.isIntersecting;
+        if (!anim) return;
+        if (visible) anim.play(); else anim.pause();
+    }, { rootMargin: '80px' }).observe(rb);
+
+    // genişlik değişince (ilk çizim, pencere boyutu) döngüyü yeniden kur
+    let rz = 0, lastW = -1, ready = false;
+    new ResizeObserver(() => {
+        clearTimeout(rz);
+        rz = setTimeout(() => {
+            const w = rb.clientWidth;
+            if (ready && w && Math.abs(w - lastW) > 40) { lastW = w; build(); }
+        }, 150);
+    }).observe(rb);
+
+    // logolar yüklenince genişlik kesinleşir
+    const imgs = original.flatMap((el) => [...el.querySelectorAll('img')]);
+    imgs.forEach((img) => { img.loading = 'eager'; });
+    Promise.all(imgs.map((img) => (img.complete ? Promise.resolve() : new Promise((r) => { img.onload = img.onerror = r; })))).then(() => { ready = true; lastW = rb.clientWidth; build(); });
+});
 /* ---------- Arşiv görüntüleyici ---------- */
 document.querySelectorAll('[data-viewer]').forEach((v) => {
     const main = v.querySelector('[data-main]');
