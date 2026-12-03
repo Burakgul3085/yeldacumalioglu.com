@@ -1,0 +1,83 @@
+<?php
+
+use App\Http\Controllers\ArchiveController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\SiteController;
+use App\Http\Controllers\SitemapController;
+use App\Http\Middleware\SetLocale;
+use Illuminate\Support\Facades\Route;
+
+/*
+| Ön yüz rotaları iki kez tanımlanır:
+|  - Türkçe (varsayılan): önek yok, adlar "tr." ile başlar
+|  - İngilizce: /en öneki, adlar "en." ile başlar
+| Adresler (slug) iki dilde aynı kalır; yalnızca bölüm adları çevrilir.
+*/
+$paths = [
+    'tr' => ['about' => 'hikaye', 'imprints' => 'yayinevleri', 'books' => 'kitaplar', 'writings' => 'kalemimden',
+        'archive' => 'arsiv', 'collection' => 'koleksiyon', 'press' => 'basinda', 'events' => 'etkinlikler', 'people' => 'yazarlar',
+        'presskit' => 'basin-kiti', 'contact' => 'iletisim', 'search' => 'ara', 'privacy' => 'kvkk', 'cookies' => 'cerez-politikasi',
+        'newsletter' => 'bulten'],
+    'en' => ['about' => 'story', 'imprints' => 'imprints', 'books' => 'books', 'writings' => 'writings',
+        'archive' => 'archive', 'collection' => 'collection', 'press' => 'press', 'events' => 'events', 'people' => 'authors',
+        'presskit' => 'press-kit', 'contact' => 'contact', 'search' => 'search', 'privacy' => 'privacy', 'cookies' => 'cookie-policy',
+        'newsletter' => 'newsletter'],
+];
+
+foreach ($paths as $locale => $p) {
+    Route::middleware(SetLocale::class.':'.$locale)
+        ->prefix($locale === 'tr' ? '' : $locale)
+        ->name($locale.'.')
+        ->group(function () use ($p) {
+            Route::get('/', [SiteController::class, 'home'])->name('home');
+            Route::get($p['about'], [SiteController::class, 'about'])->name('about');
+
+            Route::get($p['imprints'], [SiteController::class, 'imprints'])->name('imprints.index');
+            Route::get($p['imprints'].'/{imprint:slug}', [SiteController::class, 'imprint'])->name('imprints.show');
+
+            Route::get($p['books'], [SiteController::class, 'books'])->name('books.index');
+            Route::get($p['books'].'/{book:slug}', [SiteController::class, 'book'])->name('books.show');
+
+            Route::get($p['writings'], [SiteController::class, 'writings'])->name('writings.index');
+            Route::get($p['writings'].'/{post:slug}', [SiteController::class, 'writing'])->name('writings.show');
+
+            Route::get($p['archive'], [ArchiveController::class, 'index'])->name('archive.index');
+            Route::get($p['archive'].'/'.$p['collection'].'/{collection:slug}', [ArchiveController::class, 'collection'])->name('archive.collection');
+            Route::get($p['archive'].'/{item:slug}', [ArchiveController::class, 'show'])->name('archive.show');
+
+            Route::get($p['press'], [SiteController::class, 'press'])->name('press.index');
+            Route::get($p['events'], [SiteController::class, 'events'])->name('events.index');
+            Route::get($p['events'].'/{event:slug}', [SiteController::class, 'event'])->name('events.show');
+            Route::get($p['people'], [SiteController::class, 'people'])->name('people.index');
+            Route::get($p['people'].'/{person:slug}', [SiteController::class, 'person'])->name('people.show');
+
+            Route::get($p['presskit'], [SiteController::class, 'presskit'])->name('presskit');
+            Route::get($p['search'], [SiteController::class, 'search'])->name('search');
+            Route::get($p['privacy'], [SiteController::class, 'legal'])->defaults('type', 'privacy')->name('privacy');
+            Route::get($p['cookies'], [SiteController::class, 'legal'])->defaults('type', 'cookies')->name('cookies');
+
+            Route::get($p['contact'], [ContactController::class, 'show'])->name('contact');
+            Route::post($p['contact'], [ContactController::class, 'send'])->middleware('throttle:contact')->name('contact.send');
+            Route::post($p['newsletter'], [ContactController::class, 'subscribe'])->middleware('throttle:contact')->name('newsletter.subscribe');
+            Route::get($p['newsletter'].'/ayril/{token}', [ContactController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
+
+        });
+}
+
+// Korumalı arşiv dosyaları (görünürlük kontrolü ile)
+Route::get('_arsiv/dosya/{media}/{conversion?}', [ArchiveController::class, 'file'])
+    ->where('conversion', 'thumb|medium|large')->name('archive.file');
+
+Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('robots.txt', [SitemapController::class, 'robots'])->name('robots');
+
+// Panelde oluşturulan serbest sayfalar en sonda (diğer adreslerle çakışmasın).
+// Türkçe catch-all, 'en' önekini ve sistem adreslerini yakalamaz.
+foreach (array_keys($paths) as $locale) {
+    Route::middleware(SetLocale::class.':'.$locale)
+        ->prefix($locale === 'tr' ? '' : $locale)
+        ->name($locale.'.')
+        ->group(fn () => Route::get('{page:slug}', [SiteController::class, 'page'])
+            ->where('page', '(?!en$|yonetim|livewire|_arsiv|storage|build)[a-z0-9-]+')
+            ->name('page'));
+}

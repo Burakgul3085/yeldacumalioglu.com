@@ -1,0 +1,89 @@
+<?php
+
+use App\Models\Setting;
+use App\Support\Locale;
+use Illuminate\Support\HtmlString;
+
+if (! function_exists('tr')) {
+    /**
+     * Çok dilli bir değerden aktif dildeki metni döndürür (yoksa Türkçeye düşer).
+     */
+    function tr(mixed $value, ?string $locale = null): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+        if (is_string($value)) {
+            $decoded = json_decode($value, true);
+            $value = is_array($decoded) ? $decoded : $value;
+        }
+        if (! is_array($value)) {
+            return (string) $value;
+        }
+
+        $locale ??= app()->getLocale();
+        $text = $value[$locale] ?? null;
+
+        if (blank($text)) {
+            $text = $value[Locale::DEFAULT] ?? collect($value)->first(fn ($v) => filled($v));
+        }
+
+        return is_string($text) ? $text : null;
+    }
+}
+
+if (! function_exists('setting')) {
+    function setting(string $key, mixed $default = null): mixed
+    {
+        return Setting::get($key, $default);
+    }
+}
+
+if (! function_exists('lroute')) {
+    /**
+     * Aktif dile göre rota üretir: TR önek almaz, EN /en altındadır.
+     */
+    function lroute(string $name, mixed $parameters = [], ?string $locale = null): string
+    {
+        $locale ??= app()->getLocale();
+
+        return route($locale.'.'.$name, $parameters);
+    }
+}
+
+if (! function_exists('emphasis')) {
+    /**
+     * *yıldız* arasındaki metni vurgu (<em>) yapar; geri kalanı kaçışlanır.
+     */
+    function emphasis(?string $text, string $tag = 'em'): HtmlString
+    {
+        $safe = e((string) $text);
+        $html = preg_replace('/\*(.+?)\*/u', "<{$tag}>$1</{$tag}>", $safe);
+
+        return new HtmlString($html);
+    }
+}
+
+if (! function_exists('roman')) {
+    function roman(int $number, bool $lower = false): string
+    {
+        $map = ['M' => 1000, 'CM' => 900, 'D' => 500, 'CD' => 400, 'C' => 100, 'XC' => 90,
+            'L' => 50, 'XL' => 40, 'X' => 10, 'IX' => 9, 'V' => 5, 'IV' => 4, 'I' => 1];
+        $out = '';
+        foreach ($map as $r => $v) {
+            while ($number >= $v) {
+                $out .= $r;
+                $number -= $v;
+            }
+        }
+
+        return $lower ? strtolower($out) : $out;
+    }
+}
+
+if (! function_exists('storage_url')) {
+    function storage_url(?string $path): ?string
+    {
+        return $path ? \Illuminate\Support\Facades\Storage::disk('public')->url($path) : null;
+    }
+}

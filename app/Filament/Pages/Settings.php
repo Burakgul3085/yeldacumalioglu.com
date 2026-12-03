@@ -1,0 +1,188 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Filament\Support\Localized;
+use App\Models\Setting;
+use Filament\Actions\Action;
+use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\EmbeddedSchema;
+use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Artisan;
+
+/**
+ * Site ayarları: ad, görseller, iletişim, sosyal medya, SEO, görünüm, yasal metinler.
+ * Her sekme settings tablosunda bir anahtar olarak saklanır.
+ */
+class Settings extends Page
+{
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cog-6-tooth';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Sistem';
+
+    protected static ?string $navigationLabel = 'Site ayarları';
+
+    protected static ?string $title = 'Site ayarları';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $slug = 'ayarlar';
+
+    public const GROUPS = ['general', 'media', 'contact', 'social', 'seo', 'appearance', 'legal'];
+
+    public ?array $data = [];
+
+    public function mount(): void
+    {
+        $state = [];
+        foreach (self::GROUPS as $g) {
+            $state[$g] = Setting::get($g, []);
+        }
+        $this->form->fill($state);
+    }
+
+    public function defaultForm(Schema $schema): Schema
+    {
+        return $schema->statePath('data');
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            Tabs::make('settings')->persistTabInQueryString()->tabs([
+                Tab::make('Genel')->icon('heroicon-o-identification')->schema([
+                    Grid::make(2)->schema([
+                        TextInput::make('general.site_name')->label('Site adı')->required()->default('Yelda Cumalıoğlu'),
+                        TextInput::make('general.monogram')->label('Monogram')->maxLength(3)->default('YC'),
+                    ]),
+                    Localized::tabs(fn (string $l) => [
+                        TextInput::make("general.tagline.{$l}")->label('Kısa tanım')->placeholder('Yayıncı · Yazar'),
+                        TextInput::make("general.colophon.{$l}")->label('Kolofon (en alttaki satır)')
+                            ->placeholder('Bu sayfa Cormorant Garamond ve Inter harfleriyle dizilmiştir.'),
+                    ], 'general'),
+                    Toggle::make('general.en_enabled')->label('İngilizce sürüm açık')->default(true),
+                ]),
+                Tab::make('Görseller')->icon('heroicon-o-photo')->schema([
+                    Grid::make(3)->schema([
+                        FileUpload::make('media.portrait')->label('Ana portre')->image()->imageEditor()->disk('public')->directory('site'),
+                        FileUpload::make('media.portrait_alt')->label('İkinci portre (Hikâye sayfası)')->image()->imageEditor()->disk('public')->directory('site'),
+                        FileUpload::make('media.signature')->label('İmza (şeffaf PNG / SVG)')->disk('public')->directory('site')
+                            ->acceptedFileTypes(['image/png', 'image/svg+xml', 'image/webp']),
+                        FileUpload::make('media.favicon')->label('Site ikonu (512×512)')->image()->disk('public')->directory('site'),
+                        FileUpload::make('media.og_image')->label('Varsayılan paylaşım görseli (1200×630)')->image()->disk('public')->directory('site'),
+                    ]),
+                    Section::make('Basın kiti dosyaları')->description('"Basın kiti" sayfasında indirilebilir olarak listelenir.')->schema([
+                        Repeater::make('media.presskit')->hiddenLabel()->schema([
+                            TextInput::make('title.tr')->label('Dosya adı')->required(),
+                            TextInput::make('title.en')->label('İngilizcesi'),
+                            FileUpload::make('file')->label('Dosya')->disk('public')->directory('presskit')->required()->preserveFilenames(),
+                        ])->columns(3)->defaultItems(0)->addActionLabel('Dosya ekle'),
+                    ]),
+                ]),
+                Tab::make('İletişim')->icon('heroicon-o-envelope')->schema([
+                    Grid::make(2)->schema([
+                        TextInput::make('contact.email')->label('Görünen e-posta')->email(),
+                        TextInput::make('contact.notify_email')->label('Form bildirimlerinin gideceği e-posta')->email(),
+                        TextInput::make('contact.phone')->label('Telefon'),
+                        TextInput::make('contact.agent')->label('Basın sorumlusu / temsilci'),
+                    ]),
+                    Localized::tabs(fn (string $l) => [
+                        Textarea::make("contact.address.{$l}")->label('Adres')->rows(2),
+                        Textarea::make("contact.intro.{$l}")->label('İletişim sayfası giriş metni')->rows(3),
+                        TextInput::make("contact.newsletter_heading.{$l}")->label('Bülten başlığı')->placeholder('Yeni sayfalardan *haberdar* olun.'),
+                    ], 'contact'),
+                    Section::make('Form konuları')->description('Ziyaretçi konu seçer; her konu farklı e-postaya yönlendirilebilir.')->schema([
+                        Repeater::make('contact.topics')->hiddenLabel()->schema([
+                            TextInput::make('key')->label('Kod')->required()->alphaDash(),
+                            TextInput::make('label.tr')->label('Konu')->required(),
+                            TextInput::make('label.en')->label('İngilizcesi'),
+                            TextInput::make('email')->label('Yönlendirilecek e-posta')->email(),
+                        ])->columns(4)->defaultItems(0)->addActionLabel('Konu ekle'),
+                    ]),
+                ]),
+                Tab::make('Sosyal medya')->icon('heroicon-o-share')->schema([
+                    Repeater::make('social.accounts')->hiddenLabel()->schema([
+                        Select::make('platform')->label('Platform')->options(\App\Filament\Resources\Imprints\ImprintResource::platforms())->required(),
+                        TextInput::make('label')->label('Görünen ad')->placeholder('Instagram'),
+                        TextInput::make('url')->label('Adres')->url()->required(),
+                    ])->columns(3)->reorderable()->defaultItems(0)->addActionLabel('Hesap ekle'),
+                ]),
+                Tab::make('SEO ve analiz')->icon('heroicon-o-magnifying-glass')->schema([
+                    Localized::tabs(fn (string $l) => [
+                        TextInput::make("seo.title.{$l}")->label('Varsayılan başlık')->maxLength(70),
+                        Textarea::make("seo.description.{$l}")->label('Varsayılan açıklama')->rows(2)->maxLength(170),
+                    ], 'seo'),
+                    Grid::make(2)->schema([
+                        TextInput::make('seo.ga_id')->label('Google Analytics ölçüm kimliği')->placeholder('G-XXXXXXX')
+                            ->helperText('Yalnızca ziyaretçi çerez onayı verirse yüklenir.'),
+                        TextInput::make('seo.google_verification')->label('Google Search Console doğrulama kodu'),
+                        Toggle::make('seo.indexable')->label('Arama motorları siteyi dizine eklesin')->default(true),
+                    ]),
+                ]),
+                Tab::make('Görünüm')->icon('heroicon-o-swatch')->schema([
+                    Grid::make(3)->schema([
+                        Select::make('appearance.default_theme')->label('Varsayılan tema')
+                            ->options(['auto' => 'Ziyaretçinin cihazına göre', 'light' => 'Gündüz (kâğıt)', 'dark' => 'Gece (kütüphane)'])->default('auto'),
+                        ColorPicker::make('appearance.accent')->label('Vurgu rengi (gündüz)')->default('#6E1A1F'),
+                        ColorPicker::make('appearance.gold')->label('Varak rengi')->default('#A8864A'),
+                        Toggle::make('appearance.paper_texture')->label('Kâğıt dokusu')->default(true),
+                        Toggle::make('appearance.animations')->label('Animasyonlar')->default(true),
+                    ]),
+                ]),
+                Tab::make('Yasal metinler')->icon('heroicon-o-scale')->schema([
+                    Localized::tabs(fn (string $l) => [
+                        RichEditor::make("legal.privacy.{$l}")->label('KVKK aydınlatma metni'),
+                        RichEditor::make("legal.cookies.{$l}")->label('Çerez politikası'),
+                        Textarea::make("legal.cookie_banner.{$l}")->label('Çerez bildirimi kısa metni')->rows(2),
+                        Textarea::make("legal.form_consent.{$l}")->label('Form onay cümlesi')->rows(2),
+                    ], 'legal'),
+                ]),
+            ]),
+        ]);
+    }
+
+    public function content(Schema $schema): Schema
+    {
+        return $schema->components([
+            Form::make([EmbeddedSchema::make('form')])
+                ->id('form')
+                ->livewireSubmitHandler('save')
+                ->footer([
+                    Actions::make([
+                        Action::make('save')->label('Kaydet')->submit('save')->keyBindings(['mod+s']),
+                    ])->sticky(),
+                ]),
+        ]);
+    }
+
+    public function save(): void
+    {
+        $state = $this->form->getState();
+        foreach (self::GROUPS as $g) {
+            Setting::put($g, $state[$g] ?? []);
+        }
+        Artisan::call('view:clear');
+
+        Notification::make()->title('Ayarlar kaydedildi')->success()->send();
+    }
+
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->hasAnyRole(['super-admin', 'editor']);
+    }
+}

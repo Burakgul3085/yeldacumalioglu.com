@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Providers\Filament;
+
+use App\Filament\Widgets\ContentOverview;
+use App\Filament\Widgets\LatestMessages;
+use Filament\Http\Middleware\Authenticate;
+use Filament\Http\Middleware\AuthenticateSession;
+use Filament\Http\Middleware\DisableBladeIconComponents;
+use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
+use Filament\Navigation\NavigationItem;
+use Filament\Pages\Dashboard;
+use Filament\Panel;
+use Filament\PanelProvider;
+use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Width;
+use Filament\View\PanelsRenderHook;
+use Filament\Widgets\AccountWidget;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+
+class AdminPanelProvider extends PanelProvider
+{
+    public function panel(Panel $panel): Panel
+    {
+        return $panel
+            ->default()
+            ->id('admin')
+            ->path('yonetim')
+            ->login()
+            ->passwordReset()
+            ->profile(isSimple: false)
+            ->brandName('Yelda Cumalıoğlu')
+            ->brandLogo(fn () => view('filament.brand'))
+            ->brandLogoHeight('2.4rem')
+            ->favicon(asset('favicon.svg'))
+            ->colors([
+                'primary' => Color::hex('#6E1A1F'),
+                'gray' => Color::Stone,
+                'warning' => Color::hex('#A8864A'),
+            ])
+            ->font('Inter')
+            ->maxContentWidth(Width::SevenExtraLarge)
+            ->sidebarCollapsibleOnDesktop()
+            ->databaseNotifications(false)
+            ->unsavedChangesAlerts()
+            ->spa()
+            ->navigationGroups([
+                NavigationGroup::make('Site'),
+                NavigationGroup::make('Yayıncılık'),
+                NavigationGroup::make('Kalemimden'),
+                NavigationGroup::make('Dijital arşiv'),
+                NavigationGroup::make('Kamusal'),
+                NavigationGroup::make('İletişim'),
+                NavigationGroup::make('Sistem')->collapsed(),
+            ])
+            ->navigationItems([
+                NavigationItem::make('Siteyi görüntüle')
+                    ->url(fn () => url('/'), shouldOpenInNewTab: true)
+                    ->icon('heroicon-o-globe-alt')
+                    ->sort(-1),
+            ])
+            ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
+            ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
+            ->pages([Dashboard::class])
+            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
+            ->widgets([AccountWidget::class, ContentOverview::class, LatestMessages::class])
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => Blade::render('<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"><style>.fi-simple-header-heading,.fi-header-heading{font-family:"Cormorant Garamond",serif;font-weight:500;letter-spacing:-.01em;font-size:2rem}</style>'))
+            ->middleware([
+                EncryptCookies::class,
+                AddQueuedCookiesToResponse::class,
+                StartSession::class,
+                AuthenticateSession::class,
+                ShareErrorsFromSession::class,
+                PreventRequestForgery::class,
+                SubstituteBindings::class,
+                DisableBladeIconComponents::class,
+                DispatchServingFilamentEvent::class,
+            ])
+            ->authMiddleware([Authenticate::class]);
+    }
+}

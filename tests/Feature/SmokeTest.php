@@ -1,0 +1,102 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Database\Seeders\ContentSeeder;
+use Database\Seeders\RoleSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Route as RouteFacade;
+use Tests\TestCase;
+
+/**
+ * Tüm ön yüz ve yönetim sayfalarının hatasız açıldığını doğrular.
+ */
+class SmokeTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed([RoleSeeder::class, ContentSeeder::class]);
+    }
+
+    public function test_public_pages_render(): void
+    {
+        foreach (['/', '/en', '/hikaye', '/yayinevleri', '/kitaplar', '/kalemimden', '/arsiv', '/basinda', '/etkinlikler',
+            '/yazarlar', '/basin-kiti', '/iletisim', '/ara?q=destek', '/kvkk', '/cerez-politikasi', '/sitemap.xml', '/robots.txt',
+            '/en/story', '/en/imprints', '/en/books', '/en/archive'] as $url) {
+            $this->get($url)->assertOk();
+        }
+        $this->get('/olmayan-sayfa')->assertNotFound();
+    }
+
+    public function test_admin_pages_render(): void
+    {
+        $admin = User::create(['name' => 'Test', 'email' => 'test@example.test', 'password' => 'secret-pass', 'is_active' => true]);
+        $admin->assignRole('super-admin');
+
+        $this->get('/yonetim')->assertRedirect();
+        $this->actingAs($admin);
+
+        $routes = collect(RouteFacade::getRoutes()->getRoutes())
+            ->filter(fn (Route $r) => str_starts_with((string) $r->getName(), 'filament.admin.') && in_array('GET', $r->methods()))
+            ->reject(fn (Route $r) => str_contains($r->uri(), 'logout') || str_contains($r->getName(), 'auth.'));
+
+        $checked = 0;
+        foreach ($routes as $route) {
+            $params = $route->parameterNames();
+            if ($params === []) {
+                $this->get('/'.$route->uri())->assertOk();
+                $checked++;
+
+                continue;
+            }
+            if ($params === ['record']) {
+                $model = $this->modelFor($route);
+                if ($model && ($record = $model::query()->first())) {
+                    $this->get(route($route->getName(), ['record' => $record->getRouteKey()]))->assertOk();
+                    $checked++;
+                }
+            }
+        }
+
+        $this->assertGreaterThan(20, $checked);
+    }
+
+    public function test_admin_forms_save_without_errors(): void
+    {
+        $admin = User::create(['name' => 'Test', 'email' => 'test@example.test', 'password' => 'secret-pass', 'is_active' => true]);
+        $admin->assignRole('super-admin');
+        $this->actingAs($admin);
+
+        \Livewire\Livewire::test(\App\Filament\Pages\Settings::class)->call('save')->assertHasNoErrors();
+
+        $edits = [
+            \App\Filament\Resources\Pages\EditPage::class => \App\Models\Page::class,
+            \App\Filament\Resources\Books\EditBook::class => \App\Models\Book::class,
+            \App\Filament\Resources\Imprints\EditImprint::class => \App\Models\Imprint::class,
+            \App\Filament\Resources\People\EditPerson::class => \App\Models\Person::class,
+            \App\Filament\Resources\Events\EditEvent::class => \App\Models\Event::class,
+            \App\Filament\Resources\PressItems\EditPressItem::class => \App\Models\PressItem::class,
+            \App\Filament\Resources\TimelineEntries\EditTimelineEntry::class => \App\Models\TimelineEntry::class,
+        ];
+        foreach ($edits as $page => $model) {
+            $record = $model::query()->firstOrFail();
+            \Livewire\Livewire::test($page, ['record' => $record->getRouteKey()])->call('save')->assertHasNoErrors();
+        }
+
+        $this->get('/')->assertOk();
+    }
+
+    /** @return class-string|null */
+    private function modelFor(Route $route): ?string
+    {
+        $page = $route->getAction('controller');
+        $page = is_string($page) ? explode('@', $page)[0] : null;
+
+        return $page && method_exists($page, 'getResource') ? $page::getResource()::getModel() : null;
+    }
+}
