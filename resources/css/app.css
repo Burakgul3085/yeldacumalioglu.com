@@ -205,7 +205,9 @@ h1 em, h2 em, h3 em, .display em { color: var(--accent); }
 
 .pen { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: clamp(24px, 4vw, 60px); align-items: start; }
 .pen .book { max-width: 380px; }
-.pen.no-essays { grid-template-columns: repeat(2, minmax(0, 360px)); gap: clamp(40px, 8vw, 140px); }
+.pen.no-essays { grid-template-columns: repeat(2, minmax(0, 360px)); gap: clamp(40px, 8vw, 140px); justify-content: center; }
+.pen.no-essays .book { width: 100%; text-align: center; }
+.pen.no-essays .book .cap { padding-left: 7%; }
 .essay-list { border-top: 1px solid var(--ink); padding-top: 22px; }
 .essay-list a { display: block; padding: 20px 0; border-bottom: 1px solid var(--rule); transition: padding .4s var(--ease); }
 .essay-list a:hover { padding-left: 12px; }
@@ -508,3 +510,4 @@ a.press-row:hover { background: color-mix(in srgb, var(--paper-2) 60%, transpare
     body { background: #fff; color: #000; }
     .fade { opacity: 1; transform: none; }
 }
+.btn.btn-center { display: flex; width: max-content; margin-inline: auto; }

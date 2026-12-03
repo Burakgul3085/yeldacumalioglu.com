@@ -25,7 +25,7 @@
                 @endif
             </div>
             @if (filled($label = tr($data['button'] ?? null)))
-                <a href="{{ lroute('writings.index') }}" class="btn">{{ $label }} <x-arrow /></a>
+                <a href="{{ lroute('writings.index') }}" @class(['btn', 'btn-center' => $posts->isEmpty()])>{{ $label }} <x-arrow /></a>
             @endif
         </div>
     </section>
