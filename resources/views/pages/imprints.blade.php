@@ -18,7 +18,13 @@
                             @if ($m->books_count) <p class="label" style="margin-top:16px">{{ __('site.books_count', ['count' => $m->books_count]) }}</p> @endif
                         </div>
                         @if ($logo = $m->getFirstMediaUrl('logo'))
-                            <img class="logo brand-logo" src="{{ $logo }}" style="height: {{ logo_height($m->getFirstMedia('logo'), 58, 30, 76) }}px" alt="{{ $m->name }} logosu" loading="lazy">
+                            @php($logoH = logo_height($m->getFirstMedia('logo'), 58, 30, 76))
+                            <span class="logo">
+                                <img class="brand-logo logo-day" src="{{ $logo }}" style="height: {{ $logoH }}px" alt="{{ $m->name }} logosu" loading="lazy">
+                                @if ($logoDark = $m->getFirstMediaUrl('logo_dark'))
+                                    <img class="brand-logo logo-night" src="{{ $logoDark }}" style="height: {{ $logoH }}px" alt="" aria-hidden="true" loading="lazy">
+                                @endif
+                            </span>
                         @else
                             <span></span>
                         @endif

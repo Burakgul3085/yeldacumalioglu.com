@@ -105,7 +105,10 @@
                         <li>
                             <a href="{{ lroute('imprints.show', $imprint) }}" style="--spine: {{ $imprint->color }}" @class(['has-logo' => $logo]) title="{{ $imprint->name }}">
                                 @if ($logo)
-                                    <img class="brand-logo" src="{{ $logo }}" alt="{{ $imprint->name }}" style="height: {{ $logoH }}px" loading="lazy" decoding="async">
+                                    <img class="brand-logo logo-day" src="{{ $logo }}" alt="{{ $imprint->name }}" style="height: {{ $logoH }}px" loading="lazy" decoding="async">
+                                    @if ($logoDark = $imprint->getFirstMediaUrl('logo_dark'))
+                                        <img class="brand-logo logo-night" src="{{ $logoDark }}" alt="" aria-hidden="true" style="height: {{ $logoH }}px" loading="lazy" decoding="async">
+                                    @endif
                                 @else
                                     <i aria-hidden="true"></i>{{ $imprint->name }}
                                 @endif

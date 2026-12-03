@@ -142,9 +142,12 @@ class ContentSeeder extends Seeder
      */
     public static function attachLogo(Imprint $imprint): void
     {
-        $file = database_path("seeders/assets/imprints/{$imprint->slug}.png");
-        if (is_file($file) && ! $imprint->hasMedia('logo')) {
-            $imprint->copyMedia($file)->usingName($imprint->name)->toMediaCollection('logo');
+        // {slug}.png gündüz, {slug}-dark.png gece teması (siyahlar açık tona çevrilmiş)
+        foreach (['logo' => '', 'logo_dark' => '-dark'] as $collection => $suffix) {
+            $file = database_path("seeders/assets/imprints/{$imprint->slug}{$suffix}.png");
+            if (is_file($file) && ! $imprint->hasMedia($collection)) {
+                $imprint->copyMedia($file)->usingName($imprint->name)->toMediaCollection($collection);
+            }
         }
     }
 
