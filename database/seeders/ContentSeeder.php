@@ -48,7 +48,6 @@ class ContentSeeder extends Seeder
             'site_name' => 'Yelda Cumalıoğlu',
             'monogram' => 'YC',
             'tagline' => ['tr' => 'Yayıncı · Yazar · Destek Medya Grubu Kurucusu', 'en' => 'Publisher · Author · Founder of Destek Media Group'],
-            'colophon' => ['tr' => 'Bu sayfa Cormorant Garamond ve Inter harfleriyle dizilmiştir.', 'en' => 'This page is set in Cormorant Garamond and Inter.'],
             'en_enabled' => true,
         ]);
         Setting::put('media', ['presskit' => []]);
@@ -68,6 +67,7 @@ class ContentSeeder extends Seeder
         Setting::put('social', ['accounts' => [
             ['platform' => 'instagram', 'label' => 'Instagram', 'handle' => '@yeldac7', 'url' => 'https://www.instagram.com/yeldac7/'],
             ['platform' => 'linkedin', 'label' => 'LinkedIn', 'handle' => 'Yelda Cumalıoğlu', 'url' => 'https://tr.linkedin.com/in/yelda-cumalioglu-34501212'],
+            ['platform' => 'x', 'label' => 'X', 'handle' => '@yeldac', 'url' => 'https://x.com/yeldac'],
         ]]);
         Setting::put('seo', [
             'title' => ['tr' => 'Yelda Cumalıoğlu — Yayıncı ve Yazar', 'en' => 'Yelda Cumalıoğlu — Publisher and Author'],
@@ -128,10 +128,23 @@ class ContentSeeder extends Seeder
         ];
 
         foreach ($rows as $i => [$name, $short, $color, $text, $h, $year, $editor, $web, $tagline, $desc]) {
-            Imprint::create([
+            $imprint = Imprint::create([
                 'name' => $name, 'short_name' => $short, 'color' => $color, 'text_color' => $text, 'spine_height' => $h,
                 'founded_year' => $year, 'editor' => $editor, 'website' => $web, 'tagline' => $tagline, 'description' => $desc, 'sort' => $i,
             ]);
+            self::attachLogo($imprint);
+        }
+    }
+
+    /**
+     * Resmî logolar (destekmedyagrubu.com) arka planı şeffaflaştırılıp kırpılmış olarak
+     * database/seeders/assets/imprints/{slug}.png içinde durur; panelden değiştirilebilir.
+     */
+    public static function attachLogo(Imprint $imprint): void
+    {
+        $file = database_path("seeders/assets/imprints/{$imprint->slug}.png");
+        if (is_file($file) && ! $imprint->hasMedia('logo')) {
+            $imprint->copyMedia($file)->usingName($imprint->name)->toMediaCollection('logo');
         }
     }
 

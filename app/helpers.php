@@ -104,3 +104,19 @@ if (! function_exists('social_handle')) {
         return str_contains($host, 'linkedin.') ? $path : '@'.ltrim(explode('/', $path)[0], '@');
     }
 }
+
+if (! function_exists('logo_height')) {
+    /**
+     * Farklı oranlardaki logoları optik olarak eşitlemek için yükseklik (px):
+     * dar/uzun logolar daha yüksek, geniş logolar daha alçak çizilir (eşit görsel alan).
+     */
+    function logo_height($media, int $base = 46, int $min = 26, int $max = 60): int
+    {
+        $size = $media && is_file($media->getPath()) ? @getimagesize($media->getPath()) : null;
+        if (! $size || ! $size[1]) {
+            return $base;
+        }
+
+        return (int) max($min, min($max, round($base / sqrt($size[0] / $size[1]))));
+    }
+}

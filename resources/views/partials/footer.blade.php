@@ -100,14 +100,23 @@
                 <span class="label">{{ tr(setting('footer.imprints_label')) ?: __('site.footer.imprints') }}</span>
                 <ul>
                     @foreach ($footerImprints as $imprint)
-                        <li><a href="{{ lroute('imprints.show', $imprint) }}" style="--spine: {{ $imprint->color }}"><i aria-hidden="true"></i>{{ $imprint->name }}</a></li>
+                        @php($logo = $imprint->getFirstMediaUrl('logo'))
+                        @php($logoH = logo_height($imprint->getFirstMedia('logo')))
+                        <li>
+                            <a href="{{ lroute('imprints.show', $imprint) }}" style="--spine: {{ $imprint->color }}" @class(['has-logo' => $logo]) title="{{ $imprint->name }}">
+                                @if ($logo)
+                                    <img class="brand-logo" src="{{ $logo }}" alt="{{ $imprint->name }}" style="height: {{ $logoH }}px" loading="lazy" decoding="async">
+                                @else
+                                    <i aria-hidden="true"></i>{{ $imprint->name }}
+                                @endif
+                            </a>
+                        </li>
                     @endforeach
                 </ul>
             </div>
         @endif
 
         <div class="colo">
-            <i>{{ tr(setting('general.colophon')) ?: __('site.footer.colophon') }}</i>
             <nav aria-label="{{ __('site.footer.legal') }}">
                 <a href="{{ lroute('privacy') }}">{{ __('site.privacy') }}</a>
                 <a href="{{ lroute('cookies') }}">{{ __('site.cookie_policy') }}</a>

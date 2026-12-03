@@ -119,7 +119,6 @@ return [
         'back_top' => 'Başa dön',
         'explore' => 'Keşfet',
         'imprints' => 'Destek Medya Grubu yayınevleri',
-        'colophon' => 'Bu sayfa Cormorant Garamond ve Inter harfleriyle dizilmiştir.',
         'legal' => 'Yasal',
         'sitemap' => 'Site haritası',
         'rights' => 'Tüm hakları saklıdır',

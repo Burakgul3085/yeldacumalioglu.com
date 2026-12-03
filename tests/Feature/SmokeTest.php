@@ -20,6 +20,8 @@ class SmokeTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        \Illuminate\Support\Facades\Storage::fake('public');
+        \Illuminate\Support\Facades\Storage::fake('archive');
         $this->seed([RoleSeeder::class, ContentSeeder::class]);
     }
 

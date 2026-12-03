@@ -72,8 +72,6 @@ class Settings extends Page
                     ]),
                     Localized::tabs(fn (string $l) => [
                         TextInput::make("general.tagline.{$l}")->label('Kısa tanım')->placeholder('Yayıncı · Yazar'),
-                        TextInput::make("general.colophon.{$l}")->label('Kolofon (en alttaki satır)')
-                            ->placeholder('Bu sayfa Cormorant Garamond ve Inter harfleriyle dizilmiştir.'),
                     ], 'general'),
                     Toggle::make('general.en_enabled')->label('İngilizce sürüm açık')->default(true),
                 ]),

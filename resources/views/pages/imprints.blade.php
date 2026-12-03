@@ -17,8 +17,8 @@
                         <div class="desc" style="color:var(--ink-soft)">{!! $m->t('description') !!}
                             @if ($m->books_count) <p class="label" style="margin-top:16px">{{ __('site.books_count', ['count' => $m->books_count]) }}</p> @endif
                         </div>
-                        @if ($logo = $m->imageUrl('logo', 'thumb'))
-                            <img class="logo light-only" src="{{ $logo }}" alt="{{ $m->name }} logosu" loading="lazy">
+                        @if ($logo = $m->getFirstMediaUrl('logo'))
+                            <img class="logo brand-logo" src="{{ $logo }}" style="height: {{ logo_height($m->getFirstMedia('logo'), 58, 30, 76) }}px" alt="{{ $m->name }} logosu" loading="lazy">
                         @else
                             <span></span>
                         @endif

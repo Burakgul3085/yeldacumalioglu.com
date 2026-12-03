@@ -118,7 +118,6 @@ return [
         'back_top' => 'Back to top',
         'explore' => 'Explore',
         'imprints' => 'Destek Media Group imprints',
-        'colophon' => 'This page is set in Cormorant Garamond and Inter.',
         'legal' => 'Legal',
         'sitemap' => 'Sitemap',
         'rights' => 'All rights reserved',

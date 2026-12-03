@@ -350,8 +350,7 @@ a.press-row:hover { background: color-mix(in srgb, var(--paper-2) 60%, transpare
 .imprint-row .swatch { width: 24px; height: 120px; box-shadow: inset -4px 0 8px rgba(0, 0, 0, .2); }
 .imprint-row h2 { font-family: var(--serif); font-weight: 300; font-size: clamp(38px, 4vw, 62px); line-height: 1; transition: color .4s; }
 .imprint-row:hover h2 { color: var(--accent); }
-.imprint-row .logo { max-height: 60px; width: auto; justify-self: end; opacity: .85; }
-:root[data-theme="dark"] .imprint-row .logo.light-only { filter: invert(1); }
+.imprint-row .logo { justify-self: end; align-self: center; max-width: 170px; }
 
 /* Form */
 .form { display: grid; gap: 26px; }
@@ -439,6 +438,15 @@ a.press-row:hover { background: color-mix(in srgb, var(--paper-2) 60%, transpare
 .foot-imprints a i { width: 4px; height: 18px; background: var(--spine); border-radius: 1px; box-shadow: 0 0 0 .5px var(--rule); transition: height .5s var(--ease); }
 .foot-imprints a:hover { color: var(--ink); }
 .foot-imprints a:hover i { height: 26px; }
+.foot-imprints ul:has(.has-logo) { align-items: center; }
+.foot-imprints a.has-logo { height: 64px; padding: 0 4px; }
+
+/* Yayınevi logoları: tek renk (mürekkep / gece ışığı); gündüz temasında üzerine gelince özgün renkler */
+.brand-logo { display: block; height: 100%; width: auto; margin: auto 0; max-width: 150px; object-fit: contain;
+    filter: grayscale(1) brightness(0); opacity: .62; transition: filter .6s var(--ease), opacity .5s, transform .6s var(--ease); }
+a:hover > .brand-logo, a:focus-visible > .brand-logo { filter: none; opacity: 1; transform: translateY(-2px); }
+:root[data-theme="dark"] .brand-logo { filter: grayscale(1) brightness(0) invert(1); opacity: .58; }
+:root[data-theme="dark"] a:hover > .brand-logo, :root[data-theme="dark"] a:focus-visible > .brand-logo { filter: grayscale(1) brightness(0) invert(1); opacity: 1; }
 
 .colo { margin-top: 32px; display: flex; justify-content: space-between; align-items: baseline; gap: 14px 28px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
 .colo i { font-family: var(--serif); font-size: 15px; }
