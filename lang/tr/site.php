@@ -126,6 +126,7 @@ return [
     'footer' => [
         'motto' => 'Kitaplarla geçen bir ömrün *açık* defteri.',
         'seal' => ':name KİTAPLIĞINDAN · İSTANBUL · ',
+        'signature' => ':name imzası',
         'back_top' => 'Başa dön',
         'explore' => 'Keşfet',
         'imprints' => 'Destek Medya Grubu yayınevleri',

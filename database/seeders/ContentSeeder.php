@@ -50,7 +50,9 @@ class ContentSeeder extends Seeder
             'tagline' => ['tr' => 'Yayıncı · Yazar · Destek Medya Grubu Kurucusu', 'en' => 'Publisher · Author · Founder of Destek Media Group'],
             'en_enabled' => true,
         ]);
-        Setting::put('media', ['presskit' => []]);
+        // Geçici imza (panelden "Görseller › İmza" ile değiştirilebilir)
+        \Illuminate\Support\Facades\Storage::disk('public')->put('site/signature.svg', file_get_contents(database_path('seeders/assets/signature.svg')));
+        Setting::put('media', ['presskit' => [], 'signature' => 'site/signature.svg']);
         Setting::put('contact', [
             'intro' => [
                 'tr' => 'Basın, yayın hakları, etkinlik davetleri ve iş birlikleri için aşağıdaki formu kullanabilirsiniz.',

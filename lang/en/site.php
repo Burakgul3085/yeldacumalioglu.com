@@ -125,6 +125,7 @@ return [
     'footer' => [
         'motto' => 'The *open* notebook of a life spent among books.',
         'seal' => 'EX LIBRIS · :name · ISTANBUL · ',
+        'signature' => 'Signature of :name',
         'back_top' => 'Back to top',
         'explore' => 'Explore',
         'imprints' => 'Destek Media Group imprints',

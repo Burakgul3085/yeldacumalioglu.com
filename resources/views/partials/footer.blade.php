@@ -10,7 +10,6 @@
 
         {{-- İmza bandı: ex libris mührü, kapanış cümlesi, başa dön --}}
         <div class="foot-sign fade">
-            <span class="foot-watermark" aria-hidden="true">{{ setting('general.monogram', 'YC') }}</span>
             <div class="seal" aria-hidden="true">
                 <svg viewBox="0 0 200 200" class="seal-ring">
                     <defs><path id="seal-path" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
@@ -19,6 +18,11 @@
                 <x-monogram :text="setting('general.monogram', 'YC')" class="seal-mono" />
             </div>
             <p class="motto" data-motto>{{ emphasis($motto) }}</p>
+            @if ($signature = storage_url(setting('media.signature')))
+                <figure class="foot-signature">
+                    <img src="{{ $signature }}" alt="{{ __('site.footer.signature', ['name' => $siteName]) }}" loading="lazy" decoding="async">
+                </figure>
+            @endif
             <a href="#top" class="to-top" data-to-top aria-label="{{ __('site.footer.back_top') }}">
                 <span class="tt-ring">
                     <svg viewBox="0 0 60 60" fill="none" aria-hidden="true"><circle class="tt-track" cx="30" cy="30" r="28"/><circle class="tt-prog" cx="30" cy="30" r="28" pathLength="100"/></svg>
