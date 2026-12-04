@@ -45,9 +45,9 @@
     animation: lamp-dust var(--d) linear var(--dl) infinite; will-change: transform, opacity; }
 
 /* lamba gövdesi */
-.lamp { position: absolute; z-index: 3; bottom: 0; height: 94%; aspect-ratio: 3 / 8; left: max(-24px, calc(50% - 560px - 250px)); }
+.lamp { position: absolute; z-index: 3; bottom: 0; height: 94%; aspect-ratio: 3 / 8; left: var(--lamp-x, max(-24px, calc(50% - 560px - 250px))); }
 .lamp svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.lamp-right .lamp { left: auto; right: max(-24px, calc(50% - 560px - 250px)); transform: scaleX(-1); }
+.lamp-right .lamp { left: auto; right: var(--lamp-x, max(-24px, calc(50% - 560px - 250px))); transform: scaleX(-1); }
 .lamp-halo { opacity: calc(.75 * var(--lamp-a) * var(--dim)); }
 .lamp-shade-dark { opacity: 0; transition: opacity .9s cubic-bezier(.4, 0, .2, 1); }
 .lamp-pull { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; }
@@ -81,6 +81,8 @@
 
 @keyframes lamp-dust { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: .85; } 50% { opacity: .35; transform: translate(14px, -26px); } 85% { opacity: .8; } 100% { opacity: 0; transform: translate(-8px, -54px); } }
 
+/* söz lambanın gölgesine girmesin: JS lambanın kapladığı yeri ölçüp --q-max yazar */
+.big-quote.has-lamp blockquote { max-width: min(1100px, var(--q-max, 1100px)); }
 @media (max-width: 900px) {
     .big-quote.has-lamp { padding-top: 190px; }
     .lamp { height: 96%; left: -44px; }

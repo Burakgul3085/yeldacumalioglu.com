@@ -325,6 +325,8 @@ document.querySelectorAll('[data-lamp]').forEach((sec) => {
     const PIV = { x: 190, y: 122 };
     const rad = (d) => d * Math.PI / 180;
 
+    const wide = window.matchMedia('(min-width: 901px)');
+    let settle = 0;
     const layout = () => {
         const bq = sec.querySelector('blockquote');
         if (!bq || !lamp || !head) return;
@@ -332,6 +334,23 @@ document.querySelectorAll('[data-lamp]').forEach((sec) => {
         const lr = lamp.getBoundingClientRect();
         const br = bq.getBoundingClientRect();
         if (!sr.width || !br.width || !lr.height) return;
+        // Lamba sözün dışında durur: önce lamba kenara kayar, yer kalmazsa söz daralır
+        // (başlık, gövde genişliğinin ~1.3 katına uzanır)
+        if (wide.matches) {
+            const reach = lr.width * 1.3, gap = 28;
+            const x = Math.round(Math.max(-24, sr.width / 2 - 550 - gap - reach));
+            const qmax = Math.min(1100, Math.max(480, Math.round(sr.width - 2 * (x + reach + gap))));
+            const curX = parseFloat(sec.style.getPropertyValue('--lamp-x'));
+            const curQ = parseFloat(sec.style.getPropertyValue('--q-max')) || 0;
+            if (curX !== x || Math.abs(curQ - qmax) > 8) {
+                sec.style.setProperty('--lamp-x', `${x}px`);
+                sec.style.setProperty('--q-max', `${qmax}px`);
+                if (++settle < 6) return schedule();
+            }
+            settle = 0;  // kararlı (ya da 6 denemede yakınsadı): ışığı yerleştir
+        } else if (sec.style.getPropertyValue('--q-max')) {
+            sec.style.removeProperty('--q-max'); sec.style.removeProperty('--lamp-x'); return schedule();
+        }
         const k = lr.height / 800;
         // SVG noktasını bölüm koordinatına çevir (sağdaki lamba aynalı)
         const toSec = (x, y) => ({ x: lr.left - sr.left + (right ? 300 - x : x) * k, y: lr.top - sr.top + y * k });
