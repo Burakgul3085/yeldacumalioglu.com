@@ -21,6 +21,8 @@ return [
     'theme_toggle' => 'Night / day',
     'skip' => 'Skip to content',
     'scroll' => 'Scroll',
+    'hero_gallery' => 'Portrait photographs',
+    'hero_photo' => 'Photo :n',
     'read_more' => 'Read more',
     'book_view' => 'View the book',
     'pen_book' => 'Book',

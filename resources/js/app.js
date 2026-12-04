@@ -638,3 +638,115 @@ document.querySelectorAll('[data-to-top]').forEach((a) => a.addEventListener('cl
         wake();
     }
 }
+
+/* ---------- Karşılama galerisi ----------
+ * Fotoğraflar kendi oranında (CSS) durur; burada yalnızca o an görünen fotoğrafın
+ * kutusu ölçülür ve çerçeve / mühür / sayaç o kutuya süzülür (CSS değişkenleri).
+ * Zamanlayıcı yok: ilerleme çizgisinin animasyonu bitince sıradakine geçilir;
+ * imleç üstündeyken, ekran dışındayken ya da sekme gizliyken çizgi (ve geçiş) durur.
+ */
+document.querySelectorAll('[data-gallery]').forEach((g) => {
+    const stage = g.querySelector('.hx-stage');
+    const slides = [...g.querySelectorAll('.hx-slide')];
+    const bar = g.querySelector('[data-bar]');
+    const dots = [...g.querySelectorAll('[data-go]')];
+    const cur = g.querySelector('[data-cur]');
+    const many = slides.length > 1;
+    let index = 0, turn = 0;
+
+    const place = () => {
+        const fig = slides[index]?.querySelector('.hx-fig');
+        if (!fig || !stage) return;
+        const s = stage.getBoundingClientRect();
+        const f = fig.getBoundingClientRect();
+        // ölçek geçişi (.985 → 1) sırasında da doğru kutu: transform'suz boyut
+        const w = fig.offsetWidth, h = fig.offsetHeight;
+        const x = f.left - s.left + (f.width - w) / 2, y = f.top - s.top + (f.height - h) / 2;
+        g.style.setProperty('--fx', `${x.toFixed(1)}px`);
+        g.style.setProperty('--fy', `${y.toFixed(1)}px`);
+        g.style.setProperty('--fw', `${w.toFixed(1)}px`);
+        g.style.setProperty('--fh', `${h.toFixed(1)}px`);
+    };
+
+    const restartBar = () => {
+        if (!bar) return;
+        bar.classList.remove('run');
+        void bar.offsetWidth;             // animasyonu baştan başlat
+        bar.classList.add('run');
+    };
+
+    const go = (n) => {
+        if (!many) return;
+        const next = (n + slides.length) % slides.length;
+        if (next === index) { restartBar(); return; }
+        slides[index].classList.remove('on');
+        slides[index].setAttribute('aria-hidden', 'true');
+        index = next;
+        const el = slides[index];
+        el.querySelector('img')?.removeAttribute('loading');
+        el.classList.add('on');
+        el.removeAttribute('aria-hidden');
+        dots.forEach((d, i) => { d.classList.toggle('on', i === index); d.toggleAttribute('aria-current', i === index); });
+        if (cur) cur.textContent = String(index + 1).padStart(2, '0');
+        turn += 360 / slides.length / 2;
+        g.style.setProperty('--turn', `${turn}deg`);
+        place();
+        restartBar();
+    };
+
+    // bir sonraki fotoğrafı önceden indir (geçişte boş kare görünmesin)
+    const preload = () => slides.forEach((s) => s.querySelector('img')?.removeAttribute('loading'));
+
+    place();
+    g.classList.add('ready');
+    if ('ResizeObserver' in window) new ResizeObserver(place).observe(stage);
+    else addEventListener('resize', place, { passive: true });
+    slides[0]?.querySelector('img')?.addEventListener('load', place, { once: true });
+
+    // açılış: ad yazıldıktan sonra perde kalkar
+    setTimeout(() => {
+        g.classList.add('in');
+        setTimeout(() => g.classList.add('settled'), 2600);
+    }, reduced ? 0 : 1000);
+
+    if (!many) return;
+    setTimeout(preload, 2500);
+    bar?.addEventListener('animationend', () => go(index + 1));
+    dots.forEach((d) => d.addEventListener('click', () => go(+d.dataset.go)));
+
+    // durdurma koşulları: imleç üstünde, odakta, ekran dışında, sekme gizli
+    const hold = new Set();
+    const sync = () => g.classList.toggle('paused', hold.size > 0);
+    const holdIf = (key, on) => { on ? hold.add(key) : hold.delete(key); sync(); };
+    g.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') holdIf('hover', true); });
+    g.addEventListener('pointerleave', () => holdIf('hover', false));
+    g.addEventListener('focusin', () => holdIf('focus', true));
+    g.addEventListener('focusout', () => holdIf('focus', false));
+    document.addEventListener('visibilitychange', () => holdIf('hidden', document.hidden));
+    new IntersectionObserver(([e]) => holdIf('away', !e.isIntersecting), { threshold: 0.15 }).observe(g);
+
+    // dokunmatik: yana kaydırınca önceki / sonraki
+    let sx = null;
+    stage.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener('touchend', (e) => {
+        if (sx === null) return;
+        const dx = e.changedTouches[0].clientX - sx;
+        sx = null;
+        if (Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
+    setTimeout(restartBar, reduced ? 0 : 2400);
+});
+
+/* Karşılama adı: panelden daha uzun bir ad yazılırsa sütuna sığacak kadar küçülür */
+document.querySelectorAll('.hx-text').forEach((box) => {
+    const h1 = box.querySelector('h1');
+    if (!h1) return;
+    const fit = () => {
+        h1.style.fontSize = '';
+        const need = Math.max(...[...h1.children].map((l) => l.scrollWidth));
+        if (need > box.clientWidth + 1) h1.style.fontSize = `${parseFloat(getComputedStyle(h1).fontSize) * box.clientWidth / need}px`;
+    };
+    document.fonts?.ready.then(fit);
+    if ('ResizeObserver' in window) new ResizeObserver(fit).observe(box);
+});

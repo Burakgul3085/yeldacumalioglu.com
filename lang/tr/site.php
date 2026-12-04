@@ -22,6 +22,8 @@ return [
     'theme_toggle' => 'Gece / gündüz',
     'skip' => 'İçeriğe geç',
     'scroll' => 'Kaydırın',
+    'hero_gallery' => 'Portre fotoğrafları',
+    'hero_photo' => ':n. fotoğraf',
     'read_more' => 'Devamını oku',
     'book_view' => 'Kitabı incele',
     'pen_book' => 'Kitap',

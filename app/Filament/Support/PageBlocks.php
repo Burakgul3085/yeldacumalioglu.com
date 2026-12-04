@@ -94,7 +94,12 @@ class PageBlocks
                 Select::make('quote_id')->label('Öne çıkan söz')->options(fn () => Quote::query()->orderBy('sort')->get()->mapWithKeys(fn ($q) => [$q->id => str($q->t('text'))->limit(80)]))->searchable(),
                 TextInput::make('stamp_letters')->label('Mühür ortası')->default('yc')->maxLength(4),
             ]),
-            FileUpload::make('portrait')->label('Portre fotoğrafı (dikey, en az 1200px)')->image()->imageEditor()->disk('public')->directory('pages'),
+            FileUpload::make('portraits')->label('Portre fotoğrafları')
+                ->helperText('İstediğiniz kadar fotoğraf ekleyin; sürükleyerek sıralayın. Her fotoğraf kendi oranında, kırpılmadan gösterilir. Çok büyük dosyalar yüklenirken orantılı olarak 2400 piksele küçültülür.')
+                ->image()->multiple()->reorderable()->appendFiles()->maxFiles(20)->panelLayout('grid')
+                ->imageEditor()->imageResizeMode('contain')->imageResizeTargetWidth('2400')->imageResizeTargetHeight('2400')->imageResizeUpscale(false)
+                ->maxSize(20480)->disk('public')->directory('pages'),
+            Select::make('interval')->label('Fotoğraf geçiş süresi')->options([4 => '4 saniye', 5 => '5 saniye', 6 => '6 saniye', 8 => '8 saniye', 10 => '10 saniye'])->default(5)->selectablePlaceholder(false),
             static::common(false),
         ]);
     }

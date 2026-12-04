@@ -1,16 +1,43 @@
 @php
     $quote = ! empty($data['quote_id']) ? \App\Models\Quote::find($data['quote_id']) : null;
     $roles = collect(explode(',', (string) tr($data['roles'] ?? null)))->map(fn ($r) => trim($r))->filter();
-    $portrait = storage_url($data['portrait'] ?? null) ?: storage_url(setting('media.portrait'));
-    $stamp = tr($data['stamp'] ?? null) ?: 'KİTAPLA BÜYÜYEN BİR HAYAT · 2006 ·';
+    $siteName = setting('general.site_name', 'Yelda Cumalıoğlu');
+
+    // Mühür yazısı: halkanın tamamına eşit aralıkla yayılır; sonunda ayraç yoksa eklenir
+    $stamp = trim((string) (tr($data['stamp'] ?? null) ?: 'KİTAPLA BÜYÜYEN BİR HAYAT · 2006 ·'));
+    if (! str_ends_with($stamp, '·')) {
+        $stamp .= ' ·';
+    }
+
+    // Portreler: panelden yüklenen sırayla; eski tekli alan ve genel ayar yedek olarak kullanılır
+    $disk = \Illuminate\Support\Facades\Storage::disk('public');
+    $paths = collect($data['portraits'] ?? [])->push($data['portrait'] ?? null)->filter()->unique()->values();
+    if ($paths->isEmpty() && filled(setting('media.portrait'))) {
+        $paths = collect([setting('media.portrait')]);
+    }
+    $slides = $paths->map(function ($path) use ($disk) {
+        if (! $disk->exists($path)) {
+            return null;
+        }
+        $size = @getimagesize($disk->path($path));
+        [$w, $h] = $size ? [$size[0], $size[1]] : [1200, 1500];
+
+        return ['url' => $disk->url($path), 'w' => max(1, $w), 'h' => max(1, $h)];
+    })->filter()->values();
+    $interval = max(3, min(15, (int) ($data['interval'] ?? 5)));
+    $many = $slides->count() > 1;
+    // en dikey fotoğrafın oranı: dar ekranda sahne yüksekliği buna göre ayarlanır (boşluk kalmaz)
+    $rmin = $slides->isEmpty() ? 0.8 : round($slides->min(fn ($s) => $s['w'] / $s['h']), 5);
 @endphp
 <div class="wrap" @if ($anchor) id="{{ $anchor }}" @endif>
-    <section class="hero">
-        <div class="folio">
+    <section class="hero hx">
+        <div class="folio hx-folio">
             <span class="label">{{ tr($data['eyebrow_left'] ?? null) }}</span>
+            <i class="hx-folio-rule" aria-hidden="true"></i>
             <span class="label">{{ tr($data['eyebrow_right'] ?? null) }}</span>
         </div>
-        <div>
+
+        <div class="hx-text">
             <h1 class="typeset">
                 <span class="l1" data-line>{{ tr($data['line_1'] ?? null) }}</span>
                 @if (filled(tr($data['line_2'] ?? null)))
@@ -32,21 +59,51 @@
                 </figure>
             @endif
         </div>
-        <div class="portrait fade">
-            <div class="border" aria-hidden="true"></div>
-            <div class="frame">
-                @if ($portrait)
-                    <img src="{{ $portrait }}" alt="{{ setting('general.site_name', 'Yelda Cumalıoğlu') }}" fetchpriority="high">
-                @else
-                    <span class="ph">{{ setting('general.site_name', 'Yelda Cumalıoğlu') }}</span>
+
+        <div @class(['hx-gallery', 'is-many' => $many, 'is-empty' => $slides->isEmpty()])
+             data-gallery data-interval="{{ $interval }}" style="--dur: {{ $interval }}s; --rmin: {{ $rmin }}"
+             @if ($many) role="region" aria-roledescription="carousel" aria-label="{{ __('site.hero_gallery') }}" @endif>
+            <div class="hx-stage">
+                @forelse ($slides as $i => $s)
+                    <figure @class(['hx-slide', 'on' => $i === 0]) style="--r: {{ round($s['w'] / $s['h'], 5) }}; --nw: {{ $s['w'] }}px"
+                            @if ($many) role="group" aria-roledescription="slide" aria-label="{{ $i + 1 }} / {{ $slides->count() }}" @endif
+                            @if ($i > 0) aria-hidden="true" @endif>
+                        <span class="hx-fig">
+                            <img src="{{ $s['url'] }}" width="{{ $s['w'] }}" height="{{ $s['h'] }}"
+                                 alt="{{ $i === 0 ? $siteName : $siteName.' — '.($i + 1) }}"
+                                 @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async">
+                        </span>
+                    </figure>
+                @empty
+                    <figure class="hx-slide on" style="--r: .8; --nw: 640px">
+                        <span class="hx-fig hx-ph">
+                            <x-monogram :text="setting('general.monogram', 'YC')" class="hx-ph-mark" />
+                            <span class="label">{{ $siteName }}</span>
+                        </span>
+                    </figure>
+                @endforelse
+
+                <span class="hx-frame" aria-hidden="true"></span>
+                <div class="hx-stamp" aria-hidden="true">
+                    <svg viewBox="0 0 100 100"><defs><path id="hx-stamp-c" d="M50 50 m-37 0 a37 37 0 1 1 74 0 a37 37 0 1 1 -74 0"/></defs>
+                        <text font-family="Inter Variable, Inter, sans-serif" font-size="7.6" font-weight="500" fill="currentColor"><textPath href="#hx-stamp-c" textLength="230" lengthAdjust="spacing">{{ $stamp }}&#160;</textPath></text></svg>
+                    <b>{{ $data['stamp_letters'] ?? 'yc' }}</b>
+                </div>
+
+                @if ($many)
+                    <div class="hx-nav">
+                        <span class="hx-count"><b data-cur>01</b><i></i>{{ str_pad($slides->count(), 2, '0', STR_PAD_LEFT) }}</span>
+                        <span class="hx-bar" aria-hidden="true"><i data-bar></i></span>
+                        <span class="hx-dots">
+                            @foreach ($slides as $i => $s)
+                                <button type="button" @class(['on' => $i === 0]) data-go="{{ $i }}" aria-label="{{ __('site.hero_photo', ['n' => $i + 1]) }}" @if ($i === 0) aria-current="true" @endif></button>
+                            @endforeach
+                        </span>
+                    </div>
                 @endif
             </div>
-            <div class="stamp" aria-hidden="true">
-                <svg viewBox="0 0 100 100"><defs><path id="stamp-c" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0"/></defs>
-                    <text font-family="Inter Variable, Inter, sans-serif" font-size="8.2" letter-spacing="3.1" fill="currentColor"><textPath href="#stamp-c">{{ $stamp }}</textPath></text></svg>
-                <b>{{ $data['stamp_letters'] ?? 'yc' }}</b>
-            </div>
         </div>
+
         <div class="scroll-cue" aria-hidden="true"><i></i><span class="label">{{ __('site.scroll') }}</span></div>
     </section>
 </div>
