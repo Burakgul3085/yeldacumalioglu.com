@@ -19,6 +19,13 @@
     background: radial-gradient(ellipse 62% 70% at var(--tx, 50%) var(--ty, 50%), transparent 0%, rgba(0, 0, 0, calc(var(--room) * .45)) 55%, rgba(0, 0, 0, var(--room)) 100%); }
 .lamp-room::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .3); opacity: 0; transition: opacity .9s cubic-bezier(.4, 0, .2, 1); }
 
+/* oda karanlığı ve ışık, zeminin yumuşak geçişinde söner (kenarda sert çizgi olmasın) */
+.lamp-room, .lamp-spot {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%); }
+/* lamba koyu zeminin tabanında durur, geçiş bandına taşmaz */
+.big-quote.has-lamp .lamp { bottom: calc(var(--fade) * .85); height: calc(94% - var(--fade) * 1.6); }
+
 /* sözün üstündeki sıcak ışık lekesi */
 .lamp-spot { position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background: radial-gradient(ellipse 46% 42% at var(--tx, 50%) var(--ty, 50%), rgba(var(--lamp-c), .13), rgba(var(--lamp-c), .05) 55%, transparent 78%); }
@@ -84,13 +91,15 @@
 /* söz lambanın gölgesine girmesin: JS lambanın kapladığı yeri ölçüp --q-max yazar */
 .big-quote.has-lamp blockquote { max-width: min(1100px, var(--q-max, 1100px)); }
 @media (max-width: 900px) {
-    .big-quote.has-lamp { padding-top: 190px; }
-    .lamp { height: 96%; left: -44px; }
+    .big-quote.has-lamp { padding-top: calc(190px + var(--fade) * .6); }
+    .big-quote.has-lamp .lamp { height: calc(96% - var(--fade) * 1.6); }
+    .lamp { left: -44px; }
     .lamp-right .lamp { right: -44px; }
 }
 @media (max-width: 560px) {
-    .big-quote.has-lamp { padding-top: 170px; }
-    .lamp { height: 98%; max-height: 640px; left: -58px; }
+    .big-quote.has-lamp { padding-top: calc(170px + var(--fade) * .6); }
+    .big-quote.has-lamp .lamp { height: calc(98% - var(--fade) * 1.6); }
+    .lamp { max-height: 640px; left: -58px; }
     .lamp-right .lamp { right: -58px; }
     .lamp-dust i:nth-child(n+9) { display: none; }
 }

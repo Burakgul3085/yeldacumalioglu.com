@@ -192,6 +192,23 @@ h1 em, h2 em, h3 em, .display em { color: var(--accent); }
 /* ---------- Büyük alıntı ---------- */
 .big-quote { background: var(--ink); color: var(--paper); text-align: center; position: relative; overflow: hidden; }
 :root[data-theme="dark"] .big-quote { background: var(--paper-2); color: var(--ink); }
+/* sayfadan söze yumuşak geçiş: zemin üstte ve altta sayfa renginden kademeli olarak koyulaşır */
+.big-quote { --q: var(--ink); --fade: clamp(80px, 10vw, 190px); --pad: clamp(90px, 12vw, 170px);
+    padding-block: calc(var(--pad) + var(--fade) * .6);
+    background: linear-gradient(to bottom in oklab,
+        var(--paper) 0,
+        color-mix(in oklab, var(--q) 6%, var(--paper)) calc(var(--fade) * .2),
+        color-mix(in oklab, var(--q) 24%, var(--paper)) calc(var(--fade) * .4),
+        color-mix(in oklab, var(--q) 52%, var(--paper)) calc(var(--fade) * .6),
+        color-mix(in oklab, var(--q) 80%, var(--paper)) calc(var(--fade) * .8),
+        var(--q) var(--fade),
+        var(--q) calc(100% - var(--fade)),
+        color-mix(in oklab, var(--q) 80%, var(--paper)) calc(100% - var(--fade) * .8),
+        color-mix(in oklab, var(--q) 52%, var(--paper)) calc(100% - var(--fade) * .6),
+        color-mix(in oklab, var(--q) 24%, var(--paper)) calc(100% - var(--fade) * .4),
+        color-mix(in oklab, var(--q) 6%, var(--paper)) calc(100% - var(--fade) * .2),
+        var(--paper) 100%); }
+:root[data-theme="dark"] .big-quote { --q: var(--paper-2); background-color: transparent; }
 .big-quote blockquote { font-family: var(--serif); font-weight: 300; font-style: italic; font-size: clamp(36px, 6vw, 96px); line-height: 1.05; max-width: 1100px; margin: 0 auto; min-height: 2.1em; }
 .big-quote blockquote b, .big-quote blockquote em { font-weight: 300; color: var(--gold); font-style: italic; }
 .big-quote .mark { font-family: var(--serif); font-size: 200px; line-height: .5; color: var(--gold); opacity: .5; display: block; height: 70px; }
