@@ -19,6 +19,7 @@
 @import './press.css';
 @import './events.css';
 @import './footer.css';
+@import './pen.css';
 
 :root {
     --paper: #F3EEE4; --paper-2: #EAE2D2; --ink: #17130F; --ink-soft: #4A433A; --muted: #847969;

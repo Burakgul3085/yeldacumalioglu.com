@@ -10,6 +10,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
@@ -176,6 +177,13 @@ class PageBlocks
             Grid::make(2)->schema([
                 Toggle::make('show_books')->label('Kendi kitaplarını göster')->default(true),
                 TextInput::make('posts')->label('Gösterilecek yazı sayısı')->numeric()->default(3),
+            ]),
+            Section::make('Yazarın notu ve imza')->description('Yazı yokken kitapların altında görünür. İmza: Ayarlar → Görseller → İmza.')->compact()->collapsed()->schema([
+                Toggle::make('signature')->label('İmzayı göster')->default(true),
+                Localized::tabs(fn (string $l) => [
+                    Textarea::make("note.{$l}")->label('Not (isteğe bağlı)')->rows(3)->helperText('Kısa bir cümle ya da paragraf. Vurgu için *yıldız* kullanın.'),
+                    TextInput::make("note_caption.{$l}")->label('İmzanın altındaki yazı')->placeholder($l === 'tr' ? 'Yazarın kaleminden' : "From the author's pen"),
+                ], 'note'),
             ]),
             static::button(),
             static::common(),

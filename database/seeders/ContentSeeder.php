@@ -202,7 +202,7 @@ class ContentSeeder extends Seeder
             'description' => ['tr' => '<p>Yelda Cumalıoğlu\'nun ilk romanı (Piramit Yayıncılık, 2005).</p>', 'en' => '<p>Yelda Cumalıoğlu\'s first novel (Piramit, 2005).</p>'],
         ]);
         $b2 = Book::create([
-            'title' => 'Aşkolsun', 'is_own' => true, 'imprint_id' => $destek?->id, 'published_on' => '2013-10-10', 'page_count' => 280,
+            'title' => 'Aşkolsun', 'subtitle' => 'Mutluluk Devrimi', 'is_own' => true, 'imprint_id' => $destek?->id, 'published_on' => '2013-10-10', 'page_count' => 280,
             'cover_color' => '#2A2A31', 'format' => 'Roman',
             'description' => ['tr' => '<p>Yelda Cumalıoğlu\'nun ikinci kitabı (Destek Yayınları, 2013).</p>', 'en' => '<p>Yelda Cumalıoğlu\'s second book (Destek, 2013).</p>'],
         ]);

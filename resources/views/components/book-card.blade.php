@@ -1,4 +1,4 @@
-@props(['book', 'meta' => null])
+@props(['book', 'meta' => null, 'caption' => true])
 @php
     $cover = $book->imageUrl('cover', 'medium');
     $color = $book->coverColor();
@@ -35,9 +35,11 @@
         </span>
         <span class="bk-shadow" aria-hidden="true"></span>
     </span>
+    @if ($caption)
     <span class="cap">
         <b>{{ $book->title }}</b>
         <span>{{ $meta ?? collect([$author ?: $book->imprint?->name, $book->published_on?->year])->filter()->join(' · ') }}</span>
         <i class="cap-more">{{ __('site.book_view') }} <x-arrow /></i>
     </span>
+    @endif
 </a>
