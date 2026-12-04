@@ -91,13 +91,13 @@
 /* söz lambanın gölgesine girmesin: JS lambanın kapladığı yeri ölçüp --q-max yazar */
 .big-quote.has-lamp blockquote { max-width: min(1100px, var(--q-max, 1100px)); }
 @media (max-width: 900px) {
-    .big-quote.has-lamp { padding-top: calc(190px + var(--fade) * .6); }
+    :root:root .big-quote.has-lamp { padding-top: calc(190px + var(--fade) * .6); }
     .big-quote.has-lamp .lamp { height: calc(96% - var(--fade) * 1.6); }
     .lamp { left: -44px; }
     .lamp-right .lamp { right: -44px; }
 }
 @media (max-width: 560px) {
-    .big-quote.has-lamp { padding-top: calc(170px + var(--fade) * .6); }
+    :root:root .big-quote.has-lamp { padding-top: calc(170px + var(--fade) * .6); }
     .big-quote.has-lamp .lamp { height: calc(98% - var(--fade) * 1.6); }
     .lamp { max-height: 640px; left: -58px; }
     .lamp-right .lamp { right: -58px; }

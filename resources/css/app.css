@@ -209,6 +209,35 @@ h1 em, h2 em, h3 em, .display em { color: var(--accent); }
         color-mix(in oklab, var(--q) 6%, var(--paper)) calc(100% - var(--fade) * .2),
         var(--paper) 100%); }
 :root[data-theme="dark"] .big-quote { --q: var(--paper-2); background-color: transparent; }
+/* açık mod: krem → koyu kahve geçişi uzun bir mesafeye yayılır ve gri yerine sıcak sepya tonlarından geçer
+   (kağıda düşen akşam ışığı gibi; geçişin başı ve sonu yumuşak, göze bant olarak görünmez) */
+:root:not([data-theme="dark"]) .big-quote { --fade: clamp(150px, 19vw, 340px);
+    padding-block: calc(var(--pad) + var(--fade) * .45);
+    background: linear-gradient(to bottom,
+        var(--paper) 0,
+        #F0E9DE calc(var(--fade) * 0.08),
+        #E9DFCF calc(var(--fade) * 0.17),
+        #DDCDB5 calc(var(--fade) * 0.27),
+        #CAB495 calc(var(--fade) * 0.37),
+        #AE9474 calc(var(--fade) * 0.47),
+        #8B7156 calc(var(--fade) * 0.57),
+        #67523E calc(var(--fade) * 0.67),
+        #463729 calc(var(--fade) * 0.77),
+        #2D231A calc(var(--fade) * 0.87),
+        #1E1813 calc(var(--fade) * 0.94),
+        var(--ink) var(--fade),
+        var(--ink) calc(100% - var(--fade)),
+        #1E1813 calc(100% - var(--fade) * 0.94),
+        #2D231A calc(100% - var(--fade) * 0.87),
+        #463729 calc(100% - var(--fade) * 0.77),
+        #67523E calc(100% - var(--fade) * 0.67),
+        #8B7156 calc(100% - var(--fade) * 0.57),
+        #AE9474 calc(100% - var(--fade) * 0.47),
+        #CAB495 calc(100% - var(--fade) * 0.37),
+        #DDCDB5 calc(100% - var(--fade) * 0.27),
+        #E9DFCF calc(100% - var(--fade) * 0.17),
+        #F0E9DE calc(100% - var(--fade) * 0.08),
+        var(--paper) 100%); }
 .big-quote blockquote { font-family: var(--serif); font-weight: 300; font-style: italic; font-size: clamp(36px, 6vw, 96px); line-height: 1.05; max-width: 1100px; margin: 0 auto; min-height: 2.1em; }
 .big-quote blockquote b, .big-quote blockquote em { font-weight: 300; color: var(--gold); font-style: italic; }
 .big-quote .mark { font-family: var(--serif); font-size: 200px; line-height: .5; color: var(--gold); opacity: .5; display: block; height: 70px; }
