@@ -579,7 +579,9 @@ document.querySelectorAll('[data-to-top]').forEach((a) => a.addEventListener('cl
 }));
 
 // Işıklar kısılıyor: söz bölümü ekranı kapladıkça sabit karartma katmanı koyulaşır.
-// Yalnızca opacity değişir; kaydırmada rAF ile, değer değiştiğinde yazılır.
+// Kaydırma yalnızca hedefi belirler; ışık o hedefe her karede yumuşakça süzülür
+// (nefes alan LED gibi): tekerlek adım adım kaysa da geçiş kesintisiz olur.
+// Yalnızca opacity değişir; değer oturunca döngü durur, boşta hiçbir şey çalışmaz.
 {
     const rooms = [...document.querySelectorAll('.big-quote')];
     if (rooms.length) {
@@ -588,34 +590,51 @@ document.querySelectorAll('[data-to-top]').forEach((a) => a.addEventListener('cl
         veil.setAttribute('aria-hidden', 'true');
         document.body.appendChild(veil);
         document.documentElement.classList.add('dim-ready');
-        const ease = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-        const seen = new Map();
-        let raf = 0, last = -1, dark = false;
-        const paint = () => {
-            raf = 0;
+        // smootherstep: başta ve sonda türevi de sıfır, basamaksız "nefes" eğrisi
+        const curve = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * t * (t * (6 * t - 15) + 10); };
+        const still = matchMedia('(prefers-reduced-motion: reduce)');
+        const TAU = 0.42;                       // saniye: ışığın hedefe yaklaşma hızı
+        const state = rooms.map(() => ({ target: 0, cur: -1 }));
+        let raf = 0, prev = 0, dark = false;
+
+        const measure = () => {
             const vh = innerHeight;
-            let d = 0;
-            rooms.forEach((sec) => {
+            rooms.forEach((sec, i) => {
                 const r = sec.getBoundingClientRect();
                 const vis = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
-                const on = Math.round(ease(0.06, 0.92, vis / Math.min(vh, r.height || 1)) * 100) / 100;
-                if (seen.get(sec) !== on) {
-                    seen.set(sec, on);
-                    sec.style.setProperty('--room-on', on);
-                    // oda gölgesi ekran neredeyse kararınca gelir; yoksa bölüm kenarı seçilir
-                    sec.style.setProperty('--room-deep', (on ** 4).toFixed(3));
-                }
+                state[i].target = curve(0.04, 0.94, vis / Math.min(vh, r.height || 1));
+            });
+        };
+        const write = () => {
+            let d = 0;
+            rooms.forEach((sec, i) => {
+                const on = state[i].cur;
+                sec.style.setProperty('--room-on', on.toFixed(4));
+                // oda gölgesi ekran neredeyse kararınca gelir; yoksa bölüm kenarı seçilir
+                sec.style.setProperty('--room-deep', (on ** 4).toFixed(4));
                 d = Math.max(d, on);
             });
-            if (d !== last) {
-                last = d;
-                veil.style.opacity = String(d * 0.97);
-                if ((d > 0.5) !== dark) { dark = d > 0.5; document.documentElement.classList.toggle('room-dark', dark); }
-            }
+            veil.style.opacity = (d * 0.97).toFixed(4);
+            if ((d > 0.5) !== dark) { dark = d > 0.5; document.documentElement.classList.toggle('room-dark', dark); }
         };
-        const schedule = () => { if (!raf) raf = requestAnimationFrame(paint); };
-        addEventListener('scroll', schedule, { passive: true });
-        addEventListener('resize', schedule, { passive: true });
-        paint();
+        const frame = (now) => {
+            const dt = prev ? Math.min(0.1, (now - prev) / 1000) : 1 / 60;
+            prev = now;
+            const k = still.matches ? 1 : 1 - Math.exp(-dt / TAU);
+            let moving = false;
+            state.forEach((st) => {
+                if (st.cur < 0) st.cur = st.target;           // ilk açılışta doğrudan yerine
+                const diff = st.target - st.cur;
+                if (Math.abs(diff) < 0.0015) st.cur = st.target;
+                else { st.cur += diff * k; moving = true; }
+            });
+            write();
+            raf = moving ? requestAnimationFrame(frame) : 0;
+            if (!raf) prev = 0;
+        };
+        const wake = () => { measure(); if (!raf) raf = requestAnimationFrame(frame); };
+        addEventListener('scroll', wake, { passive: true });
+        addEventListener('resize', wake, { passive: true });
+        wake();
     }
 }
