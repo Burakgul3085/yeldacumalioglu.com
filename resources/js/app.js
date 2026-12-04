@@ -44,6 +44,53 @@ const countUp = (el) => {
     requestAnimationFrame(step);
 };
 
+/* ---------- Künye: rulo sayaç (matbaa numaratörü gibi rakamlar döner) ---------- */
+document.querySelectorAll('[data-odo]').forEach((el) => {
+    const text = el.textContent.trim();
+    el.closest('.cx-value')?.setAttribute('aria-label', el.closest('.cx-value').textContent.replace(/\s+/g, ' ').trim());
+    if (reduced) return;
+    el.textContent = '';
+    el.setAttribute('aria-hidden', 'true');
+    let j = 0;
+    [...text].forEach((c) => {
+        if (!/\d/.test(c)) {
+            const sep = document.createElement('span');
+            sep.className = 'odo-sep';
+            sep.textContent = c;
+            el.appendChild(sep);
+            return;
+        }
+        const d = +c;
+        const col = document.createElement('span');
+        col.className = 'odo-col';
+        const strip = document.createElement('span');
+        strip.className = 'odo-strip';
+        strip.textContent = '';
+        for (let k = 0; k <= 10 + d; k++) {
+            const s = document.createElement('span');
+            s.textContent = k % 10;
+            strip.appendChild(s);
+        }
+        strip.style.setProperty('--n', 10 + d);
+        strip.style.setProperty('--j', j++);
+        col.appendChild(strip);
+        el.appendChild(col);
+    });
+    el.classList.add('odo');
+});
+
+/* ---------- Künye: imleci izleyen yumuşak ışık ---------- */
+document.querySelectorAll('.colophon.cx').forEach((box) => {
+    if (reduced || !matchMedia('(hover: hover)').matches) return;
+    let raf = 0, x = 0, y = 0;
+    box.addEventListener('pointermove', (ev) => {
+        const r = box.getBoundingClientRect();
+        x = ev.clientX - r.left; y = ev.clientY - r.top;
+        if (raf) return;
+        raf = requestAnimationFrame(() => { raf = 0; box.style.setProperty('--sx', `${x}px`); box.style.setProperty('--sy', `${y}px`); });
+    });
+});
+
 const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
         if (!e.isIntersecting) return;
