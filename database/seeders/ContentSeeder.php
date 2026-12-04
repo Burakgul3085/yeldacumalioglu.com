@@ -247,7 +247,7 @@ class ContentSeeder extends Seeder
             'sort' => 0,
             'blocks' => [
                 $b('hero', [
-                    'eyebrow_left' => ['tr' => 'Ex Libris · No. 01', 'en' => 'Ex Libris · No. 01'],
+                    'eyebrow_left' => ['tr' => 'Kitaplık · No. 01', 'en' => 'Ex Libris · No. 01'],
                     'eyebrow_right' => ['tr' => "İstanbul · 2006'dan beri", 'en' => 'Istanbul · since 2006'],
                     'line_1' => ['tr' => 'Yelda', 'en' => 'Yelda'],
                     'line_2' => ['tr' => 'Cumalıoğlu', 'en' => 'Cumalıoğlu'],

@@ -125,7 +125,7 @@ class Settings extends Page
                     Localized::tabs(fn (string $l) => [
                         TextInput::make("footer.motto.{$l}")->label('Kapanış cümlesi')
                             ->placeholder('Kitaplarla geçen bir ömrün *açık* defteri.')->helperText('*kelime* vurgulu (italik, renkli) görünür.'),
-                        TextInput::make("footer.seal.{$l}")->label('Mühür yazısı (dairesel)')->placeholder('EX LIBRIS · YELDA CUMALIOĞLU · İSTANBUL · '),
+                        TextInput::make("footer.seal.{$l}")->label('Mühür yazısı (dairesel)')->placeholder('YELDA CUMALIOĞLU KİTAPLIĞINDAN · İSTANBUL · '),
                         TextInput::make("footer.imprints_label.{$l}")->label('Yayınevleri şeridi başlığı')->placeholder('Destek Medya Grubu yayınevleri'),
                     ], 'footer'),
                     Toggle::make('footer.show_imprints')->label('Yayınevleri şeridini göster')->default(true),

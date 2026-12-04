@@ -91,6 +91,53 @@ document.querySelectorAll('.colophon.cx').forEach((box) => {
     });
 });
 
+/* ---------- Footer: slogan kelimeleri + kalem çizgisi ---------- */
+document.querySelectorAll('[data-motto]').forEach((m) => {
+    let w = 0;
+    const wrap = (node) => {
+        [...node.childNodes].forEach((n) => {
+            if (n.nodeType === 3) {
+                const frag = document.createDocumentFragment();
+                n.textContent.split(/(\s+)/).forEach((part) => {
+                    if (!part) return;
+                    if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+                    const outer = document.createElement('span');
+                    outer.className = 'mw';
+                    const inner = document.createElement('span');
+                    inner.style.setProperty('--w', w++);
+                    inner.textContent = part;
+                    outer.appendChild(inner);
+                    frag.appendChild(outer);
+                });
+                n.replaceWith(frag);
+            } else if (n.nodeType === 1) wrap(n);
+        });
+    };
+    if (!reduced) wrap(m);
+    m.querySelectorAll('em').forEach((em) => {
+        em.style.setProperty('--pen-delay', `${0.25 + w * 0.07 + 0.5}s`);
+        em.insertAdjacentHTML('beforeend', '<svg class="pen-line" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M2 6.5C20 3.8 38 3.2 55 4.6c14 1.1 27 2.6 43-.6"/></svg>');
+    });
+});
+
+/* ---------- Footer: mühür kaydırmayla döner, başa dön halkası ilerlemeyi gösterir ---------- */
+(() => {
+    const ring = document.querySelector('.seal-ring');
+    const tt = document.querySelector('.tt-ring');
+    const sign = document.querySelector('.foot-sign');
+    if (!sign || (!ring && !tt)) return;
+    let on = false, raf = 0;
+    const paint = () => {
+        raf = 0;
+        const max = document.documentElement.scrollHeight - innerHeight;
+        const y = scrollY;
+        if (tt) tt.style.setProperty('--p', max > 0 ? Math.min(1, y / max).toFixed(4) : 1);
+        if (ring && !reduced) ring.style.setProperty('--rot', `${(y * 0.06) % 360}deg`);
+    };
+    new IntersectionObserver(([en]) => { on = en.isIntersecting; if (on) paint(); }, { rootMargin: '200px 0px' }).observe(sign);
+    addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(paint); }, { passive: true });
+})();
+
 const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
         if (!e.isIntersecting) return;

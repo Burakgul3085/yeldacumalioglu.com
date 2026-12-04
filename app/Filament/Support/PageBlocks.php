@@ -81,7 +81,7 @@ class PageBlocks
         return Block::make('hero')->label('Karşılama (hero)')->icon('heroicon-o-sparkles')->schema([
             Localized::tabs(fn (string $l, bool $d) => [
                 Grid::make(2)->schema([
-                    TextInput::make("eyebrow_left.{$l}")->label('Sol üst künye')->placeholder('Ex Libris · No. 01'),
+                    TextInput::make("eyebrow_left.{$l}")->label('Sol üst künye')->placeholder('Kitaplık · No. 01'),
                     TextInput::make("eyebrow_right.{$l}")->label('Sağ üst künye')->placeholder("İstanbul · 2006'dan beri"),
                     TextInput::make("line_1.{$l}")->label('Büyük başlık — 1. satır')->required($d),
                     TextInput::make("line_2.{$l}")->label('Büyük başlık — 2. satır (italik)'),

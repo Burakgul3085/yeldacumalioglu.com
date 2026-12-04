@@ -125,7 +125,7 @@ return [
     'follow' => 'Takip',
     'footer' => [
         'motto' => 'Kitaplarla geçen bir ömrün *açık* defteri.',
-        'seal' => 'EX LIBRIS · :name · İSTANBUL · ',
+        'seal' => ':name KİTAPLIĞINDAN · İSTANBUL · ',
         'back_top' => 'Başa dön',
         'explore' => 'Keşfet',
         'imprints' => 'Destek Medya Grubu yayınevleri',
