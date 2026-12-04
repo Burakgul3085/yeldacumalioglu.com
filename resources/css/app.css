@@ -15,6 +15,7 @@
 @import './lamp.css';
 @import './ribbon.css';
 @import './timeline.css';
+@import './colophon.css';
 
 :root {
     --paper: #F3EEE4; --paper-2: #EAE2D2; --ink: #17130F; --ink-soft: #4A433A; --muted: #847969;

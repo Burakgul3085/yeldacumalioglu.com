@@ -260,12 +260,13 @@ class ContentSeeder extends Seeder
                 $b('ribbon', ['source' => 'imprints', 'numbered' => false]),
                 $b('stats', [
                     'heading' => ['tr' => 'Bir yayınevinin *künyesi*', 'en' => 'The *colophon* of a publisher'],
+                    'note' => ['tr' => 'Destek Medya Grubu · İstanbul · MMVI', 'en' => 'Destek Media Group · Istanbul · MMVI'],
                     'numbered' => true,
                     'items' => [
-                        ['value' => 2006, 'suffix' => null, 'plain' => true, 'plus' => false, 'text' => ['tr' => "Destek Yayınları'nın kuruluşu; ilk kitap ilk ayında on bir baskı.", 'en' => 'Destek is founded; its first book runs to eleven printings in a month.']],
-                        ['value' => 2800, 'suffix' => null, 'plain' => false, 'plus' => true, 'text' => ['tr' => 'Yayımlanan başlık; her ay yirmiye yakın yeni kitap.', 'en' => 'Titles published, with some twenty new books each month.']],
-                        ['value' => 7, 'suffix' => null, 'plain' => false, 'plus' => false, 'text' => ['tr' => 'Edebiyattan mangaya, çocuktan tür edebiyatına yayın markası.', 'en' => 'Imprints, from literature to manga, children\'s books to genre fiction.']],
-                        ['value' => 4, 'suffix' => 'mn', 'plain' => false, 'plus' => false, 'text' => ['tr' => 'Her yıl okurla buluşan kitap.', 'en' => 'Books reaching readers every year.']],
+                        ['value' => 2006, 'suffix' => null, 'plain' => true, 'plus' => false, 'label' => ['tr' => 'Kuruluş', 'en' => 'Founded'], 'text' => ['tr' => "Destek Yayınları'nın kuruluşu; ilk kitap ilk ayında on bir baskı.", 'en' => 'Destek is founded; its first book runs to eleven printings in a month.']],
+                        ['value' => 2800, 'suffix' => null, 'plain' => false, 'plus' => true, 'label' => ['tr' => 'Katalog', 'en' => 'Catalogue'], 'text' => ['tr' => 'Yayımlanan başlık; her ay yirmiye yakın yeni kitap.', 'en' => 'Titles published, with some twenty new books each month.']],
+                        ['value' => 7, 'suffix' => null, 'plain' => false, 'plus' => false, 'label' => ['tr' => 'Markalar', 'en' => 'Imprints'], 'text' => ['tr' => 'Edebiyattan mangaya, çocuktan tür edebiyatına yayın markası.', 'en' => 'Imprints, from literature to manga, children\'s books to genre fiction.']],
+                        ['value' => 4, 'suffix' => 'mn', 'plain' => false, 'plus' => false, 'label' => ['tr' => 'Okur', 'en' => 'Readers'], 'text' => ['tr' => 'Her yıl okurla buluşan kitap.', 'en' => 'Books reaching readers every year.']],
                     ],
                 ]),
                 $b('shelf', ['heading' => ['tr' => 'Raftaki *evler*', 'en' => 'Houses on the *shelf*'], 'numbered' => true]),

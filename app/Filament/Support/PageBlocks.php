@@ -125,9 +125,13 @@ class PageBlocks
                     Toggle::make('plus')->label('Sonuna + ekle')->inline(false),
                 ]),
                 Localized::tabs(fn (string $l) => [
+                    TextInput::make("label.{$l}")->label('Etiket')->placeholder('Kuruluş, Başlık, Marka…')->helperText('Sayının üstünde küçük harflerle görünür (isteğe bağlı)'),
                     TextInput::make("text.{$l}")->label('Açıklama'),
                 ], 'stat'),
             ])->collapsible()->itemLabel(fn (array $state) => ($state['value'] ?? '').' '.($state['suffix'] ?? ''))->maxItems(6),
+            Localized::tabs(fn (string $l) => [
+                TextInput::make("note.{$l}")->label('Künye satırı')->placeholder('Destek Medya Grubu · İstanbul · MMVI')->helperText('Sayıların altında ortalı, ince bir imza satırı (isteğe bağlı)'),
+            ], 'stat-note'),
             static::common(),
         ]);
     }
