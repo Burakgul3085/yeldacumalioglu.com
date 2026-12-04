@@ -199,12 +199,12 @@ class ContentSeeder extends Seeder
         $b1 = Book::create([
             'title' => 'Yüzünü Güneşe Çevirenler', 'is_own' => true, 'published_on' => '2005-11-09', 'page_count' => 153,
             'cover_color' => '#E6E0D2', 'format' => 'Roman',
-            'description' => ['tr' => '<p>Yelda Cumalıoğlu\'nun ilk romanı (Piramit Yayıncılık, 2005).</p>', 'en' => '<p>Yelda Cumalıoğlu\'s first novel (Piramit, 2005).</p>'],
+            'description' => ['tr' => '<p>İlk romanım. Yıllarca başkalarının cümlelerini kitaba dönüştürdükten sonra bir gün kendi cümlelerimle baş başa kaldım. Bu kitap, en karanlık günde bile yüzünü ışığa dönmeyi seçenlere yazılmış bir selam.</p>', 'en' => '<p>My first novel. After years of turning other people\'s sentences into books, one day I found myself alone with my own. This book is a greeting to those who choose to turn their faces to the light, even on the darkest day.</p>'],
         ]);
         $b2 = Book::create([
             'title' => 'Aşkolsun', 'subtitle' => 'Mutluluk Devrimi', 'is_own' => true, 'imprint_id' => $destek?->id, 'published_on' => '2013-10-10', 'page_count' => 280,
             'cover_color' => '#2A2A31', 'format' => 'Roman',
-            'description' => ['tr' => '<p>Yelda Cumalıoğlu\'nun ikinci kitabı (Destek Yayınları, 2013).</p>', 'en' => '<p>Yelda Cumalıoğlu\'s second book (Destek, 2013).</p>'],
+            'description' => ['tr' => '<p>Mutluluğun bir şans değil, her sabah yeniden verilen bir karar olduğuna inanıyorum. Aşkolsun, hayata küsmek yerine ona gülümsemeyi seçenler için; benim küçük mutluluk devrimim.</p>', 'en' => '<p>I believe happiness is not luck but a decision made anew every morning. Aşkolsun is for those who choose to smile at life instead of turning away from it; my own small revolution of happiness.</p>'],
         ]);
         foreach ([$b1, $b2] as $b) {
             $b->contributors()->create(['person_id' => $yelda->id, 'role' => 'author']);
@@ -274,7 +274,7 @@ class ContentSeeder extends Seeder
                 $b('shelf', ['heading' => ['tr' => 'Raftaki *evler*', 'en' => 'Houses on the *shelf*'], 'numbered' => true]),
                 $b('timeline', ['heading' => ['tr' => 'Rüzgâra *karşı* bir hikâye', 'en' => 'A story *against* the wind'], 'button' => ['tr' => 'Hikâyenin tamamı', 'en' => 'The full story'], 'limit' => 5, 'numbered' => true]),
                 $b('quotes', ['quote_ids' => [], 'interval' => 7, 'numbered' => false]),
-                $b('writings', ['heading' => ['tr' => '*Kalemimden*', 'en' => 'From my *pen*'], 'show_books' => true, 'posts' => 3, 'button' => ['tr' => 'Tüm yazılar', 'en' => 'All writings'], 'numbered' => true]),
+                $b('writings', ['heading' => ['tr' => '*Kalemimden*', 'en' => 'From my *pen*'], 'show_books' => true, 'posts' => 3, 'signature' => true, 'note' => ['tr' => 'Yıllarca başkalarının hikâyelerine eşlik ettim. Kalemi elime aldığımda ise kendi hikâyeni okurla paylaşmanın *ne büyük bir cesaret* istediğini öğrendim.', 'en' => 'For years I walked alongside other people\'s stories. When I finally picked up the pen, I learned how much *courage* it takes to share your own story with a reader.'], 'button' => ['tr' => 'Tüm yazılar', 'en' => 'All writings'], 'numbered' => true]),
                 $b('archive', ['heading' => ['tr' => 'Arşivden *sayfalar*', 'en' => 'Pages from the *archive*'], 'limit' => 3, 'button' => ['tr' => 'Arşive gir', 'en' => 'Enter the archive'], 'numbered' => true]),
                 $b('press', ['heading' => ['tr' => '*Basında*', 'en' => 'In the *press*'], 'limit' => 3, 'button' => ['tr' => 'Tüm basın kayıtları', 'en' => 'All press'], 'numbered' => true]),
                 $b('events', ['heading' => ['tr' => '*Etkinlikler*', 'en' => '*Events*'], 'limit' => 3, 'button' => ['tr' => 'Tüm etkinlikler', 'en' => 'All events'], 'numbered' => true]),

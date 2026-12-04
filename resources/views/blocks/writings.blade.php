@@ -26,7 +26,7 @@
                                 <span class="pv-rule" aria-hidden="true"></span>
                                 <h3 class="pv-title"><a href="{{ lroute('books.show', $book->slug) }}">{{ $book->title }}</a></h3>
                                 @if (filled($book->subtitle))<p class="pv-sub">{{ $book->subtitle }}</p>@endif
-                                @if ($desc !== '')<p class="pv-desc">{{ \Illuminate\Support\Str::limit($desc, 230) }}</p>@endif
+                                @if ($desc !== '')<p class="pv-desc">{{ \Illuminate\Support\Str::limit($desc, 280) }}</p>@endif
                                 @if ($quote !== '')<blockquote class="pv-quote">{{ \Illuminate\Support\Str::limit($quote, 160) }}</blockquote>@endif
                                 <dl class="pv-meta">
                                     @if ($book->imprint)<div><dt>{{ __('site.pen_imprint') }}</dt><dd>{{ $book->imprint->name }}</dd></div>@endif
