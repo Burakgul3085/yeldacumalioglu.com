@@ -29,11 +29,15 @@
             <span class="bk-face bk-pages" aria-hidden="true"></span>
             <span class="bk-face bk-top" aria-hidden="true"></span>
             <span class="bk-face bk-back" aria-hidden="true"></span>
+            @if ($cover)
+                <span class="bk-face bk-reflect" aria-hidden="true"><img src="{{ $cover }}" alt="" loading="lazy" decoding="async"></span>
+            @endif
         </span>
         <span class="bk-shadow" aria-hidden="true"></span>
     </span>
     <span class="cap">
         <b>{{ $book->title }}</b>
         <span>{{ $meta ?? collect([$author ?: $book->imprint?->name, $book->published_on?->year])->filter()->join(' · ') }}</span>
+        <i class="cap-more">{{ __('site.book_view') }} <x-arrow /></i>
     </span>
 </a>

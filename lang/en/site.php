@@ -22,6 +22,7 @@ return [
     'skip' => 'Skip to content',
     'scroll' => 'Scroll',
     'read_more' => 'Read more',
+    'book_view' => 'View the book',
     'see_all' => 'See all',
     'back' => 'Back',
     'founded' => 'Founded',

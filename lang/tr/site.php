@@ -23,6 +23,7 @@ return [
     'skip' => 'İçeriğe geç',
     'scroll' => 'Kaydırın',
     'read_more' => 'Devamını oku',
+    'book_view' => 'Kitabı incele',
     'see_all' => 'Tümünü gör',
     'back' => 'Geri',
     'founded' => 'Kuruluş',

@@ -18,11 +18,14 @@
 /* sırt kırımı ve cilt gölgesi */
 .bk-front::before { content: ""; position: absolute; z-index: 2; inset: 0 auto 0 0; width: 7%;
     background: linear-gradient(90deg, rgba(0, 0, 0, .34), rgba(255, 255, 255, .16) 22%, rgba(0, 0, 0, .14) 46%, rgba(255, 255, 255, .06) 70%, transparent); }
-/* parlaklık — üzerine gelince kayar */
-.bk-front::after { content: ""; position: absolute; z-index: 3; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
-    background: linear-gradient(115deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .08) 34%, rgba(0, 0, 0, .18) 72%, rgba(0, 0, 0, .3) 100%);
-    background-size: 220% 100%; background-position: 100% 0; transition: background-position 1.1s var(--ease); }
-.book:hover .bk-front::after { background-position: 0 0; }
+/* laminasyon: sabit yumuşak yansıma + üzerine gelince kayan ışık şeridi (karışım modu yok) */
+.bk-front { box-shadow: inset -1px 0 0 rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 -1px 0 rgba(0, 0, 0, .18); }
+.bk-front::after { content: ""; position: absolute; z-index: 3; inset: 0; pointer-events: none;
+    background:
+        linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .26) 47%, rgba(255, 255, 255, .06) 53%, transparent 60%) no-repeat,
+        linear-gradient(160deg, rgba(255, 255, 255, .16), transparent 34%, transparent 70%, rgba(0, 0, 0, .16));
+    background-size: 260% 100%, 100% 100%; background-position: 120% 0, 0 0; transition: background-position 1.3s var(--ease); }
+.book:hover .bk-front::after, .book:focus-visible .bk-front::after { background-position: -20% 0, 0 0; }
 
 /* Kapak görseli yoksa tipografik kapak */
 .bk-front .face { position: absolute; inset: 0; padding: 12% 11% 10% 14%; display: flex; flex-direction: column; justify-content: space-between; color: var(--t); }
@@ -52,6 +55,7 @@
 
 /* Sayfa bloğu — sağ kenar ve üst kenar */
 .bk-pages, .bk-top { background-color: #F1EADB; }
+:root[data-theme="dark"] .bk-pages, :root[data-theme="dark"] .bk-top { background-color: #E4DAC6; }
 .bk-pages { right: 0; top: 1.2%; width: var(--tk); height: 97.6%; transform-origin: right center;
     transform: translateZ(calc(var(--tk) / -2)) rotateY(90deg);
     background-image: repeating-linear-gradient(90deg, rgba(120, 100, 70, .16) 0 1px, transparent 1px 3px), linear-gradient(90deg, rgba(0, 0, 0, .18), transparent 25%, transparent 75%, rgba(0, 0, 0, .18)); }
@@ -71,6 +75,81 @@
 .book .cap b { font-family: var(--serif); font-size: 22px; font-weight: 500; display: block; line-height: 1.2; }
 .book .cap span { font-size: 13px; color: var(--muted); }
 
+.bk-reflect, .cap-more { display: none; }
+
+/* ==========================================================================
+   Öne çıkan kitap (ana sayfa · Kalemimden): sahne ışığı, cilalı zemin ve
+   yansıma, açılışta dönerek yerine oturma, altın alt yazı.
+   ========================================================================== */
+.book-feature { position: relative; text-align: center; }
+.book-feature.fade { opacity: 1; transform: none; }
+.book-feature .bk-stage { padding-bottom: 9%; }
+/* arkadaki sıcak sahne ışığı */
+.book-feature .bk-stage::before { content: ""; position: absolute; z-index: -2; left: -8%; right: -16%; top: -6%; bottom: -10%; pointer-events: none;
+    background: radial-gradient(48% 46% at 52% 52%, color-mix(in oklab, var(--gold) 20%, transparent), color-mix(in oklab, var(--gold) 6%, transparent) 55%, transparent 72%);
+    opacity: 0; transform: scale(.85); transition: opacity 1.6s ease calc(.3s + var(--k, 0) * .25s), transform 1.8s var(--ease) calc(.3s + var(--k, 0) * .25s); }
+:root[data-theme="dark"] .book-feature .bk-stage::before {
+    background: radial-gradient(48% 46% at 52% 52%, color-mix(in oklab, var(--gold) 16%, transparent), color-mix(in oklab, var(--gold) 5%, transparent) 55%, transparent 72%); }
+/* cilalı zemin çizgisi */
+.book-feature .bk-stage::after { content: ""; position: absolute; z-index: -1; left: -4%; right: -10%; top: 123cqw; height: 1px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold) 70%, transparent) 30%, color-mix(in oklab, var(--gold) 70%, transparent) 70%, transparent);
+    transform: scaleX(0); transition: transform 1.6s var(--ease) calc(.5s + var(--k, 0) * .25s); }
+/* yansıma: ön kapağın zemine düşen silik aynası */
+.book-feature .bk-reflect { display: block; inset: 0; overflow: hidden; border-radius: 1px 3px 3px 1px; pointer-events: none;
+    transform-origin: 50% 100%; transform: translateZ(calc(var(--tk) / 2)) translateY(1px) scaleY(-1); opacity: .22; backface-visibility: visible;
+    -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, .85) 0%, rgba(0, 0, 0, .3) 12%, transparent 26%);
+            mask-image: linear-gradient(0deg, rgba(0, 0, 0, .85) 0%, rgba(0, 0, 0, .3) 12%, transparent 26%); }
+.book-feature .bk-reflect img { display: block; width: 100%; height: 100%; object-fit: cover; }
+:root[data-theme="dark"] .book-feature .bk-reflect { opacity: .14; }
+
+/* açılış: kitap yan dönmüş hâlden yerine oturur */
+.book-feature .bk { transform: rotateY(64deg) rotateX(4deg); opacity: 0;
+    transition: transform 1.8s cubic-bezier(.2, .75, .15, 1) calc(.2s + var(--k, 0) * .25s), opacity 1.1s ease calc(.2s + var(--k, 0) * .25s), translate .8s var(--ease); }
+.book-feature .bk-shadow { bottom: 6%; opacity: 0; transition: transform 1.1s var(--ease), opacity 1.4s ease calc(.6s + var(--k, 0) * .25s); }
+.book-feature.in .bk { transform: rotateY(36deg) rotateX(2deg); opacity: 1; }
+.book-feature.in .bk-shadow { opacity: 1; }
+.book-feature.in .bk-stage::before { opacity: 1; transform: none; }
+.book-feature.in .bk-stage::after { transform: scaleX(1); }
+.book-feature.in:hover .bk, .book-feature.in:focus-visible .bk { transform: rotateY(14deg) rotateX(1deg); translate: 0 -6px;
+    transition: transform 1.1s var(--ease), translate .8s var(--ease); }
+.book-feature.in:hover .bk-stage::before { transform: scale(1.06); transition-delay: 0s; }
+.book-feature.in:hover .bk-shadow { transform: scale(.92, .8) translateX(-3%); opacity: .75; transition: transform 1.1s var(--ease), opacity 1.1s var(--ease); }
+
+/* alt yazı */
+.book-feature .cap { position: relative; margin-top: 30px; padding-left: 0; opacity: 0; transform: translateY(12px);
+    transition: opacity 1s ease calc(.9s + var(--k, 0) * .25s), transform 1s var(--ease) calc(.9s + var(--k, 0) * .25s); }
+.pen.no-essays .book.book-feature .cap { padding-left: 0; }
+.book-feature.in .cap { opacity: 1; transform: none; }
+.book-feature .cap b { font-size: clamp(22px, 2vw, 28px); font-weight: 400; letter-spacing: .005em; transition: color .5s ease; }
+.book-feature .cap span { display: block; margin-top: 6px; font-size: 10.5px; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
+.book-feature .cap::before { content: ""; display: block; width: 28px; height: 1px; margin: 0 auto 16px; background: var(--gold); opacity: .7;
+    transition: width .7s var(--ease), opacity .5s ease; }
+.book-feature .cap-more { display: inline-flex; align-items: center; gap: 10px; margin-top: 14px; font-style: normal;
+    font-size: 10.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--ink-soft);
+    opacity: 0; transform: translateY(-6px); transition: opacity .5s ease, transform .6s var(--ease), color .4s ease; }
+.book-feature .cap-more svg { width: 22px; transition: transform .5s var(--ease); }
+@media (hover: hover) {
+    .book-feature.in:hover .cap b { color: var(--accent); }
+    .book-feature.in:hover .cap::before { width: 64px; opacity: 1; }
+    .book-feature.in:hover .cap-more { opacity: 1; transform: none; color: var(--gold); }
+    .book-feature.in:hover .cap-more svg { transform: translateX(5px); }
+    .pen .book-feature.in { transition: opacity .6s ease; }
+    .pen:has(.book-feature:hover) .book-feature.in:not(:hover) { opacity: .55; }
+}
+@media (hover: none) { .book-feature .cap-more { opacity: 1; transform: none; color: var(--gold); } }
+
 @media (prefers-reduced-motion: reduce) {
     .bk, .bk-front::after, .bk-shadow { transition: none; }
+    .book-feature .bk, .book-feature .bk-shadow, .book-feature .cap, .book-feature .bk-stage::before, .book-feature .bk-stage::after { transition-duration: .01s !important; transition-delay: 0s !important; }
 }
+.no-anim .book-feature .bk { transform: rotateY(36deg) rotateX(2deg); opacity: 1; }
+.no-anim .book-feature .bk-shadow, .no-anim .book-feature .cap, .no-anim .book-feature .bk-stage::before { opacity: 1; transform: none; }
+.no-anim .book-feature .bk-stage::after { transform: none; }
+
+/* Kalemimden: iki kitabın arasında ince altın ayraç */
+.pen.no-essays { position: relative; }
+.pen.no-essays::before { content: ""; position: absolute; left: 50%; top: 8%; height: 62%; width: 1px; pointer-events: none;
+    background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--gold) 45%, transparent) 30%, color-mix(in oklab, var(--gold) 45%, transparent) 70%, transparent); }
+.pen.no-essays::after { content: "✦"; position: absolute; left: 50%; top: 39%; transform: translate(-50%, -50%); padding: 10px 0;
+    font-size: 12px; line-height: 1; color: var(--gold); background: var(--paper); pointer-events: none; }
+@media (max-width: 700px) { .pen.no-essays::before, .pen.no-essays::after { display: none; } }
