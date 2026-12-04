@@ -16,6 +16,7 @@
 @import './ribbon.css';
 @import './timeline.css';
 @import './colophon.css';
+@import './press.css';
 
 :root {
     --paper: #F3EEE4; --paper-2: #EAE2D2; --ink: #17130F; --ink-soft: #4A433A; --muted: #847969;

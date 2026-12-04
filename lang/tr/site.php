@@ -24,6 +24,7 @@ return [
     'scroll' => 'Kaydırın',
     'read_more' => 'Devamını oku',
     'book_view' => 'Kitabı incele',
+    'press_read' => 'Haberi oku',
     'see_all' => 'Tümünü gör',
     'back' => 'Geri',
     'founded' => 'Kuruluş',
