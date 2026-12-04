@@ -69,7 +69,7 @@ em, .em { font-style: italic; }
 h1 em, h2 em, h3 em, .display em { color: var(--accent); }
 
 /* ---------- Üst bar ---------- */
-.site-header { position: fixed; inset: 0 0 auto 0; z-index: 60; border-bottom: 1px solid transparent; transition: background .4s, border-color .4s, transform .5s var(--ease); }
+.site-header { position: fixed; inset: 0 0 auto 0; z-index: 60; border-bottom: 1px solid transparent; transition: background .6s, border-color .6s, color .6s, transform .5s var(--ease); }
 .site-header.scrolled { background: color-mix(in srgb, var(--paper) 84%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-color: var(--rule); }
 .site-header.hide { transform: translateY(-100%); }
 .bar { display: flex; align-items: center; justify-content: space-between; height: 78px; gap: 20px; }
@@ -192,52 +192,16 @@ h1 em, h2 em, h3 em, .display em { color: var(--accent); }
 /* ---------- Büyük alıntı ---------- */
 .big-quote { background: var(--ink); color: var(--paper); text-align: center; position: relative; overflow: hidden; }
 :root[data-theme="dark"] .big-quote { background: var(--paper-2); color: var(--ink); }
-/* sayfadan söze yumuşak geçiş: zemin üstte ve altta sayfa renginden kademeli olarak koyulaşır */
-.big-quote { --q: var(--ink); --fade: clamp(80px, 10vw, 190px); --pad: clamp(90px, 12vw, 170px);
-    padding-block: calc(var(--pad) + var(--fade) * .6);
-    background: linear-gradient(to bottom in oklab,
-        var(--paper) 0,
-        color-mix(in oklab, var(--q) 6%, var(--paper)) calc(var(--fade) * .2),
-        color-mix(in oklab, var(--q) 24%, var(--paper)) calc(var(--fade) * .4),
-        color-mix(in oklab, var(--q) 52%, var(--paper)) calc(var(--fade) * .6),
-        color-mix(in oklab, var(--q) 80%, var(--paper)) calc(var(--fade) * .8),
-        var(--q) var(--fade),
-        var(--q) calc(100% - var(--fade)),
-        color-mix(in oklab, var(--q) 80%, var(--paper)) calc(100% - var(--fade) * .8),
-        color-mix(in oklab, var(--q) 52%, var(--paper)) calc(100% - var(--fade) * .6),
-        color-mix(in oklab, var(--q) 24%, var(--paper)) calc(100% - var(--fade) * .4),
-        color-mix(in oklab, var(--q) 6%, var(--paper)) calc(100% - var(--fade) * .2),
-        var(--paper) 100%); }
-:root[data-theme="dark"] .big-quote { --q: var(--paper-2); background-color: transparent; }
-/* açık mod: krem → koyu kahve geçişi uzun bir mesafeye yayılır ve gri yerine sıcak sepya tonlarından geçer
-   (kağıda düşen akşam ışığı gibi; geçişin başı ve sonu yumuşak, göze bant olarak görünmez) */
-:root:not([data-theme="dark"]) .big-quote { --fade: clamp(150px, 19vw, 340px);
-    padding-block: calc(var(--pad) + var(--fade) * .45);
-    background: linear-gradient(to bottom,
-        var(--paper) 0,
-        #F0E9DE calc(var(--fade) * 0.08),
-        #E9DFCF calc(var(--fade) * 0.17),
-        #DDCDB5 calc(var(--fade) * 0.27),
-        #CAB495 calc(var(--fade) * 0.37),
-        #AE9474 calc(var(--fade) * 0.47),
-        #8B7156 calc(var(--fade) * 0.57),
-        #67523E calc(var(--fade) * 0.67),
-        #463729 calc(var(--fade) * 0.77),
-        #2D231A calc(var(--fade) * 0.87),
-        #1E1813 calc(var(--fade) * 0.94),
-        var(--ink) var(--fade),
-        var(--ink) calc(100% - var(--fade)),
-        #1E1813 calc(100% - var(--fade) * 0.94),
-        #2D231A calc(100% - var(--fade) * 0.87),
-        #463729 calc(100% - var(--fade) * 0.77),
-        #67523E calc(100% - var(--fade) * 0.67),
-        #8B7156 calc(100% - var(--fade) * 0.57),
-        #AE9474 calc(100% - var(--fade) * 0.47),
-        #CAB495 calc(100% - var(--fade) * 0.37),
-        #DDCDB5 calc(100% - var(--fade) * 0.27),
-        #E9DFCF calc(100% - var(--fade) * 0.17),
-        #F0E9DE calc(100% - var(--fade) * 0.08),
-        var(--paper) 100%); }
+/* Işıklar kısılıyor: söz bölümüne yaklaştıkça bütün ekran salondaki ışıklar kısılır gibi kararır.
+   Sabit tek bir katmanın yalnızca opacity'si değişir (JS kaydırmaya göre yazar); sayfada bant/sınır oluşmaz.
+   JS yoksa bölüm kendi koyu zeminiyle görünür. */
+.room-veil { position: fixed; inset: 0; z-index: 55; pointer-events: none; background: var(--ink); opacity: 0; will-change: opacity; }
+:root[data-theme="dark"] .room-veil { background: var(--paper-2); }
+.dim-ready .big-quote { background: transparent; z-index: 56; }
+/* ekran kararınca açık moddaki üst bar da gece tonlarına geçer */
+:root:not([data-theme="dark"]).room-dark .site-header {
+    --paper: #17130F; --ink: #EDE6D6; --ink-soft: #B9B09F; --muted: #8A8272; --rule: rgba(237, 230, 214, .14); }
+.site-header { color: var(--ink); }
 .big-quote blockquote { font-family: var(--serif); font-weight: 300; font-style: italic; font-size: clamp(36px, 6vw, 96px); line-height: 1.05; max-width: 1100px; margin: 0 auto; min-height: 2.1em; }
 .big-quote blockquote b, .big-quote blockquote em { font-weight: 300; color: var(--gold); font-style: italic; }
 .big-quote .mark { font-family: var(--serif); font-size: 200px; line-height: .5; color: var(--gold); opacity: .5; display: block; height: 70px; }

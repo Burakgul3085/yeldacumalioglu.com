@@ -577,3 +577,45 @@ document.querySelectorAll('[data-to-top]').forEach((a) => a.addEventListener('cl
     e.preventDefault();
     window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }));
+
+// Işıklar kısılıyor: söz bölümü ekranı kapladıkça sabit karartma katmanı koyulaşır.
+// Yalnızca opacity değişir; kaydırmada rAF ile, değer değiştiğinde yazılır.
+{
+    const rooms = [...document.querySelectorAll('.big-quote')];
+    if (rooms.length) {
+        const veil = document.createElement('div');
+        veil.className = 'room-veil';
+        veil.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(veil);
+        document.documentElement.classList.add('dim-ready');
+        const ease = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+        const seen = new Map();
+        let raf = 0, last = -1, dark = false;
+        const paint = () => {
+            raf = 0;
+            const vh = innerHeight;
+            let d = 0;
+            rooms.forEach((sec) => {
+                const r = sec.getBoundingClientRect();
+                const vis = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+                const on = Math.round(ease(0.06, 0.92, vis / Math.min(vh, r.height || 1)) * 100) / 100;
+                if (seen.get(sec) !== on) {
+                    seen.set(sec, on);
+                    sec.style.setProperty('--room-on', on);
+                    // oda gölgesi ekran neredeyse kararınca gelir; yoksa bölüm kenarı seçilir
+                    sec.style.setProperty('--room-deep', (on ** 4).toFixed(3));
+                }
+                d = Math.max(d, on);
+            });
+            if (d !== last) {
+                last = d;
+                veil.style.opacity = String(d * 0.97);
+                if ((d > 0.5) !== dark) { dark = d > 0.5; document.documentElement.classList.toggle('room-dark', dark); }
+            }
+        };
+        const schedule = () => { if (!raf) raf = requestAnimationFrame(paint); };
+        addEventListener('scroll', schedule, { passive: true });
+        addEventListener('resize', schedule, { passive: true });
+        paint();
+    }
+}

@@ -12,19 +12,14 @@
 
 /* ışık katmanları: hepsi aynı yumuşak opacity geçişini kullanır */
 .lamp-spot, .lamp-beam, .lamp-dust, .lamp-halo, .lamp-bulb {
-    opacity: calc(var(--lamp-a) * var(--dim)); transition: opacity .9s cubic-bezier(.4, 0, .2, 1); will-change: opacity; }
+    opacity: calc(var(--lamp-a) * var(--dim) * var(--room-on, 1)); transition: opacity .9s cubic-bezier(.4, 0, .2, 1); will-change: opacity; }
 
 /* odanın karanlığı: ışığın dışı koyulaşır; lamba sönünce bir kat daha */
-.lamp-room { position: absolute; inset: 0; z-index: 0; pointer-events: none;
+.lamp-room { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: var(--room-deep, 1);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 72%, transparent);
+            mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 72%, transparent);
     background: radial-gradient(ellipse 62% 70% at var(--tx, 50%) var(--ty, 50%), transparent 0%, rgba(0, 0, 0, calc(var(--room) * .45)) 55%, rgba(0, 0, 0, var(--room)) 100%); }
 .lamp-room::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .3); opacity: 0; transition: opacity .9s cubic-bezier(.4, 0, .2, 1); }
-
-/* oda karanlığı ve ışık, zeminin yumuşak geçişinde söner (kenarda sert çizgi olmasın) */
-.lamp-room, .lamp-spot {
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%);
-            mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade), #000 calc(100% - var(--fade)), transparent 100%); }
-/* lamba koyu zeminin tabanında durur, geçiş bandına taşmaz */
-.big-quote.has-lamp .lamp { bottom: calc(var(--fade) * .85); height: calc(94% - var(--fade) * 1.6); }
 
 /* sözün üstündeki sıcak ışık lekesi */
 .lamp-spot { position: absolute; inset: 0; z-index: 1; pointer-events: none;
@@ -55,7 +50,7 @@
 .lamp { position: absolute; z-index: 3; bottom: 0; height: 94%; aspect-ratio: 3 / 8; left: var(--lamp-x, max(-24px, calc(50% - 560px - 250px))); }
 .lamp svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .lamp-right .lamp { left: auto; right: var(--lamp-x, max(-24px, calc(50% - 560px - 250px))); transform: scaleX(-1); }
-.lamp-halo { opacity: calc(.75 * var(--lamp-a) * var(--dim)); }
+.lamp-halo { opacity: calc(.75 * var(--lamp-a) * var(--dim) * var(--room-on, 1)); }
 .lamp-shade-dark { opacity: 0; transition: opacity .9s cubic-bezier(.4, 0, .2, 1); }
 .lamp-pull { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; }
 .lamp.pull .lamp-pull { transform: translateY(12px); }
@@ -91,15 +86,13 @@
 /* söz lambanın gölgesine girmesin: JS lambanın kapladığı yeri ölçüp --q-max yazar */
 .big-quote.has-lamp blockquote { max-width: min(1100px, var(--q-max, 1100px)); }
 @media (max-width: 900px) {
-    :root:root .big-quote.has-lamp { padding-top: calc(190px + var(--fade) * .6); }
-    .big-quote.has-lamp .lamp { height: calc(96% - var(--fade) * 1.6); }
-    .lamp { left: -44px; }
+    .big-quote.has-lamp { padding-top: 190px; }
+    .lamp { height: 96%; left: -44px; }
     .lamp-right .lamp { right: -44px; }
 }
 @media (max-width: 560px) {
-    :root:root .big-quote.has-lamp { padding-top: calc(170px + var(--fade) * .6); }
-    .big-quote.has-lamp .lamp { height: calc(98% - var(--fade) * 1.6); }
-    .lamp { max-height: 640px; left: -58px; }
+    .big-quote.has-lamp { padding-top: 170px; }
+    .lamp { height: 98%; max-height: 640px; left: -58px; }
     .lamp-right .lamp { right: -58px; }
     .lamp-dust i:nth-child(n+9) { display: none; }
 }
