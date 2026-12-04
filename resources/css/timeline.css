@@ -1,0 +1,90 @@
+/* ==========================================================================
+   Zaman çizelgesi — altın eksen, dönem elmasları, silik büyük yıllar
+   Görünür olunca (.story.in) eksen soldan sağa çizilir; her dönem sırayla
+   belirir. Yalnızca transform/opacity; sürekli animasyon yok.
+   ========================================================================== */
+
+.timeline-sec.section { padding-bottom: clamp(70px, 8vw, 116px); }
+
+.story.tl { --dur: 1.7s; position: relative; border-top: 1px solid var(--rule); }
+.story.tl.fade { transform: none; }
+/* altın eksen */
+.story.tl::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; z-index: 1;
+    background: linear-gradient(90deg, var(--gold), color-mix(in oklab, var(--gold) 80%, transparent) 70%, var(--gold));
+    transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--dur) cubic-bezier(.6, .1, .2, 1) .1s; }
+.story.tl.in::before { transform: scaleX(1); }
+
+.story.tl .chapter { position: relative; isolation: isolate; padding-top: 34px; padding-bottom: 76px; }
+/* üzerine gelinen dönemin eksen parçası kalınlaşır */
+.story.tl .chapter::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--gold);
+    transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s var(--ease); }
+
+/* dönem elması (geçmiş: içi boş; bugün: dolu ve ışıltılı) */
+.story.tl .tl-node { position: absolute; top: -5px; left: 0; width: 9px; height: 9px; z-index: 2;
+    border: 1px solid var(--gold); background: var(--paper); transform: rotate(45deg) scale(0);
+    transition: transform .55s cubic-bezier(.3, 1.6, .5, 1), background-color .4s, box-shadow .4s; }
+.story.tl .chapter + .chapter .tl-node { left: 24px; }
+.story.tl .tl-node.now { background: var(--gold); box-shadow: 0 0 0 4px color-mix(in oklab, var(--gold) 18%, transparent), 0 0 18px color-mix(in oklab, var(--gold) 55%, transparent); }
+
+/* silik büyük yıl (kontur) */
+.story.tl .tl-ghost { position: absolute; z-index: -1; right: 12px; bottom: -4px; pointer-events: none; user-select: none;
+    font-family: var(--serif); font-weight: 300; font-size: clamp(80px, 7.4vw, 128px); line-height: .8; letter-spacing: -.02em;
+    color: transparent; -webkit-text-stroke: 1px var(--gold); opacity: 0;
+    transition: opacity 1.4s ease, transform 1.4s var(--ease); transform: translateY(14px); }
+.story.tl .chapter:last-child .tl-ghost { right: 0; }
+
+/* içerik */
+.story.tl .tl-body { opacity: 0; transform: translateY(16px);
+    transition: opacity 1s ease, transform 1s var(--ease); }
+.story.tl .rn { display: inline-block; margin-top: 2px; }
+
+/* sıralı açılış: eksen ilerledikçe her dönem gelir */
+.story.tl.in .tl-node { transform: rotate(45deg) scale(1); transition-delay: calc(.25s + var(--i) * .3s); }
+.story.tl.in .tl-body { opacity: 1; transform: none; transition-delay: calc(.35s + var(--i) * .3s); }
+.story.tl.in .tl-ghost { opacity: .07; transform: none; transition-delay: calc(.5s + var(--i) * .3s); }
+:root[data-theme="dark"] .story.tl.in .tl-ghost { opacity: .085; }
+
+/* üzerine gelince: dönem öne çıkar, diğerleri biraz geri çekilir */
+@media (hover: hover) {
+    .story.tl.in .tl-body { transition: opacity .5s ease, transform .6s var(--ease); }
+    .story.tl.in .tl-ghost { transition: opacity .6s ease, transform .8s var(--ease); }
+    .story.tl.in .tl-node { transition: transform .45s cubic-bezier(.3, 1.6, .5, 1), background-color .4s, box-shadow .4s; }
+    .story.tl.in .chapter:hover .tl-body { transform: translateY(-5px); }
+    .story.tl.in .chapter:hover .yr { color: var(--gold); }
+    .story.tl.in .chapter:hover .tl-ghost { opacity: .2; transform: translateY(-6px); }
+    .story.tl.in .chapter:hover .tl-node { transform: rotate(45deg) scale(1.35); background: var(--gold);
+        box-shadow: 0 0 0 4px color-mix(in oklab, var(--gold) 18%, transparent), 0 0 18px color-mix(in oklab, var(--gold) 55%, transparent); }
+    .story.tl.in .chapter:hover::before { transform: scaleX(1); }
+    .story.tl.in:hover .chapter:not(:hover) .tl-body { opacity: .42; }
+}
+.story.tl .yr { transition: color .5s ease; }
+
+/* bağlantı: altın alt çizgi soldan dolar */
+.timeline-sec .btn { position: relative; border-bottom-color: var(--rule); }
+.timeline-sec .btn::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--gold);
+    transform: scaleX(.32); transform-origin: 0 50%; transition: transform .6s var(--ease); }
+.timeline-sec .btn:hover::after, .timeline-sec .btn:focus-visible::after { transform: scaleX(1); }
+.timeline-sec .btn:hover { color: var(--gold); }
+.timeline-sec .btn { transition: color .4s ease; }
+
+/* mobil / dar ekran: dikey eksen solda */
+@media (max-width: 1000px) {
+    .story.tl { border-top: 0; padding-left: 30px; }
+    .story.tl::before { left: 4px; right: auto; top: 6px; bottom: 6px; width: 1px; height: auto;
+        background: linear-gradient(180deg, var(--gold), color-mix(in oklab, var(--gold) 70%, transparent) 70%, var(--gold));
+        transform: scaleY(0); transform-origin: 50% 0; }
+    .story.tl.in::before { transform: scaleY(1); }
+    .story.tl .chapter, .story.tl .chapter + .chapter { padding: 26px 0 64px; border-right: 0; border-bottom: 1px solid var(--rule); }
+    .story.tl .chapter:last-child { border-bottom: 0; }
+    .story.tl .chapter::before { display: none; }
+    .story.tl .tl-node, .story.tl .chapter + .chapter .tl-node { top: 39px; left: -30px; }
+    .story.tl .tl-ghost { font-size: clamp(72px, 22vw, 120px); right: 0; bottom: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .story.tl::before, .story.tl .tl-node, .story.tl .tl-body, .story.tl .tl-ghost { transition-duration: .01s !important; transition-delay: 0s !important; }
+}
+.no-anim .story.tl::before { transform: none; }
+.no-anim .story.tl .tl-body { opacity: 1; transform: none; }
+.no-anim .story.tl .tl-node { transform: rotate(45deg) scale(1); }
+.no-anim .story.tl .tl-ghost { opacity: .07; transform: none; }
