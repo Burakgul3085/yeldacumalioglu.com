@@ -569,8 +569,49 @@ const loadAnalytics = () => {
 const consent = store.get('yc-consent');
 if (consent === 'all') loadAnalytics();
 if (!consent && cookie) setTimeout(() => cookie.classList.add('show'), 1500);
-cookie?.querySelector('[data-accept]')?.addEventListener('click', () => { store.set('yc-consent', 'all'); cookie.classList.remove('show'); loadAnalytics(); });
+cookie?.querySelector('[data-accept]')?.addEventListener('click', () => { store.set('yc-consent', 'all'); cookie.classList.remove('show'); loadAnalytics(); document.dispatchEvent(new Event('yc:consent')); });
 cookie?.querySelector('[data-decline]')?.addEventListener('click', () => { store.set('yc-consent', 'essential'); cookie.classList.remove('show'); });
+
+/* ---------- İletişim: kopyala + harita ---------- */
+document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    const label = b.dataset.label || (b.dataset.label = b.textContent);
+    try {
+        await navigator.clipboard.writeText(b.dataset.copy);
+    } catch {
+        const t = Object.assign(document.createElement('textarea'), { value: b.dataset.copy });
+        t.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
+    }
+    b.textContent = b.dataset.done; b.classList.add('done');
+    clearTimeout(b._t);
+    b._t = setTimeout(() => { b.textContent = label; b.classList.remove('done'); }, 1800);
+}));
+
+// doğrulama hatasıyla geri dönüldüyse mektuba in, ilk hatalı alana odaklan
+const firstErr = document.querySelector('.ct-letter .err');
+if (firstErr) {
+    document.getElementById('form')?.scrollIntoView();
+    firstErr.closest('.ct-field, .ct-foot')?.querySelector('input:not([type=radio]), textarea')?.focus({ preventScroll: true });
+}
+
+const map = document.querySelector('[data-map]');
+if (map) {
+    const load = (lazy) => {
+        if (map.dataset.loaded) return;
+        map.dataset.loaded = '1';
+        const f = document.createElement('iframe');
+        f.src = map.dataset.src;
+        f.title = map.querySelector('.ct-map-cap')?.textContent || 'Google Maps';
+        if (lazy === true) f.loading = 'lazy';
+        f.referrerPolicy = 'no-referrer-when-downgrade';
+        f.allowFullscreen = true;
+        f.addEventListener('load', () => { f.classList.add('on'); map.classList.add('loaded'); }, { once: true });
+        map.querySelector('.ct-map-frame').appendChild(f);
+    };
+    map.querySelector('[data-map-load]')?.addEventListener('click', load);
+    if (store.get('yc-consent') === 'all') load(true);
+    document.addEventListener('yc:consent', () => load(true));
+}
 
 // Footer: başa dön
 document.querySelectorAll('[data-to-top]').forEach((a) => a.addEventListener('click', (e) => {

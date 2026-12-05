@@ -19,11 +19,13 @@ use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Html;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\HtmlString;
 
 /**
  * Site ayarları: ad, görseller, iletişim, sosyal medya, SEO, görünüm, yasal metinler.
@@ -96,11 +98,29 @@ class Settings extends Page
                     Grid::make(2)->schema([
                         TextInput::make('contact.email')->label('Görünen e-posta')->email(),
                         TextInput::make('contact.notify_email')->label('Form bildirimlerinin gideceği e-posta')->email(),
-                        TextInput::make('contact.phone')->label('Telefon'),
+                        TextInput::make('contact.phone')->label('Telefon')->tel()->placeholder('+90 212 000 00 00'),
                         TextInput::make('contact.agent')->label('Basın sorumlusu / temsilci'),
                     ]),
+                    Section::make('Harita')->description('İletişim sayfasında adresin yanında gösterilir.')->schema([
+                        TextInput::make('contact.map_url')->label('Google Haritalar bağlantısı')
+                            ->placeholder('https://maps.app.goo.gl/…')
+                            ->helperText('Google Haritalar’da konumu açın → Paylaş → "Bağlantıyı kopyala" ve buraya yapıştırın. "Harita yerleştir" kodu da kabul edilir. Boş bırakılırsa aşağıdaki adres haritada aranır.')
+                            ->live(onBlur: true),
+                        Html::make(function ($get) {
+                                $src = \App\Support\MapLink::embed($get('contact.map_url'), $get('contact.address.tr'));
+                                if (! $src) {
+                                    return filled($get('contact.map_url'))
+                                        ? new HtmlString('<p style="font-size:13px;color:#b3261e">Bu bağlantıdan konum okunamadı. Google Haritalar bağlantısı olduğundan emin olun.</p>')
+                                        : new HtmlString('<p style="font-size:13px;opacity:.6">Bağlantı ya da adres girildiğinde harita önizlemesi burada görünür.</p>');
+                                }
+
+                                return new HtmlString('<iframe src="'.e($src).'" style="width:100%;height:280px;border:0;border-radius:6px" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>');
+                            }),
+                    ]),
                     Localized::tabs(fn (string $l) => [
-                        Textarea::make("contact.address.{$l}")->label('Adres')->rows(2),
+                        Textarea::make("contact.address.{$l}")->label('Adres')->rows(2)->live(onBlur: true),
+                        Textarea::make("contact.hours.{$l}")->label('Görüşme saatleri (isteğe bağlı)')->rows(2)->placeholder('Hafta içi 10.00 – 18.00'),
+                        TextInput::make("contact.response.{$l}")->label('Yanıt notu (isteğe bağlı)')->placeholder('Mesajlar genellikle iki iş günü içinde yanıtlanır.'),
                         Textarea::make("contact.intro.{$l}")->label('İletişim sayfası giriş metni')->rows(3),
                         TextInput::make("contact.newsletter_heading.{$l}")->label('Bülten başlığı')->placeholder('Yeni sayfalardan *haberdar* olun.'),
                     ], 'contact'),
