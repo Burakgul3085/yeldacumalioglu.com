@@ -23,6 +23,8 @@ return [
     'scroll' => 'Scroll',
     'hero_gallery' => 'Portrait photographs',
     'hero_photo' => 'Photo :n',
+    'hero_prev' => 'Previous photo',
+    'hero_next' => 'Next photo',
     'read_more' => 'Read more',
     'book_view' => 'View the book',
     'pen_book' => 'Book',

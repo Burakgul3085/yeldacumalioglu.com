@@ -24,6 +24,8 @@ return [
     'scroll' => 'Kaydırın',
     'hero_gallery' => 'Portre fotoğrafları',
     'hero_photo' => ':n. fotoğraf',
+    'hero_prev' => 'Önceki fotoğraf',
+    'hero_next' => 'Sonraki fotoğraf',
     'read_more' => 'Devamını oku',
     'book_view' => 'Kitabı incele',
     'pen_book' => 'Kitap',

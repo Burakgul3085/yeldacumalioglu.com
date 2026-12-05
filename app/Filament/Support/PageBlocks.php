@@ -95,9 +95,9 @@ class PageBlocks
                 TextInput::make('stamp_letters')->label('Mühür ortası')->default('yc')->maxLength(4),
             ]),
             FileUpload::make('portraits')->label('Portre fotoğrafları')
-                ->helperText('İstediğiniz kadar fotoğraf ekleyin; sürükleyerek sıralayın. Her fotoğraf kendi oranında, kırpılmadan gösterilir. Çok büyük dosyalar yüklenirken orantılı olarak 2400 piksele küçültülür.')
+                ->helperText('İstediğiniz kadar fotoğraf ekleyin; sürükleyerek sıralayın, ilk fotoğraf açılışta görünür. Her fotoğraf kendi oranında, kırpılmadan gösterilir. En iyi sonuç için dikey (3:4 veya 4:5) ve en az 1600 piksel yüksekliğinde fotoğraf önerilir. Kırpmak isterseniz fotoğraftaki kalem simgesiyle hazır oranlardan birini seçebilirsiniz (isteğe bağlı).')
                 ->image()->multiple()->reorderable()->appendFiles()->maxFiles(20)->panelLayout('grid')
-                ->imageEditor()->imageResizeMode('contain')->imageResizeTargetWidth('2400')->imageResizeTargetHeight('2400')->imageResizeUpscale(false)
+                ->imageEditor()->imageEditorAspectRatioOptions([null, '4:5', '3:4', '2:3', '1:1'])->imageResizeMode('contain')->imageResizeTargetWidth('2400')->imageResizeTargetHeight('2400')->imageResizeUpscale(false)
                 ->maxSize(20480)->disk('public')->directory('pages'),
             Select::make('interval')->label('Fotoğraf geçiş süresi')->options([4 => '4 saniye', 5 => '5 saniye', 6 => '6 saniye', 8 => '8 saniye', 10 => '10 saniye'])->default(5)->selectablePlaceholder(false),
             static::common(false),

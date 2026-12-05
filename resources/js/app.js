@@ -649,7 +649,7 @@ document.querySelectorAll('[data-gallery]').forEach((g) => {
     const stage = g.querySelector('.hx-stage');
     const slides = [...g.querySelectorAll('.hx-slide')];
     const bar = g.querySelector('[data-bar]');
-    const dots = [...g.querySelectorAll('[data-go]')];
+    const steps = [...g.querySelectorAll('[data-step]')];
     const cur = g.querySelector('[data-cur]');
     const many = slides.length > 1;
     let index = 0, turn = 0;
@@ -686,7 +686,6 @@ document.querySelectorAll('[data-gallery]').forEach((g) => {
         el.querySelector('img')?.removeAttribute('loading');
         el.classList.add('on');
         el.removeAttribute('aria-hidden');
-        dots.forEach((d, i) => { d.classList.toggle('on', i === index); d.toggleAttribute('aria-current', i === index); });
         if (cur) cur.textContent = String(index + 1).padStart(2, '0');
         turn += 360 / slides.length / 2;
         g.style.setProperty('--turn', `${turn}deg`);
@@ -712,7 +711,10 @@ document.querySelectorAll('[data-gallery]').forEach((g) => {
     if (!many) return;
     setTimeout(preload, 2500);
     bar?.addEventListener('animationend', () => go(index + 1));
-    dots.forEach((d) => d.addEventListener('click', () => go(+d.dataset.go)));
+    steps.forEach((b) => b.addEventListener('click', () => go(index + Number(b.dataset.step))));
+    g.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); go(index + (e.key === 'ArrowRight' ? 1 : -1)); }
+    });
 
     // durdurma koşulları: imleç üstünde, odakta, ekran dışında, sekme gizli
     const hold = new Set();

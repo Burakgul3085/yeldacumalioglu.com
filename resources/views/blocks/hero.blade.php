@@ -92,12 +92,11 @@
 
                 @if ($many)
                     <div class="hx-nav">
-                        <span class="hx-count"><b data-cur>01</b><i></i>{{ str_pad($slides->count(), 2, '0', STR_PAD_LEFT) }}</span>
+                        <span class="hx-count"><b data-cur>01</b><i></i><span>{{ str_pad($slides->count(), 2, '0', STR_PAD_LEFT) }}</span></span>
                         <span class="hx-bar" aria-hidden="true"><i data-bar></i></span>
-                        <span class="hx-dots">
-                            @foreach ($slides as $i => $s)
-                                <button type="button" @class(['on' => $i === 0]) data-go="{{ $i }}" aria-label="{{ __('site.hero_photo', ['n' => $i + 1]) }}" @if ($i === 0) aria-current="true" @endif></button>
-                            @endforeach
+                        <span class="hx-steps">
+                            <button type="button" data-step="-1" aria-label="{{ __('site.hero_prev') }}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1"/></svg></button>
+                            <button type="button" data-step="1" aria-label="{{ __('site.hero_next') }}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1"/></svg></button>
                         </span>
                     </div>
                 @endif
