@@ -655,7 +655,7 @@ document.querySelectorAll('[data-gallery]').forEach((g) => {
     let index = 0, turn = 0;
 
     const place = () => {
-        const fig = slides[index]?.querySelector('.hx-fig');
+        const fig = slides[index]?.querySelector('.hx-print');   // baskının tamamı (paspartu dahil)
         if (!fig || !stage) return;
         const s = stage.getBoundingClientRect();
         const f = fig.getBoundingClientRect();
@@ -666,6 +666,19 @@ document.querySelectorAll('[data-gallery]').forEach((g) => {
         g.style.setProperty('--fy', `${y.toFixed(1)}px`);
         g.style.setProperty('--fw', `${w.toFixed(1)}px`);
         g.style.setProperty('--fh', `${h.toFixed(1)}px`);
+        // büyük numara: ad, unvanlar ve sözle çakışmıyor ve ekrana sığıyorsa görünür
+        const text = [...(g.closest('.hero')?.querySelectorAll('[data-line], .roles, .hero-quote') || [])].map((el) => {
+            const r = document.createRange();
+            r.selectNodeContents(el);
+            return r.getBoundingClientRect();
+        });
+        slides.forEach((sl) => {
+            const num = sl.querySelector('.hx-num');
+            if (!num) return;
+            const n = num.getBoundingClientRect(), pad = 24;
+            const clash = !n.width || n.left < 8 || text.some((r) => r.width && !(n.right + pad <= r.left || n.left - pad >= r.right || n.bottom + pad <= r.top || n.top - pad >= r.bottom));
+            sl.classList.toggle('num-tight', clash);
+        });
     };
 
     const restartBar = () => {
@@ -701,11 +714,12 @@ document.querySelectorAll('[data-gallery]').forEach((g) => {
     if ('ResizeObserver' in window) new ResizeObserver(place).observe(stage);
     else addEventListener('resize', place, { passive: true });
     slides[0]?.querySelector('img')?.addEventListener('load', place, { once: true });
+    document.fonts?.ready.then(place);   // numara genişliği yazı tipi yüklenince kesinleşir
 
     // açılış: ad yazıldıktan sonra perde kalkar
     setTimeout(() => {
         g.classList.add('in');
-        setTimeout(() => g.classList.add('settled'), 2600);
+        setTimeout(() => { g.classList.add('settled'); place(); }, 2600);   // ad yazımı bitince numara kontrolü yenilenir
     }, reduced ? 0 : 1000);
 
     if (!many) return;

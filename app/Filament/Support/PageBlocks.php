@@ -94,11 +94,22 @@ class PageBlocks
                 Select::make('quote_id')->label('Öne çıkan söz')->options(fn () => Quote::query()->orderBy('sort')->get()->mapWithKeys(fn ($q) => [$q->id => str($q->t('text'))->limit(80)]))->searchable(),
                 TextInput::make('stamp_letters')->label('Mühür ortası')->default('yc')->maxLength(4),
             ]),
-            FileUpload::make('portraits')->label('Portre fotoğrafları')
-                ->helperText('İstediğiniz kadar fotoğraf ekleyin; sürükleyerek sıralayın, ilk fotoğraf açılışta görünür. Her fotoğraf kendi oranında, kırpılmadan gösterilir. En iyi sonuç için dikey (3:4 veya 4:5) ve en az 1600 piksel yüksekliğinde fotoğraf önerilir. Kırpmak isterseniz fotoğraftaki kalem simgesiyle hazır oranlardan birini seçebilirsiniz (isteğe bağlı).')
-                ->image()->multiple()->reorderable()->appendFiles()->maxFiles(20)->panelLayout('grid')
-                ->imageEditor()->imageEditorAspectRatioOptions([null, '4:5', '3:4', '2:3', '1:1'])->imageResizeMode('contain')->imageResizeTargetWidth('2400')->imageResizeTargetHeight('2400')->imageResizeUpscale(false)
-                ->maxSize(20480)->disk('public')->directory('pages'),
+            Repeater::make('photos')->label('Portre fotoğrafları')
+                ->helperText('İstediğiniz kadar fotoğraf ekleyin; tutamaktan sürükleyerek sıralayın, ilk fotoğraf açılışta görünür. Her fotoğraf kendi oranında, kırpılmadan, bir sanat baskısı gibi gösterilir. En iyi sonuç için dikey (3:4 veya 4:5) ve en az 1600 piksel yüksekliğinde fotoğraf önerilir. Kırpmak isterseniz fotoğraftaki kalem simgesiyle hazır oranlardan birini seçebilirsiniz (isteğe bağlı). Açıklama ve yıl boş bırakılabilir; doluysa fotoğrafın alt kenarında küçük harflerle yazılır.')
+                ->schema([
+                    FileUpload::make('image')->label('Fotoğraf')->required()
+                        ->image()->imageEditor()->imageEditorAspectRatioOptions([null, '4:5', '3:4', '2:3', '1:1'])
+                        ->imageResizeMode('contain')->imageResizeTargetWidth('2400')->imageResizeTargetHeight('2400')->imageResizeUpscale(false)
+                        ->maxSize(20480)->disk('public')->directory('pages'),
+                    Grid::make(3)->schema([
+                        TextInput::make('caption.tr')->label('Açıklama (TR)')->placeholder('Destek Yayınları ofisi, İstanbul')->maxLength(70),
+                        TextInput::make('caption.en')->label('Açıklama (EN)')->placeholder('Destek Publishing, Istanbul')->maxLength(70),
+                        TextInput::make('year')->label('Yıl / tarih')->placeholder('2024')->maxLength(12),
+                    ]),
+                ])
+                ->itemLabel(fn (array $state): string => filled($state['caption']['tr'] ?? null) ? (string) $state['caption']['tr'] : 'Fotoğraf')
+                ->grid(2)->collapsible()->reorderable()->reorderableWithButtons()->maxItems(20)->defaultItems(0)
+                ->addActionLabel('Fotoğraf ekle'),
             Select::make('interval')->label('Fotoğraf geçiş süresi')->options([4 => '4 saniye', 5 => '5 saniye', 6 => '6 saniye', 8 => '8 saniye', 10 => '10 saniye'])->default(5)->selectablePlaceholder(false),
             static::common(false),
         ]);

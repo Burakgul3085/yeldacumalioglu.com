@@ -19,27 +19,61 @@
 .hx-text { container-type: inline-size; min-width: 0; padding-block: clamp(28px, 4vh, 56px); }
 .hero.hx h1 { font-size: clamp(52px, 20.6cqw, 188px); }
 
-/* ---------- galeri ---------- */
-.hx-gallery { --pt: 0px; --pl: 0px; --pr: 34px; --pb: 34px; --off: 18px; min-width: 0; align-self: center; }
-/* sahne: künye çizgisinin altından sayfanın dibine kadar; fotoğraf ekranın büyük bölümünü alır */
+/* ---------- galeri: her fotoğraf bir sanat baskısı ----------
+   Paspartu: fotoğrafın çevresinde her oranda eşit kâğıt kenar (altı ağırlıklı, klasik baskı
+   gibi), kenarın içinde kılcal altın çizgi. Alt kenarda açıklama · yıl ve imza.
+   Kâğıt kenar fotoğrafı sabit bir kutuya tamamlamaz; fotoğrafın kendi biçimini izler. */
+.hx-gallery { --pt: 0px; --pl: 0px; --pr: 34px; --pb: 34px; --off: 18px; --m: 14px; --mb: 46px; min-width: 0; align-self: center; }
+/* sahne: künye çizgisinin altından sayfanın dibine kadar; baskı ekranın büyük bölümünü alır */
 .hx-stage { position: relative; width: 100%; height: clamp(440px, calc(100svh - 204px), 900px); container-type: size; }
 
-.hx-slide { position: absolute; inset: var(--pt) var(--pr) var(--pb) var(--pl); z-index: 1; display: grid; place-items: center end; margin: 0;
-    opacity: 0; visibility: hidden; transition: opacity 1.5s cubic-bezier(.4, 0, .2, 1), visibility 0s linear 1.5s; }
-.hx-slide.on { z-index: 2; opacity: 1; visibility: visible; transition: opacity 1.5s cubic-bezier(.4, 0, .2, 1), visibility 0s; }
-/* fotoğrafın kendisi: oranı korunur, sahneye sığar, doğal boyutunu aşmaz */
-.hx-fig { position: relative; display: block; overflow: hidden; aspect-ratio: var(--r);
-    width: min(calc(100cqw - var(--pl) - var(--pr)), calc((100cqh - var(--pt) - var(--pb)) * var(--r)), var(--nw));
-    box-shadow: 0 34px 70px -38px rgba(30, 20, 10, .45), 0 2px 6px -2px rgba(30, 20, 10, .12);
-    transform: scale(.985); transition: transform 2.4s var(--ease); }
-.hx-slide.on .hx-fig { transform: none; }
-.hx-fig img { display: block; width: 100%; height: 100%; object-fit: contain; }
-:root[data-theme="dark"] .hx-fig { box-shadow: 0 34px 70px -34px rgba(0, 0, 0, .8), 0 0 0 1px rgba(237, 230, 214, .04); }
+/* slayt genişlik kabıdır: --w fotoğrafın ekrandaki genişliği */
+.hx-slide { position: absolute; inset: var(--pt) var(--pr) var(--pb) var(--pl); z-index: 1; display: grid; place-items: center end; margin: 0; container-type: inline-size;
+    --w: min(calc(100cqw - 2 * var(--m)), calc((100cqh - var(--pt) - var(--pb) - var(--m) - var(--mb)) * var(--r)), var(--nw));
+    opacity: 0; visibility: hidden; transition: opacity .85s cubic-bezier(.4, 0, .2, 1), visibility 0s linear .85s; }
+.hx-slide.on { z-index: 2; opacity: 1; visibility: visible; transition: opacity 1.1s cubic-bezier(.4, 0, .2, 1) .3s, visibility 0s; }
+.hx-piece { position: relative; display: block; }
 
-/* açılış perdesi: kağıt renginde örtü yukarı doğru kalkar (yalnızca transform) */
-.hx-fig::after { content: ""; position: absolute; inset: 0; z-index: 2; background: var(--paper); transform-origin: 50% 0; transform: scaleY(1);
-    transition: transform 1.5s var(--ease-io) .1s; pointer-events: none; }
-.hx-gallery.in .hx-fig::after { transform: scaleY(0); }
+/* baskı: genişlik = fotoğraf + iki yan kenar; fotoğraf sahneye sığar, doğal boyutunu aşmaz */
+.hx-print { position: relative; z-index: 1; display: block; width: calc(var(--w) + 2 * var(--m)); padding: var(--m) var(--m) var(--mb); container-type: inline-size;
+    background-color: var(--card);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    box-shadow: 0 1px 2px rgba(40, 28, 14, .08), 0 26px 46px -26px rgba(40, 28, 14, .38), 0 70px 100px -70px rgba(40, 28, 14, .4);
+    transform: scale(1.018); transition: transform 1.2s cubic-bezier(.4, 0, .2, 1); }
+.hx-slide.on .hx-print { transform: none; transition: transform 2.4s var(--ease) .25s; }
+:root[data-theme="dark"] .hx-print { box-shadow: 0 0 0 1px rgba(237, 230, 214, .05), 0 30px 70px -30px rgba(0, 0, 0, .85), 0 80px 120px -80px rgba(0, 0, 0, .9); }
+
+/* fotoğrafın kendisi: oranı korunur; çevresinde kâğıt payı bırakan kılcal altın çizgi */
+.hx-fig { position: relative; display: block; overflow: hidden; width: 100%; aspect-ratio: var(--r);
+    box-shadow: 0 0 0 5px var(--card), 0 0 0 6px color-mix(in oklab, var(--gold) 42%, transparent); }
+.hx-fig img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* banyo: kâğıt renginde örtü aşağıdan yukarı çekilir, ardından yüzeyden ince bir ışık geçer */
+.hx-fig::after { content: ""; position: absolute; inset: 0; z-index: 2; background: var(--card); transform-origin: 50% 0; transform: scaleY(1);
+    transition: transform 0s linear .9s; pointer-events: none; }
+.hx-gallery.in .hx-slide.on .hx-fig::after { transform: scaleY(0); transition: transform 1.6s var(--ease-io) .45s; }
+.hx-fig::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; transform: translateX(-130%);
+    background: linear-gradient(100deg, transparent 32%, rgba(255, 249, 238, .26) 50%, transparent 68%); }
+.hx-gallery.in .hx-slide.on .hx-fig::before { animation: hx-sheen 1.9s var(--ease-io) 1.55s both; }
+@keyframes hx-sheen { from { transform: translateX(-130%); } to { transform: translateX(130%); } }
+
+/* alt kenar: solda açıklama · yıl, sağda imza (dar baskıda önce imza, sonra açıklama gizlenir) */
+.hx-cap { position: absolute; left: var(--m); right: var(--m); bottom: 0; height: var(--mb); display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding-top: 4px; opacity: 0; transform: translateY(4px); transition: opacity .5s ease, transform .5s ease; }
+.hx-gallery.in .hx-slide.on .hx-cap { opacity: 1; transform: none; transition: opacity 1s ease 1.4s, transform 1.2s var(--ease) 1.4s; }
+.hx-cap-t { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 9.5px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.hx-cap-t i { font-style: normal; color: var(--gold); margin: 0 .7em; }
+.hx-sign { flex: none; margin-left: auto; font-family: var(--serif); font-style: italic; font-size: 15px; line-height: 1; color: var(--ink-soft); white-space: nowrap; }
+@container (max-width: 230px) { .hx-sign { font-size: 13px; } }
+@container (max-width: 170px) { .hx-sign { display: none; } }
+@container (max-width: 110px) { .hx-cap-t { display: none; } }
+
+/* büyük silik numara: baskının solunda; ada / söze değecekse ya da ekrana sığmıyorsa gösterilmez — JS ölçer */
+.hx-num { position: absolute; left: 0; top: 7%; z-index: 0; font-family: var(--serif); font-style: italic; font-weight: 300; line-height: .8;
+    font-size: clamp(96px, min(26cqh, 8.5vw), 190px); letter-spacing: -.02em; color: transparent; -webkit-text-stroke: 1px color-mix(in oklab, var(--gold) 75%, transparent);
+    pointer-events: none; user-select: none; --shift: calc(-100% - 28px); opacity: 0; transform: translate(var(--shift), 16px); transition: opacity .6s ease, transform .9s ease; }
+.hx-slide.num-tight .hx-num { visibility: hidden; }
+.hx-gallery.in .hx-slide.on .hx-num { opacity: 1; transform: translate(var(--shift), 0); transition: opacity 1.4s ease .8s, transform 1.8s var(--ease) .8s; }
 
 /* fotoğrafsız durum */
 .hx-ph { display: grid; place-content: center; justify-items: center; gap: 18px;
@@ -56,12 +90,12 @@
     transition: transform 1.3s var(--ease-io), width 1.3s var(--ease-io), height 1.3s var(--ease-io), opacity 1s ease .9s; }
 .hx-gallery.ready.in.settled .hx-frame { transition: transform 1.3s var(--ease-io), width 1.3s var(--ease-io), height 1.3s var(--ease-io), opacity 1s ease; }
 
-/* mühür: fotoğrafın sol alt köşesine oturur; her geçişte bir miktar döner */
+/* mühür: baskının sol kenarına, alt kenar yazısının hemen üstüne oturur; her geçişte bir miktar döner */
 .hx-stamp { --sz-max: 118px; --sz: clamp(70px, calc(var(--fh, 600px) * .42), var(--sz-max)); position: absolute; left: 0; top: 0; z-index: 4; width: var(--sz); height: var(--sz); border-radius: 50%;
     display: grid; place-items: center; background: var(--paper); color: var(--ink); box-shadow: 0 14px 40px -12px rgba(30, 20, 10, .22);
-    transform: translate(max(calc(var(--fx, 0px) - var(--sz) * .4), -8px), calc(var(--fy, 0px) + var(--fh, 0px) - var(--sz) * 1.37)) scale(.6);
+    transform: translate(max(calc(var(--fx, 0px) - var(--sz) * .4), -8px), max(0px, calc(var(--fy, 0px) + var(--fh, 0px) - var(--mb) - var(--sz) - 6px))) scale(.6);
     opacity: 0; transition: transform 1.3s var(--ease-io), opacity .8s ease; }
-.hx-gallery.ready.in .hx-stamp { opacity: 1; transform: translate(max(calc(var(--fx, 0px) - var(--sz) * .4), -8px), calc(var(--fy, 0px) + var(--fh, 0px) - var(--sz) * 1.37));
+.hx-gallery.ready.in .hx-stamp { opacity: 1; transform: translate(max(calc(var(--fx, 0px) - var(--sz) * .4), -8px), max(0px, calc(var(--fy, 0px) + var(--fh, 0px) - var(--mb) - var(--sz) - 6px)));
     transition: transform 1.3s var(--ease-io), width 1.3s var(--ease-io), height 1.3s var(--ease-io), opacity .9s ease 1.3s; }
 .hx-gallery.ready.in.settled .hx-stamp { transition: transform 1.3s var(--ease-io), width 1.3s var(--ease-io), height 1.3s var(--ease-io), opacity .9s ease; }
 .hx-stamp svg { width: 88%; height: 88%; overflow: visible; transform: rotate(var(--turn, 0deg)); transition: transform 1.6s var(--ease-io); }
@@ -112,26 +146,31 @@
     .hero.hx { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; padding-top: 104px; padding-bottom: 56px; min-height: 0; }
     .hx-text { padding-block: 34px 10px; }
     .hero.hx h1 { font-size: clamp(48px, 20.6cqw, 160px); }
-    .hx-gallery { --pt: 3px; --pl: 3px; --pr: 30px; --pb: 30px; --off: 13px; margin-top: 26px; }
+    .hx-gallery { --pt: 3px; --pl: 3px; --pr: 30px; --pb: 30px; --off: 13px; --m: 11px; --mb: 40px; margin-top: 26px; }
+    .hx-num { display: none; }
     .hx-gallery.is-many { --pb: 88px; --nav-gap: 44px; }
     .hx-steps button { width: 36px; height: 36px; }
-    .hx-stage { height: min(clamp(380px, 64svh, 620px), max(240px, calc((100vw - 2 * var(--gutter) - var(--pl) - var(--pr)) / var(--rmin, .8) + var(--pt) + var(--pb)))); }
+    .hx-stage { height: min(clamp(380px, 64svh, 620px), max(240px, calc((100vw - 2 * var(--gutter) - var(--pl) - var(--pr) - 2 * var(--m)) / var(--rmin, .8) + var(--m) + var(--mb) + var(--pt) + var(--pb)))); }
     .hx-slide { place-items: center; }
     .hx-stamp { --sz-max: 96px; }
     .hero.hx .scroll-cue { display: none; }
 }
 @media (max-width: 560px) {
     .hx-folio-rule { display: none; }
-    .hx-gallery { --pt: 6px; --pl: 6px; --pr: 26px; --pb: 26px; --off: 10px; }
+    .hx-gallery { --pt: 6px; --pl: 6px; --pr: 26px; --pb: 26px; --off: 10px; --m: 9px; --mb: 36px; }
+    .hx-sign { font-size: 13px; }
     .hx-gallery.is-many { --pb: 84px; --nav-gap: 40px; --nav-min: 220px; }
-    .hx-stage { height: min(clamp(360px, 62svh, 520px), max(240px, calc((100vw - 2 * var(--gutter) - var(--pl) - var(--pr)) / var(--rmin, .8) + var(--pt) + var(--pb)))); }
+    .hx-stage { height: min(clamp(360px, 62svh, 520px), max(240px, calc((100vw - 2 * var(--gutter) - var(--pl) - var(--pr) - 2 * var(--m)) / var(--rmin, .8) + var(--m) + var(--mb) + var(--pt) + var(--pb)))); }
     .hx-stamp { --sz-max: 84px; }
     .hx-nav { gap: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .hx-slide, .hx-fig, .hx-fig::after, .hx-frame, .hx-stamp, .hx-stamp svg, .hx-nav { transition-duration: .01s !important; transition-delay: 0s !important; }
+    .hx-slide, .hx-print, .hx-fig::after, .hx-cap, .hx-num, .hx-frame, .hx-stamp, .hx-stamp svg, .hx-nav { transition-duration: .01s !important; transition-delay: 0s !important; }
+    .hx-fig::before { animation: none !important; }
     .hx-folio-rule { animation: none; transform: none; }
 }
 .no-anim .hx-folio-rule { animation: none; transform: none; }
 .no-anim .hx-fig::after { transform: scaleY(0); }
+.no-anim .hx-fig::before { animation: none; }
+.no-anim .hx-cap, .no-anim .hx-num { opacity: 1; }

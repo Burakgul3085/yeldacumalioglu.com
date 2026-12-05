@@ -9,20 +9,29 @@
         $stamp .= ' ·';
     }
 
-    // Portreler: panelden yüklenen sırayla; eski tekli alan ve genel ayar yedek olarak kullanılır
+    // Portreler: panelden yüklenen sırayla (fotoğraf + isteğe bağlı açıklama / yıl).
+    // Eski alanlar ("portraits", "portrait") ve genel ayardaki portre yedek olarak okunur.
     $disk = \Illuminate\Support\Facades\Storage::disk('public');
-    $paths = collect($data['portraits'] ?? [])->push($data['portrait'] ?? null)->filter()->unique()->values();
-    if ($paths->isEmpty() && filled(setting('media.portrait'))) {
-        $paths = collect([setting('media.portrait')]);
+    $items = collect($data['photos'] ?? [])->values()->map(fn ($p) => [
+        'path' => is_array($p['image'] ?? null) ? collect($p['image'])->first() : ($p['image'] ?? null),
+        'caption' => trim((string) tr($p['caption'] ?? null)),
+        'year' => trim((string) ($p['year'] ?? '')),
+    ]);
+    if ($items->isEmpty()) {
+        $legacy = collect($data['portraits'] ?? [])->push($data['portrait'] ?? null)->filter();
+        if ($legacy->isEmpty() && filled(setting('media.portrait'))) {
+            $legacy = collect([setting('media.portrait')]);
+        }
+        $items = $legacy->map(fn ($p) => ['path' => $p, 'caption' => '', 'year' => '']);
     }
-    $slides = $paths->map(function ($path) use ($disk) {
-        if (! $disk->exists($path)) {
+    $slides = $items->filter(fn ($it) => filled($it['path']))->unique('path')->map(function ($it) use ($disk) {
+        if (! $disk->exists($it['path'])) {
             return null;
         }
-        $size = @getimagesize($disk->path($path));
+        $size = @getimagesize($disk->path($it['path']));
         [$w, $h] = $size ? [$size[0], $size[1]] : [1200, 1500];
 
-        return ['url' => $disk->url($path), 'w' => max(1, $w), 'h' => max(1, $h)];
+        return $it + ['url' => $disk->url($it['path']), 'w' => max(1, $w), 'h' => max(1, $h)];
     })->filter()->values();
     $interval = max(3, min(15, (int) ($data['interval'] ?? 5)));
     $many = $slides->count() > 1;
@@ -68,17 +77,31 @@
                     <figure @class(['hx-slide', 'on' => $i === 0]) style="--r: {{ round($s['w'] / $s['h'], 5) }}; --nw: {{ $s['w'] }}px"
                             @if ($many) role="group" aria-roledescription="slide" aria-label="{{ $i + 1 }} / {{ $slides->count() }}" @endif
                             @if ($i > 0) aria-hidden="true" @endif>
-                        <span class="hx-fig">
-                            <img src="{{ $s['url'] }}" width="{{ $s['w'] }}" height="{{ $s['h'] }}"
-                                 alt="{{ $i === 0 ? $siteName : $siteName.' — '.($i + 1) }}"
-                                 @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async">
+                        <span class="hx-piece">
+                            @if ($many) <span class="hx-num" aria-hidden="true">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span> @endif
+                            <span class="hx-print">
+                                <span class="hx-fig">
+                                    <img src="{{ $s['url'] }}" width="{{ $s['w'] }}" height="{{ $s['h'] }}"
+                                         alt="{{ $s['caption'] ?: ($i === 0 ? $siteName : $siteName.' — '.($i + 1)) }}"
+                                         @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async">
+                                </span>
+                                <span class="hx-cap">
+                                    <span class="hx-cap-t">{{ $s['caption'] }}@if ($s['caption'] && $s['year'])<i aria-hidden="true">·</i>@endif{{ $s['year'] }}</span>
+                                    <span class="hx-sign">{{ $siteName }}</span>
+                                </span>
+                            </span>
                         </span>
                     </figure>
                 @empty
                     <figure class="hx-slide on" style="--r: .8; --nw: 640px">
-                        <span class="hx-fig hx-ph">
-                            <x-monogram :text="setting('general.monogram', 'YC')" class="hx-ph-mark" />
-                            <span class="label">{{ $siteName }}</span>
+                        <span class="hx-piece">
+                            <span class="hx-print">
+                                <span class="hx-fig hx-ph">
+                                    <x-monogram :text="setting('general.monogram', 'YC')" class="hx-ph-mark" />
+                                    <span class="label">{{ $siteName }}</span>
+                                </span>
+                                <span class="hx-cap" aria-hidden="true"><span class="hx-cap-t"></span><span class="hx-sign">{{ $siteName }}</span></span>
+                            </span>
                         </span>
                     </figure>
                 @endforelse
