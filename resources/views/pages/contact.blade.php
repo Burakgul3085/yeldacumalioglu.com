@@ -11,6 +11,9 @@
     $mapUrl = setting('contact.map_url');
     $mapSrc = \App\Support\MapLink::embed($mapUrl, $address ?: null);
     $mapOpen = \App\Support\MapLink::open($mapUrl, $address ?: null);
+    $place = \App\Support\MapLink::label($mapUrl);
+    $mapCap = $address !== '' ? \Illuminate\Support\Str::of($address)->explode("
+")->first() : ($place ?: $siteName);
     $hasDirect = filled($email) || filled($phone) || $address !== '' || $hours !== '';
 @endphp
 
@@ -95,7 +98,7 @@
 
     {{-- ============ Mektup formu ============ --}}
     <section class="ct-write" id="form">
-        <div class="wrap ct-write-grid">
+        <div class="wrap ct-write-grid{{ $mapSrc ? ' has-map' : '' }}">
             <header class="ct-write-head">
                 <span class="label label-gold fade">{{ __('site.contact_page.write_label') }}</span>
                 <h2 class="fade">{{ emphasis(__('site.contact_page.write_heading')) }}</h2>
@@ -165,7 +168,7 @@
                         </div>
                         <div class="ct-field ct-body @error('body') has-err @enderror">
                             <label for="c-body" class="label">{{ __('site.form.message') }}</label>
-                            <textarea id="c-body" name="body" required rows="7">{{ old('body') }}</textarea>
+                            <textarea id="c-body" name="body" required rows="6">{{ old('body') }}</textarea>
                             @error('body') <p class="err">{{ $message }}</p> @enderror
                         </div>
 
@@ -181,52 +184,54 @@
                     </form>
                 @endif
             </div>
+
+            @if ($mapSrc)
+                <div class="ct-visit fade" id="harita">
+                    <div class="ct-visit-head">
+                        <div>
+                            <span class="label label-gold">{{ __('site.contact_page.visit_label') }}</span>
+                            <h3>{{ emphasis(__('site.contact_page.visit_heading')) }}</h3>
+                        </div>
+                        @if ($mapOpen)
+                            <a class="ct-dir" href="{{ $mapOpen }}" target="_blank" rel="noopener">{{ __('site.contact_page.directions') }}
+                                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 10L10 2M4 2h6v6"/></svg></a>
+                        @endif
+                    </div>
+                    @if ($address !== '' || $place || $hours !== '')
+                        <div class="ct-visit-meta">
+                            @if ($address !== '' || $place)
+                                <p class="ct-visit-addr">{{ $address !== '' ? $address : $place }}</p>
+                            @endif
+                            @if ($hours !== '')
+                                <p class="ct-visit-hours"><span class="label">{{ __('site.contact_page.hours') }}</span>{{ $hours }}</p>
+                            @endif
+                        </div>
+                    @endif
+                    <figure class="ct-map" data-map data-src="{{ $mapSrc }}">
+                        <div class="ct-map-frame">
+                            <div class="ct-map-facade">
+                                <svg class="ct-map-art" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                                    <g fill="none" stroke="currentColor" stroke-width=".7" opacity=".55">
+                                        <path d="M-10 70 C80 60 140 95 230 80 S360 40 420 55"/><path d="M-10 175 C90 160 170 200 260 182 S370 150 420 165"/>
+                                        <path d="M70 -10 C80 70 60 160 95 270"/><path d="M190 -10 C175 80 215 170 200 270"/><path d="M310 -10 C320 90 290 180 330 270"/>
+                                    </g>
+                                    <g fill="none" stroke="currentColor" stroke-width=".35" opacity=".4">
+                                        <path d="M-10 120 L420 112"/><path d="M-10 225 L420 215"/><path d="M130 -10 L140 270"/><path d="M255 -10 L250 270"/><path d="M375 -10 L365 270"/>
+                                        <path d="M20 20 L120 140"/><path d="M280 30 L390 120"/>
+                                    </g>
+                                </svg>
+                                <span class="ct-pin" aria-hidden="true"><svg viewBox="0 0 24 32"><path d="M12 31s10-11.2 10-19A10 10 0 0 0 2 12c0 7.8 10 19 10 19Z" fill="currentColor"/><circle cx="12" cy="12" r="3.6" fill="var(--card)"/></svg></span>
+                                <button type="button" class="ct-map-load" data-map-load>{{ __('site.contact_page.map_show') }}</button>
+                                <small>{{ __('site.contact_page.map_note') }}</small>
+                            </div>
+                        </div>
+                        <figcaption>
+                            <span class="ct-map-cap">{{ $mapCap }}</span>
+                            <span class="ct-map-src">{{ __('site.contact_page.map_source') }}</span>
+                        </figcaption>
+                    </figure>
+                </div>
+            @endif
         </div>
     </section>
-
-    {{-- ============ Harita ============ --}}
-    @if ($mapSrc)
-        <section class="ct-visit" id="harita">
-            <div class="wrap ct-visit-grid">
-                <div class="ct-visit-text">
-                    <span class="label label-gold fade">{{ __('site.contact_page.visit_label') }}</span>
-                    <h2 class="fade">{{ emphasis(__('site.contact_page.visit_heading')) }}</h2>
-                    @if ($address !== '')
-                        <p class="ct-visit-addr fade">{{ $address }}</p>
-                    @endif
-                    @if ($hours !== '')
-                        <p class="ct-visit-hours fade"><span class="label">{{ __('site.contact_page.hours') }}</span>{{ $hours }}</p>
-                    @endif
-                    @if ($mapOpen)
-                        <a class="ct-dir fade" href="{{ $mapOpen }}" target="_blank" rel="noopener">{{ __('site.contact_page.directions') }}
-                            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 10L10 2M4 2h6v6"/></svg></a>
-                    @endif
-                </div>
-
-                <figure class="ct-map fade" data-map data-src="{{ $mapSrc }}">
-                    <div class="ct-map-frame">
-                        <div class="ct-map-facade">
-                            <svg class="ct-map-art" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                                <g fill="none" stroke="currentColor" stroke-width=".7" opacity=".55">
-                                    <path d="M-10 70 C80 60 140 95 230 80 S360 40 420 55"/><path d="M-10 175 C90 160 170 200 260 182 S370 150 420 165"/>
-                                    <path d="M70 -10 C80 70 60 160 95 270"/><path d="M190 -10 C175 80 215 170 200 270"/><path d="M310 -10 C320 90 290 180 330 270"/>
-                                </g>
-                                <g fill="none" stroke="currentColor" stroke-width=".35" opacity=".4">
-                                    <path d="M-10 120 L420 112"/><path d="M-10 225 L420 215"/><path d="M130 -10 L140 270"/><path d="M255 -10 L250 270"/><path d="M375 -10 L365 270"/>
-                                    <path d="M20 20 L120 140"/><path d="M280 30 L390 120"/>
-                                </g>
-                            </svg>
-                            <span class="ct-pin" aria-hidden="true"><svg viewBox="0 0 24 32"><path d="M12 31s10-11.2 10-19A10 10 0 0 0 2 12c0 7.8 10 19 10 19Z" fill="currentColor"/><circle cx="12" cy="12" r="3.6" fill="var(--card)"/></svg></span>
-                            <button type="button" class="ct-map-load" data-map-load>{{ __('site.contact_page.map_show') }}</button>
-                            <small>{{ __('site.contact_page.map_note') }}</small>
-                        </div>
-                    </div>
-                    <figcaption>
-                        <span class="ct-map-cap">{{ $address !== '' ? \Illuminate\Support\Str::of($address)->explode("\n")->first() : $siteName }}</span>
-                        <span class="ct-map-src">{{ __('site.contact_page.map_source') }}</span>
-                    </figcaption>
-                </figure>
-            </div>
-        </section>
-    @endif
 @endsection

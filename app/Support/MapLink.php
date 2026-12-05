@@ -63,6 +63,14 @@ class MapLink
         return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($target['ll'] ?? $target['q']);
     }
 
+    /** Bağlantıdaki yer adı ("Destek Publishing"); koordinat ya da yerleştirme kodunda null */
+    public static function label(?string $input): ?string
+    {
+        $q = static::target($input)['q'] ?? null;
+
+        return $q && ! preg_match('/^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/', $q) ? $q : null;
+    }
+
     /**
      * @return array{src?: string, q?: string, ll?: string, z?: int}|null
      */
