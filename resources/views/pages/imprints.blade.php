@@ -5,7 +5,6 @@
     // yayınevi verisi tek yerde hazırlanır: renk, okunur yazı rengi, logolar
     $houses = $imprints->values()->map(function ($m, $i) {
         $color = $m->color ?: '#6E1A1F';
-        $logo = $m->getFirstMedia('logo');
 
         return (object) [
             'm' => $m,
@@ -20,7 +19,6 @@
             'books' => (int) $m->books_count,
             'logo' => $m->getFirstMediaUrl('logo'),
             'logoDark' => $m->getFirstMediaUrl('logo_dark'),
-            'logoH' => logo_height($logo, 66, 34, 96),
             'cover' => $m->getFirstMediaUrl('cover', 'large') ?: $m->getFirstMediaUrl('cover'),
             'spine' => $m->spineLabel(),
             'h' => max(70, min(100, (int) round(($m->spine_height ?: 130) / 1.5))),
@@ -115,20 +113,17 @@
                     {{-- cilt: yayınevi renginde kumaş kapak, kâğıt etikette logo; üzerine gelince kapak aralanır --}}
                     <a href="{{ $h->url }}" class="ix-book fade" tabindex="-1" aria-hidden="true">
                         <span class="ix-pages"></span>
+                        <span class="ix-ribbon"></span>
                         <span class="ix-cover">
                             @if ($h->cover)
                                 <img class="ix-cover-img" src="{{ $h->cover }}" alt="" loading="lazy" decoding="async">
                             @endif
                             <span class="ix-foil"></span>
-                            @if ($h->logo)
-                                <span class="ix-plate">
-                                    <img class="logo-day" src="{{ $h->logo }}" style="height: {{ $h->logoH }}px" alt="" loading="lazy" decoding="async">
-                                    @if ($h->logoDark)
-                                        <img class="logo-night" src="{{ $h->logoDark }}" style="height: {{ $h->logoH }}px" alt="" loading="lazy" decoding="async">
-                                    @endif
-                                </span>
+                            {{-- logo kapağa doğrudan basılı: koyu kapakta açık sürümü, açık kapakta asıl logo --}}
+                            @if ($mark = $h->dark ? ($h->logoDark ?: $h->logo) : $h->logo)
+                                <span class="ix-mark"><img src="{{ $mark }}" alt="" loading="lazy" decoding="async"></span>
                             @else
-                                <span class="ix-plate ix-plate-text">{{ $h->m->name }}</span>
+                                <span class="ix-mark ix-mark-text">{{ $h->m->name }}</span>
                             @endif
                             <span class="ix-cover-foot">{{ $h->spine }}@if ($h->year) · {{ $h->year }}@endif</span>
                         </span>
