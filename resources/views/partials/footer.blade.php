@@ -73,10 +73,32 @@
                     @endforeach
                 </ul>
                 @if ($email || $phone || $address)
+                    {{-- doğrudan ulaşım: Takip sütunundaki satırlarla aynı dil (halkalı simge, başlık, değer) --}}
                     <address class="foot-contact">
-                        @if ($email) <a href="mailto:{{ $email }}">{{ $email }}</a> @endif
-                        @if ($phone) <a href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}">{{ $phone }}</a> @endif
-                        @if ($address) <span>{!! nl2br(e($address)) !!}</span> @endif
+                        <span class="label label-gold">{{ __('site.footer.direct') }}</span>
+                        <ul class="socials">
+                            @if ($email)
+                                <li><a href="mailto:{{ $email }}">
+                                    <x-social-icon platform="mail" />
+                                    <span class="s-text"><span class="s-name">{{ __('site.footer.mail') }}</span><span class="s-handle">{{ $email }}</span></span>
+                                    <svg class="s-out" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 10L10 2M4 2h6v6"/></svg>
+                                </a></li>
+                            @endif
+                            @if ($phone)
+                                <li><a href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}">
+                                    <x-social-icon platform="phone" />
+                                    <span class="s-text"><span class="s-name">{{ __('site.footer.call') }}</span><span class="s-handle">{{ $phone }}</span></span>
+                                    <svg class="s-out" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 10L10 2M4 2h6v6"/></svg>
+                                </a></li>
+                            @endif
+                            @if ($address)
+                                <li><a href="{{ lroute('contact') }}#harita">
+                                    <x-social-icon platform="pin" />
+                                    <span class="s-text"><span class="s-name">{{ __('site.footer.visit') }}</span><span class="s-handle s-wrap">{{ $address }}</span></span>
+                                    <svg class="s-out" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 10L10 2M4 2h6v6"/></svg>
+                                </a></li>
+                            @endif
+                        </ul>
                     </address>
                 @endif
             </div>

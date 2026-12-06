@@ -182,6 +182,10 @@ return [
 
     'follow' => 'Takip',
     'footer' => [
+        'direct' => 'Doğrudan',
+        'mail' => 'E-posta',
+        'call' => 'Telefon',
+        'visit' => 'Adres',
         'motto' => 'Kitaplarla geçen bir ömrün *açık* defteri.',
         'seal' => ':name KİTAPLIĞINDAN · İSTANBUL · ',
         'signature' => ':name imzası',

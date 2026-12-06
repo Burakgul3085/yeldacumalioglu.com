@@ -181,6 +181,10 @@ return [
 
     'follow' => 'Follow',
     'footer' => [
+        'direct' => 'Direct',
+        'mail' => 'Email',
+        'call' => 'Phone',
+        'visit' => 'Address',
         'motto' => 'The *open* notebook of a life spent among books.',
         'seal' => 'EX LIBRIS · :name · ISTANBUL · ',
         'signature' => 'Signature of :name',
