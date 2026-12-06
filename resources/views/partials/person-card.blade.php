@@ -8,6 +8,6 @@
     </div>
     <h3>{{ $person->name }}</h3>
     @isset($person->books_count)
-        <span class="label">{{ __('site.books_count', ['count' => $person->books_count]) }}</span>
+        <span class="label">{{ trans_choice('site.books_count', $person->books_count, ['count' => $person->books_count]) }}</span>
     @endisset
 </a>

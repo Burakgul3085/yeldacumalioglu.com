@@ -121,6 +121,15 @@ return [
         'optional' => 'isteğe bağlı',
     ],
 
+    'imprints_page' => [
+        'title' => 'Yayın*evleri*',
+        'lede' => 'Edebiyattan çizgi romana, bilimden çocuk kitaplarına: her biri kendi rafını kuran :count yayınevi, tek bir aile.',
+        'houses' => 'Yayınevi',
+        'books' => 'Kitap',
+        'since' => 'Kuruluş',
+        'founded' => 'Kuruluş :year',
+        'hint' => 'Bir sırta dokunun',
+    ],
     'about_page' => [
         'contents' => 'İçindekiler',
         'chapter' => 'Bölüm',

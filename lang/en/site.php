@@ -49,7 +49,7 @@ return [
     'editor' => 'Publishing director',
     'visit_imprint' => 'Visit imprint',
     'visit_website' => 'Website',
-    'books_count' => ':count books',
+    'books_count' => ':count book|:count books',
     'min_read' => ':count min read',
     'first_published' => 'First published in',
     'all' => 'All',
@@ -120,6 +120,15 @@ return [
         'optional' => 'optional',
     ],
 
+    'imprints_page' => [
+        'title' => '*Imprints*',
+        'lede' => 'From literature to graphic novels, from science to children’s books: :count imprints, each with a shelf of its own — one family.',
+        'houses' => 'Imprints',
+        'books' => 'Books',
+        'since' => 'Since',
+        'founded' => 'Est. :year',
+        'hint' => 'Pick a spine',
+    ],
     'about_page' => [
         'contents' => 'Contents',
         'chapter' => 'Chapter',
