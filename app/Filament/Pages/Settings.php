@@ -49,11 +49,28 @@ class Settings extends Page
 
     public ?array $data = [];
 
+    /**
+     * Henüz hiç kaydedilmemiş anahtarların varsayılanları. Form dolu bir diziyle
+     * doldurulunca alanların ->default() değeri uygulanmaz; eksik anahtar "kapalı"
+     * görünüp öyle kaydedilirdi (ör. footer şeridi kendiliğinden kayboluyordu).
+     */
+    private const DEFAULTS = [
+        'general' => ['site_name' => 'Yelda Cumalıoğlu', 'monogram' => 'YC', 'en_enabled' => true],
+        'footer' => ['show_imprints' => true],
+        'seo' => ['indexable' => true],
+        'appearance' => ['default_theme' => 'auto', 'accent' => '#6E1A1F', 'gold' => '#A8864A', 'paper_texture' => true, 'animations' => true],
+    ];
+
     public function mount(): void
     {
         $state = [];
         foreach (self::GROUPS as $g) {
-            $state[$g] = Setting::get($g, []);
+            $state[$g] = (array) Setting::get($g, []);
+            foreach (self::DEFAULTS[$g] ?? [] as $key => $value) {
+                if (! isset($state[$g][$key])) {
+                    $state[$g][$key] = $value;
+                }
+            }
         }
         $this->form->fill($state);
     }

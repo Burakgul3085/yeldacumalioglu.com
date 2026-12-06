@@ -52,8 +52,11 @@
 
 /* ---------- Liste ---------- */
 .ix { padding-bottom: 0; }
-.ix-row:last-child { border-bottom: 0; padding-bottom: clamp(28px, 3vw, 44px); }
+.ix-row:last-child { border-bottom: 0; padding-bottom: clamp(60px, 5vw, 80px); }   /* ayraç uzayınca altbilgiye değmesin */
 .ix-row:last-child::before { display: none; }
+/* son satır altbilgiye bitişik: renk aşağıda yumuşakça söner, arada boşluk ya da kesik kalmaz */
+.ix-row:last-child .ix-wash { -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent); mask-image: linear-gradient(to bottom, #000 45%, transparent); }
+body:has(.ix) .site-footer { margin-top: 0; }
 .ix-row { --foil: #D2B06A; --c-txt: color-mix(in oklab, var(--c) 82%, var(--ink));
     position: relative; scroll-margin-top: 70px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) clamp(150px, 12.5vw, 196px);
     gap: clamp(26px, 4vw, 72px); align-items: center; padding: clamp(40px, 4.2vw, 64px) 0; border-bottom: 1px solid var(--rule); }
