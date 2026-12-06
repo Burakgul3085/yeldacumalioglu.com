@@ -177,12 +177,32 @@ class SiteController extends Controller
         ]);
     }
 
-    public function press()
+    public function press(Request $request)
     {
         $this->seo->set(__('site.press'));
 
+        // tür süzgeci (?tur=interview): yalnızca sitede bulunan türler gösterilir
+        $counts = PressItem::published()->selectRaw('type, count(*) as c')->groupBy('type')->pluck('c', 'type');
+        $type = $counts->has((string) $request->query('tur')) ? (string) $request->query('tur') : null;
+
+        $items = PressItem::published()->with('media')
+            ->when($type, fn ($q) => $q->where('type', $type))
+            ->orderByDesc('published_on')->orderByDesc('id')
+            ->paginate(20)->withQueryString();
+
+        // manşet: süzgeçsiz ilk sayfada öne çıkarılan (yoksa en yeni) haber; süzgeçte hepsi arşivde listelenir
+        $lead = ! $type && $items->onFirstPage() ? ($items->getCollection()->firstWhere('is_featured', true) ?? $items->first()) : null;
+
+        $all = PressItem::published()->orderByDesc('published_on')->get(['outlet', 'published_on']);
+
         return view('pages.press', [
-            'items' => PressItem::published()->with('media')->orderByDesc('published_on')->paginate(20),
+            'items' => $items,
+            'lead' => $lead,
+            'rest' => $items->getCollection()->reject(fn ($p) => $lead && $p->is($lead))->values(),
+            'type' => $type,
+            'counts' => $counts,
+            'outlets' => $all->pluck('outlet')->filter()->unique()->values(),
+            'years' => $all->pluck('published_on')->filter()->map->year,
         ]);
     }
 
