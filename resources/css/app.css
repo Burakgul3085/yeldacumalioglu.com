@@ -46,7 +46,7 @@
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; }
 body {
     background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.65;
-    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip;   /* clip: kaydırma kabı oluşturmaz, position: sticky çalışır */
     transition: background-color .6s, color .6s;
 }
 body.has-texture::before {

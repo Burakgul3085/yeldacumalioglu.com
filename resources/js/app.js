@@ -613,21 +613,62 @@ if (map) {
     document.addEventListener('yc:consent', () => load(true));
 }
 
-/* ---------- Hikâye: kenar göstergesi + büyük fotoğraf görünümü ---------- */
+/* ---------- Hikâye: sabit sahne, bölüm geçişleri, büyük fotoğraf görünümü ---------- */
 const story = document.querySelector('[data-story]');
 if (story) {
-    const rail = story.querySelector('[data-rail]');
-    const links = rail ? [...rail.querySelectorAll('[data-rail-link]')] : [];
     const chapters = [...story.querySelectorAll('[data-chapter]')];
-    if (rail && 'IntersectionObserver' in window) {
-        new IntersectionObserver(([e]) => rail.classList.toggle('on', e.isIntersecting), { rootMargin: '-35% 0px -35% 0px' }).observe(story);
+    const stage = story.querySelector('[data-stage]');
+    const still = reduced || !('IntersectionObserver' in window);
+
+    // metinler ekrana girince bir kez açılır
+    if (!still) {
+        chapters.forEach((c) => { if (c.getBoundingClientRect().top < innerHeight * .8) c.classList.add('in'); });
+        story.setAttribute('data-story-ready', '');
         const io = new IntersectionObserver((entries) => entries.forEach((e) => {
             if (!e.isIntersecting) return;
-            links.forEach((a) => a.classList.toggle('is-on', a.dataset.railLink === e.target.id));
-        }), { rootMargin: '-45% 0px -50% 0px' });
-        chapters.forEach((c) => io.observe(c));
+            e.target.classList.add('in');
+            io.unobserve(e.target);
+        }), { rootMargin: '0px 0px -15% 0px' });
+        chapters.filter((c) => !c.classList.contains('in')).forEach((c) => io.observe(c));
     }
 
+    // sahne: ekranın ortasındaki bölüm etkin olur
+    if (stage) {
+        const parts = (sel) => [...stage.querySelectorAll(sel)];
+        const years = parts('.sx-year'), titles = parts('.sx-stage-title [data-i]'), prints = parts('.sx-print'), dots = parts('.sx-progress span');
+        const num = stage.querySelector('[data-stage-num]');
+        const bar = stage.querySelector('[data-progress]');
+        const romans = chapters.map((c) => c.querySelector('.sx-num i')?.textContent.replace('.', '') || '');
+        let cur = -1;
+        const set = (i) => {
+            if (i === cur) return;
+            cur = i;
+            const mark = (el) => { const k = +el.dataset.i; el.classList.toggle('on', k === i); el.classList.toggle('past', k < i); };
+            [...years, ...titles, ...prints, ...dots].forEach(mark);
+            stage.classList.toggle('has-photo', chapters[i].dataset.photo === '1');
+            if (num) num.textContent = romans[i];
+        };
+        set(0);
+        const pick = () => {
+            const mid = innerHeight / 2;
+            let best = 0;
+            chapters.forEach((c, k) => { if (c.getBoundingClientRect().top < mid) best = k; });
+            set(best);
+            if (bar) {
+                const first = chapters[0].getBoundingClientRect(), last = chapters[chapters.length - 1].getBoundingClientRect();
+                const span = Math.max(1, last.top - first.top);
+                bar.style.setProperty('--p', Math.min(1, Math.max(0, (mid - first.top) / span)).toFixed(4));
+            }
+        };
+        let raf = 0, live = false;
+        const queue = () => { if (live && !raf) raf = requestAnimationFrame(() => { raf = 0; pick(); }); };
+        new IntersectionObserver(([e]) => { live = e.isIntersecting; queue(); }).observe(story);
+        addEventListener('scroll', queue, { passive: true });
+        addEventListener('resize', queue, { passive: true });
+        pick();
+    }
+
+    // büyük fotoğraf görünümü
     const lb = document.querySelector('[data-lightbox]');
     if (lb && typeof lb.showModal === 'function') {
         const img = lb.querySelector('[data-lb-img]');
@@ -642,16 +683,19 @@ if (story) {
             cap.textContent = it.caption || '';
             count.textContent = items.length > 1 ? `${idx + 1} / ${items.length}` : '';
         };
+        const open = (list, i, from) => {
+            if (!list.length) return;
+            items = list; opener = from;
+            lb.classList.toggle('single', list.length < 2);
+            show(i);
+            lb.showModal();
+            document.documentElement.style.overflow = 'hidden';
+        };
+        const listOf = (chapter) => JSON.parse(chapter?.querySelector('[data-photos]')?.dataset.photos || '[]');
         story.querySelectorAll('[data-photos]').forEach((g) => {
-            const list = JSON.parse(g.dataset.photos || '[]');
-            g.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => {
-                items = list; opener = b;
-                lb.classList.toggle('single', list.length < 2);
-                show(+b.dataset.open);
-                lb.showModal();
-                document.documentElement.style.overflow = 'hidden';
-            }));
+            g.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => open(listOf(g.closest('[data-chapter]')), +b.dataset.open, b)));
         });
+        story.querySelectorAll('[data-stage-open]').forEach((b) => b.addEventListener('click', () => open(listOf(chapters[+b.dataset.stageOpen]), 0, b)));
         lb.querySelectorAll('[data-lb-step]').forEach((b) => b.addEventListener('click', () => show(idx + +b.dataset.lbStep)));
         lb.querySelector('[data-lb-close]').addEventListener('click', () => lb.close());
         lb.addEventListener('click', (e) => { if (e.target === lb || e.target.tagName === 'FIGURE') lb.close(); });

@@ -38,7 +38,6 @@
             'gallery' => $gallery,
             'photos' => $photos,
             'side' => $side,
-            'ghost' => roman($i + 1),   // dönem zaten büyük yazılı; arkada bölüm numarası durur
         ];
     });
 @endphp
@@ -73,49 +72,88 @@
             @endif
         </div>
 
+        {{-- Zaman cetveli: tüm dönemler tek bakışta, tıklanınca bölüme iner --}}
         @if ($chapters->isNotEmpty())
-            <nav class="wrap" aria-label="{{ __('site.about_page.contents') }}"><div class="st-toc fade">
-                <span class="label label-gold st-toc-label">{{ __('site.about_page.contents') }}</span>
+            <nav class="wrap sx-ruler" aria-label="{{ __('site.about_page.contents') }}" style="--n: {{ $chapters->count() }}">
+                <span class="label label-gold sx-ruler-label">{{ __('site.about_page.contents') }}</span>
                 <ol>
                     @foreach ($chapters as $c)
-                        <li><a href="#{{ $c->id }}">
-                            <span class="st-toc-n">{{ $c->roman }}.</span>
-                            <span class="st-toc-p">{{ $c->period }}</span>
-                            <span class="st-toc-t">{{ $c->title }}</span>
+                        <li style="--k: {{ $loop->index }}"><a href="#{{ $c->id }}">
+                            <span class="sx-r-p">{{ $c->period }}</span>
+                            <i aria-hidden="true"></i>
+                            <span class="sx-r-n">{{ $c->roman }}.</span>
+                            <span class="sx-r-t">{{ $c->title }}</span>
                         </a></li>
                     @endforeach
                 </ol>
-            </div></nav>
+            </nav>
         @endif
     </section>
 
-    {{-- ============ Bölümler ============ --}}
+    {{-- ============ Bölümler: solda sabit sahne, sağda akan anlatım ============ --}}
     @if ($chapters->isNotEmpty())
-        <section class="st-chapters" data-story>
-            <nav class="st-rail" aria-label="{{ __('site.about_page.chapters') }}" data-rail>
-                @foreach ($chapters as $c)
-                    <a href="#{{ $c->id }}" data-rail-link="{{ $c->id }}" title="{{ $c->period }} — {{ $c->title }}"><span>{{ $c->roman }}</span></a>
-                @endforeach
-            </nav>
+        <section class="sx" data-story style="--n: {{ $chapters->count() }}">
+            <div class="wrap sx-grid">
+                <div class="sx-stage" aria-hidden="true" data-stage>
+                    <div class="sx-stage-in">
+                        <div class="sx-type">
+                        <div class="sx-head">
+                            <span class="sx-count"><b data-stage-num>{{ $chapters->first()->roman }}</b><span>/ {{ roman($chapters->count(), true) }}</span></span>
+                            <span class="label">{{ __('site.about_page.chapter') }}</span>
+                        </div>
 
-            <div class="wrap">
-                @foreach ($chapters as $c)
-                    <article id="{{ $c->id }}" data-chapter @class(['st-ch', 'flip' => $c->side === 'left', 'no-media' => ! $c->photos])>
-                        <span class="st-ghost" aria-hidden="true">{{ $c->ghost }}</span>
+                        <div class="sx-years">
+                            @foreach ($chapters as $c)
+                                <div @class(['sx-year', 'on' => $loop->first, 'long' => mb_strlen($c->period) > 6]) data-i="{{ $loop->index }}"><span>{{ $c->period }}</span></div>
+                            @endforeach
+                        </div>
+                        <div class="sx-stage-title">
+                            @foreach ($chapters as $c)
+                                <span @class(['on' => $loop->first]) data-i="{{ $loop->index }}">{{ $c->title }}</span>
+                            @endforeach
+                        </div>
+                        </div>
 
-                        <div class="st-text">
-                        <header class="st-head fade">
-                            <span class="st-num"><i>{{ $c->roman }}.</i><span class="label">{{ __('site.about_page.chapter') }}</span></span>
-                            <div class="st-period">{{ $c->period }}</div>
-                            <h2>{{ $c->title }}</h2>
-                        </header>
+                        <div class="sx-prints">
+                            @foreach ($chapters as $c)
+                                @if ($c->photos)
+                                    <button type="button" tabindex="-1" @class(['sx-print', 'st-print', 'on' => $loop->first]) data-i="{{ $loop->index }}" data-stage-open="{{ $loop->index }}">
+                                        <span class="st-photo"><img src="{{ $c->photos[0]['url'] }}" alt="" loading="lazy" decoding="async"></span>
+                                        <span class="st-cap">
+                                            <span class="st-cap-t">{{ $c->photos[0]['caption'] ?: $c->title }}</span>
+                                            @if ($c->main && $c->meta)
+                                                <span class="st-cap-m">{{ $c->meta }}</span>
+                                            @endif
+                                        </span>
+                                    </button>
+                                @endif
+                            @endforeach
+                        </div>
 
-                        <div class="st-body fade">
+                        <div class="sx-progress"><i data-progress></i>
+                            @foreach ($chapters as $c)
+                                <span @class(['on' => $loop->first]) data-i="{{ $loop->index }}" style="--k: {{ $loop->index }}"></span>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sx-flow">
+                    @foreach ($chapters as $c)
+                        <article id="{{ $c->id }}" class="sx-ch" data-chapter data-i="{{ $loop->index }}" data-photo="{{ $c->photos ? 1 : 0 }}">
+                            {{-- dar ekranda sahne yerine bölümün kendi dönemi ve fotoğrafı --}}
+                            <div class="sx-inline">
+                                <span class="sx-inline-n"><i>{{ $c->roman }}.</i><span class="label">{{ __('site.about_page.chapter') }}</span></span>
+                                <div class="sx-inline-p">{{ $c->period }}</div>
+                            </div>
+
+                            <span class="sx-num"><i>{{ $c->roman }}.</i><span class="label">{{ __('site.about_page.chapter') }} · {{ $c->period }}</span></span>
+                            <h2 class="sx-title">{{ $c->title }}</h2>
                             @if ($c->lead)
-                                <p class="st-lead">{{ $c->lead }}</p>
+                                <p class="sx-lead">{{ $c->lead }}</p>
                             @endif
                             @if ($c->detail)
-                                <div class="prose dropcap st-prose">{!! $c->detail !!}</div>
+                                <div class="prose dropcap sx-prose">{!! $c->detail !!}</div>
                             @endif
                             @if ($c->quote)
                                 <blockquote class="st-quote">
@@ -125,40 +163,36 @@
                                     @endif
                                 </blockquote>
                             @endif
-                        </div>
-                        </div>
 
-                        @if ($c->photos)
-                            <div class="st-media fade" data-photos='@json($c->photos)'>
-                                @php $first = $c->photos[0]; @endphp
-                                <figure class="st-figure">
-                                    <button type="button" class="st-print" data-open="0" aria-label="{{ __('site.about_page.open_photo') }}">
-                                        <span class="st-photo"><img src="{{ $first['url'] }}" alt="{{ $first['caption'] ?: $c->title }}" loading="lazy" decoding="async"></span>
+                            @if ($c->photos)
+                                <div class="sx-photos" data-photos='@json($c->photos)'>
+                                    <button type="button" class="st-print sx-inline-print" data-open="0" aria-label="{{ __('site.about_page.open_photo') }}">
+                                        <span class="st-photo"><img src="{{ $c->photos[0]['url'] }}" alt="{{ $c->photos[0]['caption'] ?: $c->title }}" loading="lazy" decoding="async"></span>
                                         <span class="st-cap">
-                                            <span class="st-cap-t">{{ $first['caption'] ?: $c->title }}</span>
+                                            <span class="st-cap-t">{{ $c->photos[0]['caption'] ?: $c->title }}</span>
                                             @if ($c->main && $c->meta)
                                                 <span class="st-cap-m">{{ $c->meta }}</span>
                                             @endif
                                         </span>
                                     </button>
-                                </figure>
-                                @if (count($c->photos) > 1)
-                                    <div class="st-strip">
-                                        <span class="label">{{ __('site.about_page.photos', ['count' => count($c->photos)]) }}</span>
-                                        <ul>
-                                            @foreach ($c->photos as $k => $p)
-                                                @continue($k === 0)
-                                                <li><button type="button" data-open="{{ $k }}" aria-label="{{ $p['caption'] ?: __('site.about_page.open_photo') }}">
-                                                    <img src="{{ $p['url'] }}" alt="" loading="lazy" decoding="async">
-                                                </button></li>
-                                            @endforeach
-                                        </ul>
-                                    </div>
-                                @endif
-                            </div>
-                        @endif
-                    </article>
-                @endforeach
+                                    @if (count($c->photos) > 1)
+                                        <div class="st-strip">
+                                            <span class="label">{{ __('site.about_page.photos', ['count' => count($c->photos)]) }}</span>
+                                            <ul>
+                                                @foreach ($c->photos as $k => $p)
+                                                    @continue($k === 0)
+                                                    <li><button type="button" data-open="{{ $k }}" aria-label="{{ $p['caption'] ?: __('site.about_page.open_photo') }}">
+                                                        <img src="{{ $p['url'] }}" alt="" loading="lazy" decoding="async">
+                                                    </button></li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
+                        </article>
+                    @endforeach
+                </div>
             </div>
         </section>
 
