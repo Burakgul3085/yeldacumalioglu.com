@@ -1,4 +1,4 @@
-@props(['book', 'meta' => null, 'caption' => true])
+@props(['book', 'meta' => null, 'caption' => true, 'link' => true])
 @php
     $cover = $book->imageUrl('cover', 'medium');
     $color = $book->coverColor();
@@ -7,7 +7,7 @@
     // Kalınlık: sayfa sayısına göre, kitap genişliğinin %7–%16'sı (sırt yazısı okunur kalsın)
     $thick = round(min(16, max(7, ($book->page_count ?: 220) / 17)), 2);
 @endphp
-<a href="{{ lroute('books.show', $book->slug) }}" {{ $attributes->class(['book', 'fade']) }}>
+@if ($link)<a href="{{ lroute('books.show', $book->slug) }}" {{ $attributes->class(['book', 'fade']) }}>@else<span {{ $attributes->class(['book', 'fade']) }}>@endif
     <span class="bk-stage" style="--c: {{ $color }}; --t: {{ $text }}; --tk: {{ $thick }}cqw">
         <span class="bk">
             <span class="bk-face bk-front">
@@ -42,4 +42,4 @@
         <i class="cap-more">{{ __('site.book_view') }} <x-arrow /></i>
     </span>
     @endif
-</a>
+@if ($link)</a>@else</span>@endif

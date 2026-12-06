@@ -121,10 +121,29 @@ class SiteController extends Controller
             'image' => $book->imageUrl('cover', 'large'),
         ]));
 
+        // kardeş kitaplar: kendi kitaplarıysa yazarın bütün eserleri (yayın sırasıyla), değilse aynı yayınevi
+        $siblings = match (true) {
+            $book->is_own => Book::published()->where('is_own', true)->orderBy('published_on')->orderBy('id'),
+            (bool) $book->imprint_id => Book::published()->where('imprint_id', $book->imprint_id)->orderByDesc('published_on')->orderBy('id'),
+            default => null,
+        };
+        $siblings = $siblings ? $siblings->with(['media', 'people', 'imprint'])->get()->values() : collect();
+        $pos = $siblings->search(fn ($b) => $b->is($book));
+        $count = $siblings->count();
+        $prev = $next = null;
+        if ($pos !== false && $count > 1) {
+            $next = $siblings[($pos + 1) % $count];
+            $prev = $count > 2 ? $siblings[($pos - 1 + $count) % $count] : null;
+        }
+
         return view('pages.book', [
             'book' => $book,
-            'related' => Book::published()->with(['media', 'people'])->whereKeyNot($book->id)
-                ->where('imprint_id', $book->imprint_id)->inRandomOrder()->limit(4)->get(),
+            'number' => $book->is_own && $pos !== false ? $pos + 1 : null,
+            'prev' => $prev,
+            'next' => $next,
+            'numbers' => $book->is_own ? $siblings->mapWithKeys(fn ($b, $i) => [$b->id => $i + 1]) : collect(),
+            // geçiş kartlarının kapsamadığı kitaplar rafta gösterilir
+            'related' => $siblings->reject(fn ($b) => $b->is($book) || $b->is($prev) || $b->is($next))->take(6)->values(),
         ]);
     }
 
@@ -133,7 +152,7 @@ class SiteController extends Controller
         $this->seo->set(__('site.writings'));
 
         return view('pages.writings', [
-            'ownBooks' => Book::published()->where('is_own', true)->with(['media', 'imprint'])->orderBy('published_on')->get(),
+            'ownBooks' => Book::published()->where('is_own', true)->with(['media', 'imprint', 'people'])->orderBy('published_on')->get(),
             'posts' => Post::published()->with('media')->orderByDesc('published_at')->paginate(12),
         ]);
     }
