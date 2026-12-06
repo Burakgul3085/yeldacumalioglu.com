@@ -121,6 +121,19 @@ return [
         'optional' => 'isteğe bağlı',
     ],
 
+    'about_page' => [
+        'contents' => 'İçindekiler',
+        'chapter' => 'Bölüm',
+        'chapters' => 'Bölümler',
+        'photos' => ':count fotoğraf',
+        'open_photo' => 'Fotoğrafı büyüt',
+        'close' => 'Kapat',
+        'prev' => 'Önceki fotoğraf',
+        'next' => 'Sonraki fotoğraf',
+        'closing' => 'Hikâye *sürüyor*.',
+        'closing_lede' => 'Yeni sayfalar her gün yazılıyor; kalemden ve yayınevlerinden.',
+        'to_top' => 'Başa dön',
+    ],
     'contact_page' => [
         'direct' => 'Doğrudan ulaşın',
         'address' => 'Adres',

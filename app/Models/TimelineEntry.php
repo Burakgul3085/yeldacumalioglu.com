@@ -14,13 +14,22 @@ class TimelineEntry extends Model implements HasMedia
 
     protected $guarded = ['id'];
 
-    protected array $localized = ['period', 'title', 'body', 'detail'];
+    protected array $localized = ['period', 'title', 'body', 'detail', 'image_caption', 'quote'];
 
-    protected $casts = ['is_active' => 'boolean'];
+    protected $casts = ['is_active' => 'boolean', 'gallery' => 'array'];
 
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('image')->singleFile();
+    }
+
+    /** Ek fotoğraflar: [['url' => …, 'caption' => …]] (dosyası silinmiş olanlar atlanır) */
+    public function galleryItems(): array
+    {
+        return collect($this->gallery ?? [])
+            ->filter(fn ($g) => filled($g['image'] ?? null) && \Illuminate\Support\Facades\Storage::disk('public')->exists($g['image']))
+            ->map(fn ($g) => ['url' => storage_url($g['image']), 'caption' => tr($g['caption'] ?? null)])
+            ->values()->all();
     }
 
     public function scopeActive($q)

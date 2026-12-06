@@ -613,6 +613,63 @@ if (map) {
     document.addEventListener('yc:consent', () => load(true));
 }
 
+/* ---------- Hikâye: kenar göstergesi + büyük fotoğraf görünümü ---------- */
+const story = document.querySelector('[data-story]');
+if (story) {
+    const rail = story.querySelector('[data-rail]');
+    const links = rail ? [...rail.querySelectorAll('[data-rail-link]')] : [];
+    const chapters = [...story.querySelectorAll('[data-chapter]')];
+    if (rail && 'IntersectionObserver' in window) {
+        new IntersectionObserver(([e]) => rail.classList.toggle('on', e.isIntersecting), { rootMargin: '-35% 0px -35% 0px' }).observe(story);
+        const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            links.forEach((a) => a.classList.toggle('is-on', a.dataset.railLink === e.target.id));
+        }), { rootMargin: '-45% 0px -50% 0px' });
+        chapters.forEach((c) => io.observe(c));
+    }
+
+    const lb = document.querySelector('[data-lightbox]');
+    if (lb && typeof lb.showModal === 'function') {
+        const img = lb.querySelector('[data-lb-img]');
+        const cap = lb.querySelector('[data-lb-cap]');
+        const count = lb.querySelector('[data-lb-count]');
+        let items = [], idx = 0, opener = null;
+        const show = (i) => {
+            idx = (i + items.length) % items.length;
+            const it = items[idx];
+            img.classList.remove('swap'); void img.offsetWidth; img.classList.add('swap');
+            img.src = it.url; img.alt = it.caption || '';
+            cap.textContent = it.caption || '';
+            count.textContent = items.length > 1 ? `${idx + 1} / ${items.length}` : '';
+        };
+        story.querySelectorAll('[data-photos]').forEach((g) => {
+            const list = JSON.parse(g.dataset.photos || '[]');
+            g.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => {
+                items = list; opener = b;
+                lb.classList.toggle('single', list.length < 2);
+                show(+b.dataset.open);
+                lb.showModal();
+                document.documentElement.style.overflow = 'hidden';
+            }));
+        });
+        lb.querySelectorAll('[data-lb-step]').forEach((b) => b.addEventListener('click', () => show(idx + +b.dataset.lbStep)));
+        lb.querySelector('[data-lb-close]').addEventListener('click', () => lb.close());
+        lb.addEventListener('click', (e) => { if (e.target === lb || e.target.tagName === 'FIGURE') lb.close(); });
+        lb.addEventListener('close', () => { document.documentElement.style.overflow = ''; img.src = ''; opener?.focus({ preventScroll: true }); });
+        lb.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' && items.length > 1) show(idx + 1);
+            if (e.key === 'ArrowLeft' && items.length > 1) show(idx - 1);
+        });
+        let x0 = null;
+        lb.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+        lb.addEventListener('touchend', (e) => {
+            if (x0 === null || items.length < 2) return;
+            const dx = e.changedTouches[0].clientX - x0; x0 = null;
+            if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1));
+        });
+    }
+}
+
 // Footer: başa dön
 document.querySelectorAll('[data-to-top]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();

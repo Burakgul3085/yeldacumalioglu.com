@@ -6,13 +6,17 @@ use App\Filament\Support\Localized;
 use App\Models\TimelineEntry;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
@@ -37,15 +41,52 @@ class TimelineEntryResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Localized::tabs(fn (string $l, bool $d) => [
+            Section::make('Metin')->schema([
+                Localized::tabs(fn (string $l, bool $d) => [
+                    Grid::make(3)->schema([
+                        TextInput::make("period.{$l}")->label('Dönem')->placeholder("2006, 1990’lar, Kamu yılları, Bugün")->required($d)->maxLength(40),
+                        TextInput::make("title.{$l}")->label('Başlık')->required($d)->maxLength(120)->columnSpan(2),
+                    ]),
+                    Textarea::make("body.{$l}")->label('Kısa metin')->rows(2)->maxLength(400)
+                        ->helperText('Ana sayfadaki zaman tünelinde ve Hikâye sayfasında giriş cümlesi olarak görünür.'),
+                    RichEditor::make("detail.{$l}")->label('Uzun anlatım (Hikâye sayfası)')
+                        ->toolbarButtons([['bold', 'italic', 'link'], ['h3', 'blockquote', 'bulletList'], ['undo', 'redo']]),
+                    Textarea::make("quote.{$l}")->label('Öne çıkan alıntı (isteğe bağlı)')->rows(2)->maxLength(300)
+                        ->helperText('Bölümün içinde büyük italik harflerle öne çıkar. *kelime* vurgulu görünür.'),
+                ], 'timeline'),
+                TextInput::make('quote_by')->label('Alıntı kime ait?')->placeholder('Yelda Cumalıoğlu, Sabah Pazar · 2015')->maxLength(120),
+            ]),
+            Section::make('Ana fotoğraf')->description('Kırpılmadan, kendi oranında gösterilir. Dikey ya da yatay olabilir.')->schema([
                 Grid::make(3)->schema([
-                    TextInput::make("period.{$l}")->label('Dönem')->placeholder("2006, 1990'lar, Bugün")->required($d),
-                    TextInput::make("title.{$l}")->label('Başlık')->required($d)->columnSpan(2),
+                    SpatieMediaLibraryFileUpload::make('image')->label('Fotoğraf')->collection('image')->image()->imageEditor()
+                        ->maxSize(20480)->columnSpan(1),
+                    Grid::make(1)->schema([
+                        Localized::tabs(fn (string $l) => [
+                            TextInput::make("image_caption.{$l}")->label('Fotoğraf açıklaması')->placeholder('Dışişleri yıllarından bir hatıra')->maxLength(120),
+                        ], 'image_caption'),
+                        Grid::make(2)->schema([
+                            TextInput::make('image_meta')->label('Yer / yıl')->placeholder('Ankara, 1998')->maxLength(80),
+                            Select::make('layout')->label('Fotoğrafın yeri')->default('auto')->selectablePlaceholder(false)->options([
+                                'auto' => 'Otomatik (sırayla sağ / sol)',
+                                'left' => 'Solda',
+                                'right' => 'Sağda',
+                            ]),
+                        ]),
+                    ])->columnSpan(2),
                 ]),
-                Textarea::make("body.{$l}")->label('Kısa metin (ana sayfa)')->rows(2),
-                RichEditor::make("detail.{$l}")->label('Uzun anlatım (Hikâye sayfası)'),
-            ], 'timeline'),
-            SpatieMediaLibraryFileUpload::make('image')->label('Görsel')->collection('image')->image()->imageEditor(),
+            ]),
+            Section::make('Ek fotoğraflar')->description('Ana fotoğrafın altında küçük bir şerit olarak görünür; tıklanınca büyük açılır. Sürükleyerek sıralayabilirsiniz.')
+                ->collapsible()->schema([
+                    Repeater::make('gallery')->hiddenLabel()->schema([
+                        FileUpload::make('image')->label('Fotoğraf')->image()->imageEditor()->required()
+                            ->disk('public')->directory('story')->maxSize(20480)->imageResizeMode('contain')
+                            ->imageResizeTargetWidth('2400')->imageResizeTargetHeight('2400')->imageResizeUpscale(false),
+                        TextInput::make('caption.tr')->label('Açıklama (TR)')->maxLength(120),
+                        TextInput::make('caption.en')->label('Açıklama (EN)')->maxLength(120),
+                    ])->columns(3)->reorderable()->collapsible()->maxItems(8)->defaultItems(0)
+                        ->itemLabel(fn (array $state) => ($state['caption']['tr'] ?? null) ?: 'Fotoğraf')
+                        ->addActionLabel('Fotoğraf ekle'),
+                ]),
             Toggle::make('is_active')->label('Aktif')->default(true),
         ])->columns(1);
     }

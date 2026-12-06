@@ -120,6 +120,19 @@ return [
         'optional' => 'optional',
     ],
 
+    'about_page' => [
+        'contents' => 'Contents',
+        'chapter' => 'Chapter',
+        'chapters' => 'Chapters',
+        'photos' => ':count photos',
+        'open_photo' => 'Enlarge photo',
+        'close' => 'Close',
+        'prev' => 'Previous photo',
+        'next' => 'Next photo',
+        'closing' => 'The story *goes on*.',
+        'closing_lede' => 'New pages are written every day, at the desk and at the publishing houses.',
+        'to_top' => 'Back to top',
+    ],
     'contact_page' => [
         'direct' => 'Reach out directly',
         'address' => 'Address',

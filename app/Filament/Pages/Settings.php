@@ -45,7 +45,7 @@ class Settings extends Page
 
     protected static ?string $slug = 'ayarlar';
 
-    public const GROUPS = ['general', 'media', 'contact', 'social', 'footer', 'seo', 'appearance', 'legal'];
+    public const GROUPS = ['general', 'media', 'about', 'contact', 'social', 'footer', 'seo', 'appearance', 'legal'];
 
     public ?array $data = [];
 
@@ -80,7 +80,6 @@ class Settings extends Page
                 Tab::make('Görseller')->icon('heroicon-o-photo')->schema([
                     Grid::make(3)->schema([
                         FileUpload::make('media.portrait')->label('Ana portre')->image()->imageEditor()->disk('public')->directory('site'),
-                        FileUpload::make('media.portrait_alt')->label('İkinci portre (Hikâye sayfası)')->image()->imageEditor()->disk('public')->directory('site'),
                         FileUpload::make('media.signature')->label('İmza (şeffaf PNG / SVG)')->disk('public')->directory('site')
                             ->acceptedFileTypes(['image/png', 'image/svg+xml', 'image/webp']),
                         FileUpload::make('media.favicon')->label('Site ikonu (512×512)')->image()->disk('public')->directory('site'),
@@ -92,6 +91,21 @@ class Settings extends Page
                             TextInput::make('title.en')->label('İngilizcesi'),
                             FileUpload::make('file')->label('Dosya')->disk('public')->directory('presskit')->required()->preserveFilenames(),
                         ])->columns(3)->defaultItems(0)->addActionLabel('Dosya ekle'),
+                    ]),
+                ]),
+                Tab::make('Hikâye')->icon('heroicon-o-book-open')->schema([
+                    Grid::make(3)->schema([
+                        FileUpload::make('media.portrait_alt')->label('Hikâye portresi')->image()->imageEditor()->disk('public')->directory('site')
+                            ->helperText('Sayfanın girişinde, sağda paspartulu baskı olarak görünür. Boşsa ana portre kullanılır.'),
+                        Grid::make(1)->schema([
+                            Localized::tabs(fn (string $l) => [
+                                Textarea::make("about.intro.{$l}")->label('Giriş paragrafı')->rows(4)->maxLength(600)
+                                    ->placeholder('Bir yayıncının, bir yazarın ve bir kurucunun aynı hayatta buluştuğu yol…'),
+                                TextInput::make("about.portrait_caption.{$l}")->label('Portre açıklaması')->maxLength(80)->placeholder('İstanbul, 2024'),
+                                TextInput::make("about.closing.{$l}")->label('Kapanış cümlesi')->maxLength(160)
+                                    ->placeholder('Hikâye *sürüyor*.')->helperText('*kelime* vurgulu (italik, renkli) görünür.'),
+                            ], 'about'),
+                        ])->columnSpan(2),
                     ]),
                 ]),
                 Tab::make('İletişim')->icon('heroicon-o-envelope')->schema([
