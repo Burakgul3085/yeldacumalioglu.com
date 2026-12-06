@@ -74,11 +74,19 @@ class SiteController extends Controller
         $this->seo->set($imprint->name, $imprint->t('description'), $imprint->imageUrl('cover', 'large'), $imprint->seo);
         $this->seo->schema(['@type' => 'Organization', 'name' => $imprint->name, 'url' => $imprint->website, 'foundingDate' => $imprint->founded_year]);
 
+        // ailenin sırası: numara, önceki / sonraki ev (döngüsel)
+        $family = Imprint::active()->with('media')->get()->values();
+        $pos = max(0, (int) $family->search(fn ($m) => $m->is($imprint)));
+        $count = $family->count();
+
         return view('pages.imprint', [
             'imprint' => $imprint,
             'books' => $imprint->books()->published()->with(['media', 'people'])
                 ->orderByDesc('is_featured')->orderByDesc('published_on')->paginate(24),
-            'others' => Imprint::active()->whereKeyNot($imprint->id)->get(),
+            'number' => $pos + 1,
+            'prev' => $count > 1 ? $family[($pos - 1 + $count) % $count] : null,
+            'next' => $count > 1 ? $family[($pos + 1) % $count] : null,
+            'others' => $family->reject(fn ($m) => $m->is($imprint))->values(),
         ]);
     }
 

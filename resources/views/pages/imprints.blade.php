@@ -17,9 +17,6 @@
             'tagline' => $m->t('tagline'),
             'desc' => $m->t('description'),
             'books' => (int) $m->books_count,
-            'logo' => $m->getFirstMediaUrl('logo'),
-            'logoDark' => $m->getFirstMediaUrl('logo_dark'),
-            'cover' => $m->getFirstMediaUrl('cover', 'large') ?: $m->getFirstMediaUrl('cover'),
             'spine' => $m->spineLabel(),
             'h' => max(70, min(100, (int) round(($m->spine_height ?: 130) / 1.5))),
             'site' => $m->website ? preg_replace('~^(https?://)?(www\.)?~', '', rtrim($m->website, '/')) : null,
@@ -110,24 +107,8 @@
                         </div>
                     </div>
 
-                    {{-- cilt: yayınevi renginde kumaş kapak, kâğıt etikette logo; üzerine gelince kapak aralanır --}}
-                    <a href="{{ $h->url }}" class="ix-book fade" tabindex="-1" aria-hidden="true">
-                        <span class="ix-pages"></span>
-                        <span class="ix-ribbon"></span>
-                        <span class="ix-cover">
-                            @if ($h->cover)
-                                <img class="ix-cover-img" src="{{ $h->cover }}" alt="" loading="lazy" decoding="async">
-                            @endif
-                            <span class="ix-foil"></span>
-                            {{-- logo kapağa doğrudan basılı: koyu kapakta açık sürümü, açık kapakta asıl logo --}}
-                            @if ($mark = $h->dark ? ($h->logoDark ?: $h->logo) : $h->logo)
-                                <span class="ix-mark"><img src="{{ $mark }}" alt="" loading="lazy" decoding="async"></span>
-                            @else
-                                <span class="ix-mark ix-mark-text">{{ $h->m->name }}</span>
-                            @endif
-                            <span class="ix-cover-foot">{{ $h->spine }}@if ($h->year) · {{ $h->year }}@endif</span>
-                        </span>
-                    </a>
+                    {{-- cilt: yayınevi renginde kumaş kapak, logo kapağa basılı; üzerine gelince kapak aralanır --}}
+                    <x-imprint-book :imprint="$h->m" :href="$h->url" class="fade" tabindex="-1" aria-hidden="true" />
                 </article>
             @empty
                 <p class="label" style="padding:60px 0">{{ __('site.empty') }}</p>
