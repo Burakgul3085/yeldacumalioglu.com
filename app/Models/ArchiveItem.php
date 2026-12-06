@@ -21,14 +21,14 @@ class ArchiveItem extends Model implements HasMedia
     protected $casts = ['date' => 'date', 'is_featured' => 'boolean'];
 
     public const TYPES = [
-        'photo' => 'FotoÄŸraf',
+        'photo' => 'Fotoğraf',
         'document' => 'Belge',
-        'clipping' => 'BasÄ±n kupÃ¼rÃ¼',
+        'clipping' => 'Basın kupürü',
         'letter' => 'Mektup',
         'video' => 'Video',
-        'audio' => 'Ses kaydÄ±',
-        'award' => 'Ã–dÃ¼l / Plaket',
-        'other' => 'DiÄŸer',
+        'audio' => 'Ses kaydı',
+        'award' => 'Ödül / Plaket',
+        'other' => 'Diğer',
     ];
 
     public const TYPES_EN = [
@@ -38,21 +38,33 @@ class ArchiveItem extends Model implements HasMedia
 
     public const PRECISIONS = [
         'day' => 'Tam tarih',
-        'month' => 'Ay / yÄ±l',
-        'year' => 'YalnÄ±zca yÄ±l',
-        'decade' => 'On yÄ±l (Ã¶r. 1990\'lar)',
+        'month' => 'Ay / yıl',
+        'year' => 'Yalnızca yıl',
+        'decade' => 'On yıl (ör. 1990\'lar)',
         'unknown' => 'Tarih bilinmiyor',
     ];
 
     public function registerMediaCollections(): void
     {
-        // ArÅŸiv dosyalarÄ± herkese aÃ§Ä±k klasÃ¶rde deÄŸil, korumalÄ± "archive" diskinde tutulur.
+        // Arşiv dosyaları herkese açık klasörde değil, korumalı "archive" diskinde tutulur.
         $this->addMediaCollection('files')->useDisk('archive');
     }
 
     public function collections()
     {
         return $this->belongsToMany(ArchiveCollection::class, 'archive_collection_item');
+    }
+
+    /** Bu öğeye bağlanmış Basında kayıtları (ör. kupürün yayımlandığı haber) */
+    public function pressItems()
+    {
+        return $this->hasMany(PressItem::class);
+    }
+
+    /** Arşiv numarası: "No. 007" */
+    public function accession(): string
+    {
+        return str_pad((string) $this->id, 3, '0', STR_PAD_LEFT);
     }
 
     public function people()

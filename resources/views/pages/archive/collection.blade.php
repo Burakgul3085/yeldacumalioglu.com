@@ -1,24 +1,59 @@
 @extends('layouts.site')
 
-@section('content')
-    <x-page-hero :title="$collection->t('title')" :label="__('site.archive')">
-        @if ($d = $collection->t('description'))
-            <div class="prose fade" style="margin-top:30px;max-width:680px;color:var(--ink-soft)">{!! $d !!}</div>
-        @endif
-    </x-page-hero>
+@php
+    $mono = setting('general.monogram', 'YC');
+    $desc = trim((string) $collection->t('description'));
+@endphp
 
-    <section class="section" style="padding-top:60px">
-        <div class="wrap">
-            @if ($collection->visibility !== 'public')
-                <p class="notice">{{ $collection->visibility === 'private' ? __('site.archive_private') : __('site.archive_unlisted') }}</p>
-            @endif
-            <div class="archive-grid">
-                @foreach ($items as $item)
-                    <x-archive-clip :item="$item" :tape="false" :token="$item->visibility === 'unlisted' ? $item->share_token : null" />
-                @endforeach
+@section('content')
+<div class="arp">
+    {{-- ============ Albüm kapağı ============ --}}
+    <section class="ar-hero ar-hero-album">
+        <div class="wrap ar-hero-grid">
+            <div class="ar-intro">
+                <div class="crumb fade">
+                    <a class="label" href="{{ lroute('archive.index') }}">{{ __('site.archive') }}</a><span class="label">/</span><span class="label label-gold">{{ __('site.archive_page.albums_label') }}</span>
+                </div>
+                <h1 class="ar-h1-album fade">{{ $collection->t('title') }}</h1>
+                @if ($desc !== '')
+                    <div class="ar-lede ar-prose fade">{!! $desc !!}</div>
+                @endif
+                <dl class="ar-stats fade">
+                    <div><dt class="label">{{ __('site.archive_page.records') }}</dt><dd>{{ $items->total() }}</dd></div>
+                    @if ($span)<div><dt class="label">{{ __('site.archive_page.years') }}</dt><dd>{{ $span }}</dd></div>@endif
+                </dl>
+                @if ($collection->visibility !== 'public')
+                    <p class="ar-note fade">{{ $collection->visibility === 'private' ? __('site.archive_private') : __('site.archive_unlisted') }}</p>
+                @endif
             </div>
-            <x-pager :paginator="$items" />
-            <a href="{{ lroute('archive.index') }}" class="btn">{{ __('site.archive') }} <x-arrow /></a>
+
+            <div class="ar-album-big fade" aria-hidden="true">
+                <span class="ar-album-book">
+                    <span class="ar-album-spine"></span>
+                    <span class="ar-album-window">
+                        @if ($cover)<img src="{{ $cover }}" alt="" decoding="async">@else<span>{{ $mono }}</span>@endif
+                    </span>
+                    <span class="ar-album-foil">{{ $collection->t('title') }}</span>
+                </span>
+            </div>
         </div>
     </section>
+
+    <section class="ar-list">
+        <div class="wrap">
+            @if ($items->isEmpty())
+                <div class="ar-none fade">
+                    <span class="ar-orn" aria-hidden="true"><i></i>✦<i></i></span>
+                    <p>{{ __('site.archive_page.none') }}</p>
+                </div>
+            @else
+                @include('pages.archive._grid', ['items' => $items, 'token' => $token])
+                <x-pager :paginator="$items" />
+            @endif
+            <div class="ar-back fade">
+                <a class="btn" href="{{ lroute('archive.index') }}">{{ __('site.archive_page.back') }} <x-arrow /></a>
+            </div>
+        </div>
+    </section>
+</div>
 @endsection

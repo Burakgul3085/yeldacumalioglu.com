@@ -12,28 +12,57 @@ class ArchiveController extends Controller
 {
     public function __construct(protected Seo $seo) {}
 
+    /** Ziyaretçinin görebildiği öğeler (yönetici her şeyi görür) */
+    protected function visible()
+    {
+        return ArchiveItem::query()->when(! auth()->check(), fn ($q) => $q->public());
+    }
+
     public function index(Request $request)
     {
         $this->seo->set(__('site.archive'), __('site.archive_intro'));
 
-        $items = ArchiveItem::query()
-            ->when(! auth()->check(), fn ($q) => $q->public())
-            ->with('media')
-            ->when($request->filled('tur') && array_key_exists($request->string('tur')->toString(), ArchiveItem::TYPES), fn ($q) => $q->where('type', $request->string('tur')))
-            ->when($request->filled('yil'), fn ($q) => $q->whereYear('date', (int) $request->input('yil')))
-            ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w->whereLocalizedLike('title', (string) $request->string('q'))
-                ->orWhere('extracted_text', 'like', '%'.$request->string('q').'%')))
+        // çekmeceler: yalnızca içinde öğe olan türler, panelde tanımlı sırayla
+        $raw = $this->visible()->selectRaw('type, count(*) as n')->groupBy('type')->pluck('n', 'type');
+        $counts = collect(ArchiveItem::TYPES)->keys()->filter(fn ($k) => $raw->has($k))->mapWithKeys(fn ($k) => [$k => (int) $raw[$k]]);
+        $total = (int) $counts->sum();
+
+        $type = $counts->has($request->string('tur')->toString()) ? $request->string('tur')->toString() : null;
+        $years = $this->visible()->whereNotNull('date')->where('date_precision', '!=', 'unknown')
+            ->selectRaw('YEAR(date) as y')->distinct()->orderByDesc('y')->pluck('y')->map(fn ($y) => (int) $y);
+        $year = $years->contains((int) $request->input('yil')) ? (int) $request->input('yil') : null;
+        $q = trim((string) $request->string('q'));
+
+        $items = $this->visible()->with(['media', 'pressItems'])
+            ->when($type, fn ($w) => $w->where('type', $type))
+            ->when($year, fn ($w) => $w->whereYear('date', $year))
+            ->when($q !== '', fn ($w) => $w->where(fn ($s) => $s->whereLocalizedLike('title', $q)
+                ->orWhere(fn ($d) => $d->whereLocalizedLike('description', $q))
+                ->orWhere('source', 'like', "%{$q}%")
+                ->orWhere('location', 'like', "%{$q}%")
+                ->orWhere('extracted_text', 'like', "%{$q}%")))
             ->orderByRaw('date is null')->orderByDesc('date')->orderByDesc('id')
             ->paginate(24)->withQueryString();
 
-        $years = ArchiveItem::query()->when(! auth()->check(), fn ($q) => $q->public())->whereNotNull('date')
-            ->selectRaw('YEAR(date) as y')->distinct()->orderByDesc('y')->pluck('y');
+        // masadaki nesneler: öne çıkanlar, yoksa en yeni görselli öğe
+        $desk = $total ? $this->visible()->with('media')->orderByDesc('is_featured')->orderByDesc('date')->limit(12)->get() : collect();
 
         return view('pages.archive.index', [
             'items' => $items,
+            'counts' => $counts,
+            'total' => $total,
+            'type' => $type,
             'years' => $years,
-            'collections' => ArchiveCollection::query()->when(! auth()->check(), fn ($q) => $q->public())
-                ->with('media')->withCount('items')->orderBy('sort')->get(),
+            'year' => $year,
+            'q' => $q,
+            'filtered' => $type || $year || $q !== '',
+            'photo' => $desk->first(fn ($i) => $i->previewUrl('medium')),
+            'firstNo' => $total ? $this->visible()->min('id') : null,
+            'lastNo' => $total ? $this->visible()->max('id') : null,
+            'collections' => ArchiveCollection::query()->when(! auth()->check(), fn ($w) => $w->public())
+                ->with('media')->withCount(['items' => fn ($w) => $w->when(! auth()->check(), fn ($v) => $v->public())])
+                ->withMin('items as first_date', 'date')->withMax('items as last_date', 'date')
+                ->orderBy('sort')->get()->filter(fn ($c) => $c->items_count > 0)->values(),
         ]);
     }
 
@@ -43,27 +72,46 @@ class ArchiveController extends Controller
         $this->seo->set($collection->t('title'), $collection->t('description'), $collection->imageUrl('cover', 'large'));
         $this->seo->noindex = $collection->visibility !== 'public';
 
-        $items = $collection->items()->with('media')
+        $items = $collection->items()->with(['media', 'pressItems'])
             ->when(! auth()->check() && $collection->visibility === 'public', fn ($q) => $q->public())
             ->when(! auth()->check() && $collection->visibility === 'unlisted', fn ($q) => $q->whereIn('visibility', ['public', 'unlisted']))
-            ->orderByRaw('date is null')->orderBy('date')->paginate(36);
+            ->orderByRaw('date is null')->orderBy('date')->orderBy('archive_items.id')->paginate(36);
 
-        return view('pages.archive.collection', ['collection' => $collection, 'items' => $items, 'token' => $request->query('k')]);
+        $dates = $items->getCollection()->pluck('date')->filter();
+
+        return view('pages.archive.collection', [
+            'collection' => $collection,
+            'items' => $items,
+            'cover' => $collection->imageUrl('cover', 'large') ?: $items->getCollection()->map(fn ($i) => $i->previewUrl('large'))->filter()->first(),
+            'span' => $dates->isEmpty() ? null : collect([$dates->min()->year, $dates->max()->year])->unique()->join('–'),
+            'token' => $request->query('k'),
+        ]);
     }
 
     public function show(Request $request, ArchiveItem $item)
     {
         abort_unless($item->canBeViewed($request->query('k')), 404);
-        $item->load(['media', 'collections', 'people', 'tags']);
-        $this->seo->set($item->t('title'), $item->t('description'));
+        $item->load(['media', 'collections', 'people', 'tags', 'pressItems' => fn ($q) => $q->published()]);
+        $this->seo->set($item->t('title'), strip_tags((string) $item->t('description')));
         $this->seo->image = $item->visibility === 'public' ? $item->previewUrl('large') : null;
         $this->seo->noindex = $item->visibility !== 'public';
 
-        $siblings = ArchiveItem::public()->whereKeyNot($item->id)
-            ->whereHas('collections', fn ($q) => $q->whereIn('archive_collections.id', $item->collections->pluck('id')))
-            ->with('media')->inRandomOrder()->limit(4)->get();
+        // arşiv sırası (yeniden eskiye): önceki / sonraki kayıt
+        $order = $this->visible()->orderByRaw('date is null')->orderByDesc('date')->orderByDesc('id')->pluck('id')->values();
+        $pos = $order->search($item->id);
+        $around = $pos === false ? collect() : ArchiveItem::with('media')->findMany(array_filter([$order->get($pos - 1), $order->get($pos + 1)]))->keyBy('id');
 
-        return view('pages.archive.show', ['item' => $item, 'siblings' => $siblings, 'token' => $request->query('k')]);
+        $siblings = $this->visible()->whereKeyNot($item->id)
+            ->whereHas('collections', fn ($q) => $q->whereIn('archive_collections.id', $item->collections->pluck('id')))
+            ->with(['media', 'pressItems'])->orderByDesc('date')->limit(3)->get();
+
+        return view('pages.archive.show', [
+            'item' => $item,
+            'newer' => $pos !== false && $pos > 0 ? $around->get($order->get($pos - 1)) : null,
+            'older' => $pos !== false ? $around->get($order->get($pos + 1)) : null,
+            'siblings' => $siblings,
+            'token' => $request->query('k'),
+        ]);
     }
 
     /** Arşiv dosyasını görünürlük kontrolüyle sunar. */

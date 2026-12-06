@@ -188,7 +188,7 @@ class SiteController extends Controller
         $counts = PressItem::published()->selectRaw('type, count(*) as c')->groupBy('type')->pluck('c', 'type');
         $type = $counts->has((string) $request->query('tur')) ? (string) $request->query('tur') : null;
 
-        $items = PressItem::published()->with('media')
+        $items = PressItem::published()->with(['media', 'archiveItem.media'])
             ->when($type, fn ($q) => $q->where('type', $type))
             ->orderByDesc('published_on')->orderByDesc('id')
             ->paginate(20)->withQueryString();

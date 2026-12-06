@@ -9,7 +9,7 @@
         @if ($thumb)
             <img src="{{ $thumb }}" alt="{{ $item->t('title') }}" loading="lazy" decoding="async">
         @else
-            <x-archive-icon :type="$item->type" />
+            <x-archive-face :item="$item" class="clip-face" />
         @endif
     </div>
     <span class="label">{{ collect([$item->typeLabel(), $item->dateLabel()])->filter()->join(' · ') }}</span>
