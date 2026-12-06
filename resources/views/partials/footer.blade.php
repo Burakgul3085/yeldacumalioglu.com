@@ -72,35 +72,6 @@
                         <li><a class="ulink" href="{{ $item->href() }}">{{ $item->t('label') }}</a></li>
                     @endforeach
                 </ul>
-                @if ($email || $phone || $address)
-                    {{-- doğrudan ulaşım: Takip sütunundaki satırlarla aynı dil (halkalı simge, başlık, değer) --}}
-                    <address class="foot-contact">
-                        <span class="label label-gold">{{ __('site.footer.direct') }}</span>
-                        <ul class="socials">
-                            @if ($email)
-                                <li><a href="mailto:{{ $email }}">
-                                    <x-social-icon platform="mail" />
-                                    <span class="s-text"><span class="s-name">{{ __('site.footer.mail') }}</span><span class="s-handle">{{ $email }}</span></span>
-                                    <svg class="s-out" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 10L10 2M4 2h6v6"/></svg>
-                                </a></li>
-                            @endif
-                            @if ($phone)
-                                <li><a href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}">
-                                    <x-social-icon platform="phone" />
-                                    <span class="s-text"><span class="s-name">{{ __('site.footer.call') }}</span><span class="s-handle">{{ $phone }}</span></span>
-                                    <svg class="s-out" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 10L10 2M4 2h6v6"/></svg>
-                                </a></li>
-                            @endif
-                            @if ($address)
-                                <li><a href="{{ lroute('contact') }}#harita">
-                                    <x-social-icon platform="pin" />
-                                    <span class="s-text"><span class="s-name">{{ __('site.footer.visit') }}</span><span class="s-handle s-wrap">{{ $address }}</span></span>
-                                    <svg class="s-out" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 10L10 2M4 2h6v6"/></svg>
-                                </a></li>
-                            @endif
-                        </ul>
-                    </address>
-                @endif
             </div>
 
             {{-- Takip: sosyal medya --}}
@@ -123,6 +94,33 @@
                 </ul>
             </div>
         </div>
+
+        {{-- Doğrudan ulaşım şeridi: sütunların altında, aynı ızgaraya hizalı --}}
+        @if ($email || $phone)
+            <address class="foot-reach">
+                <div class="fr-head">
+                    <span class="label label-gold">{{ __('site.footer.direct') }}</span>
+                    <p>{{ emphasis(__('site.footer.direct_line')) }}</p>
+                    @if ($address)
+                        <a class="fr-addr" href="{{ lroute('contact') }}#harita">{!! nl2br(e($address)) !!}</a>
+                    @endif
+                </div>
+                @if ($email)
+                    <a class="fr-item fr-mail" href="mailto:{{ $email }}">
+                        <x-social-icon platform="mail" />
+                        <span class="fr-text"><span class="label">{{ __('site.footer.mail') }}</span><span class="fr-val">{{ $email }}</span></span>
+                        <svg class="fr-out" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 10L10 2M4 2h6v6"/></svg>
+                    </a>
+                @endif
+                @if ($phone)
+                    <a class="fr-item fr-tel" href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}">
+                        <x-social-icon platform="phone" />
+                        <span class="fr-text"><span class="label">{{ __('site.footer.call') }}</span><span class="fr-val">{{ $phone }}</span></span>
+                        <svg class="fr-out" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 10L10 2M4 2h6v6"/></svg>
+                    </a>
+                @endif
+            </address>
+        @endif
 
         {{-- Yayınevleri şeridi --}}
         @if (setting('footer.show_imprints', true) && $footerImprints->isNotEmpty())

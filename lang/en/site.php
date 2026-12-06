@@ -181,6 +181,7 @@ return [
 
     'follow' => 'Follow',
     'footer' => [
+        'direct_line' => 'As close as a *letter*.',
         'direct' => 'Direct',
         'mail' => 'Email',
         'call' => 'Phone',

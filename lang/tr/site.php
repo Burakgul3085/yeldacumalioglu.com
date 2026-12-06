@@ -182,6 +182,7 @@ return [
 
     'follow' => 'Takip',
     'footer' => [
+        'direct_line' => 'Bir mektup kadar *yakın*.',
         'direct' => 'Doğrudan',
         'mail' => 'E-posta',
         'call' => 'Telefon',
