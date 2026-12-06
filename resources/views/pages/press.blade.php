@@ -23,23 +23,37 @@
                     <span class="pr-plate-mid">{{ __('site.press_page.issue', ['no' => $total]) }}</span>
                     <span>{{ now()->translatedFormat('j F Y') }}</span>
                 </div>
-                <h1>{{ emphasis(__('site.press_page.title')) }}</h1>
-                <p class="pr-lede">{{ __('site.press_page.lede') }}</p>
 
-                @if ($total)
-                    <dl class="pr-stats">
-                        <div><dt class="label">{{ __('site.press_page.items') }}</dt><dd>{{ $total }}</dd></div>
-                        @if ($outlets->isNotEmpty())<div><dt class="label">{{ __('site.press_page.outlets') }}</dt><dd>{{ $outlets->count() }}</dd></div>@endif
-                        @if ($span)<div><dt class="label">{{ __('site.press_page.span') }}</dt><dd>{{ $span }}</dd></div>@endif
-                    </dl>
-                @endif
+                {{-- gazete başlığı: ortada isim, iki yanda "kulak" kutuları --}}
+                <div @class(['pr-nameplate', 'has-ears' => $total])>
+                    @if ($total)
+                        <div class="pr-ear pr-ear-l">
+                            <span class="label">{{ __('site.press_page.items') }}</span>
+                            <b>{{ $total }}</b>
+                            @if ($outlets->isNotEmpty())<i>{{ __('site.press_page.ear_outlets', ['count' => $outlets->count()]) }}</i>@endif
+                        </div>
+                    @endif
+                    <h1>{{ emphasis(__('site.press_page.title')) }}</h1>
+                    @if ($total)
+                        <div class="pr-ear pr-ear-r">
+                            <span class="label">{{ __('site.press_page.span') }}</span>
+                            <b>{{ $span ?? '—' }}</b>
+                            @if ($years->isNotEmpty())<i>{{ __('site.press_page.ear_years', ['count' => $years->max() - $years->min() + 1]) }}</i>@endif
+                        </div>
+                    @endif
+                </div>
+
+                <p class="pr-lede"><span>{{ __('site.press_page.lede') }}</span></p>
 
                 @if ($outlets->isNotEmpty())
-                    <ul class="pr-index" aria-label="{{ __('site.press_page.outlets') }}">
-                        @foreach ($outlets as $o)
-                            <li style="--k: {{ $loop->index }}">{{ $o }}</li>
-                        @endforeach
-                    </ul>
+                    <div class="pr-band">
+                        <span class="pr-band-label">{{ __('site.press_page.featured') }}</span>
+                        <ul class="pr-index" aria-label="{{ __('site.press_page.outlets') }}">
+                            @foreach ($outlets as $o)
+                                <li style="--k: {{ $loop->index }}">{{ $o }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
                 @endif
             </div>
         </div>
