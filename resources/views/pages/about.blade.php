@@ -94,7 +94,6 @@
                         <span class="label label-gold">{{ __('site.about_page.brief_label') }}</span>
                         <p class="st-brief-bio">{{ $bio }}</p>
                         <div class="st-brief-actions">
-                            <button type="button" class="st-brief-copy" data-copy="{{ $bio }}" data-done="{{ __('site.about_page.brief_copied') }}">{{ __('site.about_page.brief_copy') }}</button>
                             @if ($download)
                                 <a class="st-brief-link" href="{{ $download }}" download>{{ __('site.about_page.brief_portrait') }}</a>
                             @endif

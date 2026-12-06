@@ -178,11 +178,11 @@ return [
         'filter' => 'Türe göre',
         'archive_label' => 'Kupürler',
         'archive_title' => 'Gazete *arşivi*.',
-        'kit_label' => 'Basın için',
-        'kit_title' => 'Bir röportaj ya da *haber* için.',
-        'kit_text' => 'Kısa biyografi ve künye Hikâye sayfasının başında; tek tıkla kopyalanabilir. Röportaj talepleri için doğrudan yazabilirsiniz.',
-        'kit_btn' => 'Kısa biyografi',
-        'contact' => 'İletişime geç',
+        'kit_label' => 'Söyleşi davetleri',
+        'kit_title' => 'Konuşulacak çok *hikâye* var.',
+        'kit_text' => 'Röportaj, söyleşi ve program davetlerinizi doğrudan iletebilirsiniz; her davet özenle değerlendirilir.',
+        'kit_btn' => 'Hikâyeyi okuyun',
+        'contact' => 'Davet gönderin',
     ],
 
     'imprint_page' => [
@@ -209,8 +209,6 @@ return [
     ],
     'about_page' => [
         'brief_label' => 'Kısaca',
-        'brief_copy' => 'Metni kopyala',
-        'brief_copied' => 'Kopyalandı',
         'brief_portrait' => 'Portreyi indir',
         'brief_contact' => 'Röportaj talebi',
         'brief_files' => 'Basın dosyaları',

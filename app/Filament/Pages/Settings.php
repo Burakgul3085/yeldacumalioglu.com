@@ -118,7 +118,7 @@ class Settings extends Page
                         ])->columnSpan(2),
                     ]),
                     Section::make('Kısaca: kısa biyografi')
-                        ->description('Hikâye sayfasının başında, bölümlerden önce görünür. Basın için tek tıkla kopyalanabilir; eski "Basın kiti" adresi buraya yönlenir.')
+                        ->description('Hikâye sayfasının başında, bölümlerden önce görünür. Eski "Basın kiti" adresi buraya yönlenir.')
                         ->schema([
                             Localized::tabs(fn (string $l) => [
                                 Textarea::make("about.bio.{$l}")->label('Kısa biyografi')->rows(6)->maxLength(1200)

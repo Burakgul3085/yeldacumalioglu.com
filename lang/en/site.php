@@ -177,11 +177,11 @@ return [
         'filter' => 'By type',
         'archive_label' => 'Clippings',
         'archive_title' => 'The press *archive*.',
-        'kit_label' => 'For the press',
-        'kit_title' => 'For an interview or a *story*.',
-        'kit_text' => 'A short biography and profile open the Story page, ready to copy in one click. For interview requests, write directly.',
-        'kit_btn' => 'Short biography',
-        'contact' => 'Get in touch',
+        'kit_label' => 'Invitations',
+        'kit_title' => 'There are many *stories* left to tell.',
+        'kit_text' => 'Invitations for interviews, conversations and programmes are welcome; each one is given careful consideration.',
+        'kit_btn' => 'Read the story',
+        'contact' => 'Send an invitation',
     ],
 
     'imprint_page' => [
@@ -208,8 +208,6 @@ return [
     ],
     'about_page' => [
         'brief_label' => 'In brief',
-        'brief_copy' => 'Copy the text',
-        'brief_copied' => 'Copied',
         'brief_portrait' => 'Download portrait',
         'brief_contact' => 'Interview request',
         'brief_files' => 'Press files',
