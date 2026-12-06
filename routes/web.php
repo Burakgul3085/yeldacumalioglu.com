@@ -28,7 +28,7 @@ foreach ($paths as $locale => $p) {
     Route::middleware(SetLocale::class.':'.$locale)
         ->prefix($locale === 'tr' ? '' : $locale)
         ->name($locale.'.')
-        ->group(function () use ($p) {
+        ->group(function () use ($p, $locale) {
             Route::get('/', [SiteController::class, 'home'])->name('home');
             Route::get($p['about'], [SiteController::class, 'about'])->name('about');
 
@@ -51,7 +51,8 @@ foreach ($paths as $locale => $p) {
             Route::get($p['people'], [SiteController::class, 'people'])->name('people.index');
             Route::get($p['people'].'/{person:slug}', [SiteController::class, 'person'])->name('people.show');
 
-            Route::get($p['presskit'], [SiteController::class, 'presskit'])->name('presskit');
+            // Eski "Basın kiti" adresi: kısa biyografi artık Hikâye'nin başında
+            Route::permanentRedirect($p['presskit'], ($locale === 'tr' ? '/' : '/en/').$p['about'].'#kisaca');
             Route::get($p['search'], [SiteController::class, 'search'])->name('search');
             Route::get($p['privacy'], [SiteController::class, 'legal'])->defaults('type', 'privacy')->name('privacy');
             Route::get($p['cookies'], [SiteController::class, 'legal'])->defaults('type', 'cookies')->name('cookies');

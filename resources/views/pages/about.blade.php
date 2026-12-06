@@ -11,6 +11,20 @@
     $intro = trim((string) tr(setting('about.intro')));
     $closing = tr(setting('about.closing')) ?: __('site.about_page.closing');
 
+    // Kısaca: kısa biyografi + künye (eski "Basın kiti" adresi buraya yönlenir)
+    $bio = trim((string) tr(setting('about.bio')));
+    $facts = collect(setting('about.facts', []))
+        ->map(fn ($f) => ['label' => tr($f['label'] ?? null), 'value' => tr($f['value'] ?? null), 'href' => null])
+        ->filter(fn ($f) => filled($f['label']) && filled($f['value']))->values();
+    if ($imprintCount) {
+        $facts->push(['label' => __('site.imprints'), 'value' => __('site.about_page.brief_imprints', ['count' => $imprintCount]), 'href' => lroute('imprints.index')]);
+    }
+    if ($ownCount) {
+        $facts->push(['label' => __('site.writings'), 'value' => __('site.about_page.brief_books', ['count' => $ownCount]), 'href' => lroute('writings.index')]);
+    }
+    $download = storage_url(setting('media.portrait')) ?: storage_url(setting('media.portrait_alt'));
+    $files = collect(setting('media.presskit', []))->filter(fn ($f) => filled($f['file'] ?? null))->values();
+
     // bölüm verisi: tek yerde hazırlanır, şablon sade kalır
     $chapters = $entries->values()->map(function ($e, $i) {
         $period = (string) $e->t('period');
@@ -71,6 +85,55 @@
                 </figure>
             @endif
         </div>
+
+        {{-- Kısaca: alıntılanabilir kısa biyografi ve künye kartı --}}
+        @if ($bio !== '' || $facts->isNotEmpty())
+            <div id="kisaca" @class(['wrap', 'st-brief', 'is-solo' => $bio === '' || $facts->isEmpty()])>
+                @if ($bio !== '')
+                    <div class="st-brief-text fade">
+                        <span class="label label-gold">{{ __('site.about_page.brief_label') }}</span>
+                        <p class="st-brief-bio">{{ $bio }}</p>
+                        <div class="st-brief-actions">
+                            <button type="button" class="st-brief-copy" data-copy="{{ $bio }}" data-done="{{ __('site.about_page.brief_copied') }}">{{ __('site.about_page.brief_copy') }}</button>
+                            @if ($download)
+                                <a class="st-brief-link" href="{{ $download }}" download>{{ __('site.about_page.brief_portrait') }}</a>
+                            @endif
+                            <a class="st-brief-link" href="{{ lroute('contact') }}">{{ __('site.about_page.brief_contact') }}</a>
+                        </div>
+                        @if ($files->isNotEmpty())
+                            <ul class="st-brief-files" aria-label="{{ __('site.about_page.brief_files') }}">
+                                @foreach ($files as $f)
+                                    <li><a href="{{ storage_url($f['file']) }}" download>
+                                        <span class="st-brief-ext">{{ strtoupper(pathinfo($f['file'], PATHINFO_EXTENSION)) }}</span>
+                                        <span>{{ tr($f['title'] ?? null) ?: basename($f['file']) }}</span>
+                                        <svg viewBox="0 0 12 14" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 1v9M2 6.5 6 10.5l4-4M1 13h10"/></svg>
+                                    </a></li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </div>
+                @endif
+
+                @if ($facts->isNotEmpty())
+                    <aside class="st-brief-card fade" aria-label="{{ __('site.about_page.brief_card') }}">
+                        <header>
+                            <span class="label">{{ __('site.about_page.brief_card') }}</span>
+                            <span class="st-brief-mono" aria-hidden="true">{{ setting('general.monogram', 'YC') }}</span>
+                        </header>
+                        <strong>{{ $siteName }}</strong>
+                        @if ($tagline = tr(setting('general.tagline')))<em>{{ $tagline }}</em>@endif
+                        <dl>
+                            @foreach ($facts as $f)
+                                <div style="--k: {{ $loop->index }}">
+                                    <dt>{{ $f['label'] }}</dt>
+                                    <dd>@if ($f['href'])<a href="{{ $f['href'] }}">{{ $f['value'] }}</a>@else{{ $f['value'] }}@endif</dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    </aside>
+                @endif
+            </div>
+        @endif
 
         {{-- Zaman cetveli: tüm dönemler tek bakışta, tıklanınca bölüme iner --}}
         @if ($chapters->isNotEmpty())

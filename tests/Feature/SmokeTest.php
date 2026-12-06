@@ -28,10 +28,13 @@ class SmokeTest extends TestCase
     public function test_public_pages_render(): void
     {
         foreach (['/', '/en', '/hikaye', '/yayinevleri', '/kitaplar', '/kalemimden', '/arsiv', '/basinda', '/etkinlikler',
-            '/yazarlar', '/basin-kiti', '/iletisim', '/ara?q=destek', '/kvkk', '/cerez-politikasi', '/sitemap.xml', '/robots.txt',
+            '/yazarlar', '/iletisim', '/ara?q=destek', '/kvkk', '/cerez-politikasi', '/sitemap.xml', '/robots.txt',
             '/en/story', '/en/imprints', '/en/books', '/en/archive'] as $url) {
             $this->get($url)->assertOk();
         }
+        $this->get('/basin-kiti')->assertStatus(301)->assertRedirect('/hikaye#kisaca');
+        $this->get('/en/press-kit')->assertStatus(301)->assertRedirect('/en/story#kisaca');
+        $this->get('/hikaye')->assertSee('id="kisaca"', false);
         $this->get('/olmayan-sayfa')->assertNotFound();
     }
 

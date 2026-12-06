@@ -11,7 +11,6 @@ return [
     'press' => 'Basında',
     'events' => 'Etkinlikler',
     'people' => 'Yazarlar',
-    'presskit' => 'Basın kiti',
     'contact' => 'İletişim',
     'search' => 'Arama',
     'privacy' => 'KVKK aydınlatma metni',
@@ -101,9 +100,6 @@ return [
     'discoveries_intro' => 'Yayıncılık yolculuğunda okurla buluşturduğu kalemler.',
     'also_published' => 'Raftaki diğer isimler',
 
-    'presskit_bio' => 'Kısa biyografi',
-    'presskit_files' => 'İndirilebilir dosyalar',
-    'presskit_photos' => 'Fotoğraflar',
     'download' => 'İndir',
 
     'form' => [
@@ -180,9 +176,9 @@ return [
         'archive_label' => 'Kupürler',
         'archive_title' => 'Gazete *arşivi*.',
         'kit_label' => 'Basın için',
-        'kit_title' => 'Biyografi, fotoğraflar ve *dosyalar*.',
-        'kit_text' => 'Haber ve röportaj hazırlıkları için basın kitini inceleyebilir, doğrudan iletişime geçebilirsiniz.',
-        'kit_btn' => 'Basın kiti',
+        'kit_title' => 'Bir röportaj ya da *haber* için.',
+        'kit_text' => 'Kısa biyografi ve künye Hikâye sayfasının başında; tek tıkla kopyalanabilir. Röportaj talepleri için doğrudan yazabilirsiniz.',
+        'kit_btn' => 'Kısa biyografi',
         'contact' => 'İletişime geç',
     ],
 
@@ -209,6 +205,15 @@ return [
         'pages' => ':count sayfa',
     ],
     'about_page' => [
+        'brief_label' => 'Kısaca',
+        'brief_copy' => 'Metni kopyala',
+        'brief_copied' => 'Kopyalandı',
+        'brief_portrait' => 'Portreyi indir',
+        'brief_contact' => 'Röportaj talebi',
+        'brief_files' => 'Basın dosyaları',
+        'brief_card' => 'Künye',
+        'brief_imprints' => ':count marka',
+        'brief_books' => ':count kitap',
         'contents' => 'İçindekiler',
         'chapter' => 'Bölüm',
         'chapters' => 'Bölümler',

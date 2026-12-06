@@ -102,13 +102,6 @@ class Settings extends Page
                         FileUpload::make('media.favicon')->label('Site ikonu (512×512)')->image()->disk('public')->directory('site'),
                         FileUpload::make('media.og_image')->label('Varsayılan paylaşım görseli (1200×630)')->image()->disk('public')->directory('site'),
                     ]),
-                    Section::make('Basın kiti dosyaları')->description('"Basın kiti" sayfasında indirilebilir olarak listelenir.')->schema([
-                        Repeater::make('media.presskit')->hiddenLabel()->schema([
-                            TextInput::make('title.tr')->label('Dosya adı')->required(),
-                            TextInput::make('title.en')->label('İngilizcesi'),
-                            FileUpload::make('file')->label('Dosya')->disk('public')->directory('presskit')->required()->preserveFilenames(),
-                        ])->columns(3)->defaultItems(0)->addActionLabel('Dosya ekle'),
-                    ]),
                 ]),
                 Tab::make('Hikâye')->icon('heroicon-o-book-open')->schema([
                     Grid::make(3)->schema([
@@ -124,6 +117,30 @@ class Settings extends Page
                             ], 'about'),
                         ])->columnSpan(2),
                     ]),
+                    Section::make('Kısaca: kısa biyografi')
+                        ->description('Hikâye sayfasının başında, bölümlerden önce görünür. Basın için tek tıkla kopyalanabilir; eski "Basın kiti" adresi buraya yönlenir.')
+                        ->schema([
+                            Localized::tabs(fn (string $l) => [
+                                Textarea::make("about.bio.{$l}")->label('Kısa biyografi')->rows(6)->maxLength(1200)
+                                    ->helperText('4–5 cümle, üçüncü tekil şahıs. Bölümlerin özeti değil, gazetecinin alıntılayacağı metin.'),
+                            ], 'about-bio'),
+                            Repeater::make('about.facts')->label('Künye satırları')
+                                ->helperText('Biyografinin yanındaki künye kartında listelenir. Yayınevi ve kitap sayıları ayrıca kendiliğinden eklenir.')
+                                ->schema([
+                                    TextInput::make('label.tr')->label('Başlık')->required()->maxLength(40),
+                                    TextInput::make('value.tr')->label('Bilgi')->required()->maxLength(120),
+                                    TextInput::make('label.en')->label('Başlık (EN)')->maxLength(40),
+                                    TextInput::make('value.en')->label('Bilgi (EN)')->maxLength(120),
+                                ])->columns(4)->defaultItems(0)->reorderable()->addActionLabel('Satır ekle')
+                                ->itemLabel(fn (array $state) => $state['label']['tr'] ?? null),
+                            Repeater::make('media.presskit')->label('Basın dosyaları')
+                                ->helperText('Yüklenirse kısa biyografinin altında indirilebilir olarak listelenir; boşsa hiç görünmez.')
+                                ->schema([
+                                    TextInput::make('title.tr')->label('Dosya adı')->required(),
+                                    TextInput::make('title.en')->label('İngilizcesi'),
+                                    FileUpload::make('file')->label('Dosya')->disk('public')->directory('presskit')->required()->preserveFilenames(),
+                                ])->columns(3)->defaultItems(0)->addActionLabel('Dosya ekle'),
+                        ]),
                 ]),
                 Tab::make('İletişim')->icon('heroicon-o-envelope')->schema([
                     Grid::make(2)->schema([

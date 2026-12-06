@@ -42,6 +42,23 @@ class ContentSeeder extends Seeder
         $this->menus();
     }
 
+    /** Hikâye › Kısaca: kısa biyografi ve künye satırları (panelden değiştirilebilir) */
+    public static function aboutBrief(): array
+    {
+        return [
+            'bio' => [
+                'tr' => "Yelda Cumalıoğlu, Hacettepe Üniversitesi İktisat Bölümü'nün ardından yaklaşık on beş yıl Dışişleri, TİKA ve AB Genel Sekreterliği'nde görev yaptı. 2005'te ilk romanı Yüzünü Güneşe Çevirenler'i yayımladı; bir yıl sonra Destek Yayınları'nı kurdu ve yayınevinin ilk kitabı ilk ayında on bir baskı yaptı. On yılda yaklaşık yedi yüz kitap yayımlayan Destek, çok satan listelerine pek çok yeni isim kazandırdı. Bugün Karakarga'dan Nox'a yedi markadan oluşan Destek ailesinin kurucusudur.",
+                'en' => "Yelda Cumalıoğlu studied economics at Hacettepe University and spent some fifteen years in public service at the Ministry of Foreign Affairs, TİKA and the Secretariat General for EU Affairs. In 2005 came a first novel, Yüzünü Güneşe Çevirenler; a year later, Destek Yayınları, whose very first book went through eleven printings in its first month. Within a decade Destek had published some seven hundred books and brought many new names to the bestseller lists. Today Cumalıoğlu is the founder of the Destek family of seven imprints, from Karakarga to Nox.",
+            ],
+            'facts' => [
+                ['label' => ['tr' => 'Eğitim', 'en' => 'Education'], 'value' => ['tr' => 'Hacettepe Üniversitesi, İktisat', 'en' => 'Hacettepe University, Economics']],
+                ['label' => ['tr' => 'Kamu', 'en' => 'Public service'], 'value' => ['tr' => 'Dışişleri · TİKA · AB Genel Sekreterliği', 'en' => 'Foreign Affairs · TİKA · EU Secretariat General']],
+                ['label' => ['tr' => 'İlk roman', 'en' => 'First novel'], 'value' => ['tr' => '2005 · Yüzünü Güneşe Çevirenler', 'en' => '2005 · Yüzünü Güneşe Çevirenler']],
+                ['label' => ['tr' => 'Kuruluş', 'en' => 'Founded'], 'value' => ['tr' => 'Destek Yayınları, 2006', 'en' => 'Destek Yayınları, 2006']],
+            ],
+        ];
+    }
+
     protected function settings(): void
     {
         Setting::put('general', [
@@ -53,6 +70,7 @@ class ContentSeeder extends Seeder
         // Geçici imza (panelden "Görseller › İmza" ile değiştirilebilir)
         \Illuminate\Support\Facades\Storage::disk('public')->put('site/signature.svg', file_get_contents(database_path('seeders/assets/signature.svg')));
         Setting::put('media', ['presskit' => [], 'signature' => 'site/signature.svg']);
+        Setting::put('about', self::aboutBrief());
         Setting::put('contact', [
             'intro' => [
                 'tr' => 'Basın, yayın hakları, etkinlik davetleri ve iş birlikleri için aşağıdaki formu kullanabilirsiniz.',
@@ -290,7 +308,7 @@ class ContentSeeder extends Seeder
         foreach ($header as $route => [$tr, $en]) {
             MenuItem::create(['location' => 'header', 'label' => ['tr' => $tr, 'en' => $en], 'link_type' => 'route', 'route_name' => $route, 'sort' => $i++]);
         }
-        $footer = ['contact' => ['Basın ve röportaj', 'Press & interviews'], 'presskit' => ['Basın kiti', 'Press kit'],
+        $footer = ['contact' => ['Basın ve röportaj', 'Press & interviews'],
             'books.index' => ['Kitaplar', 'Books'], 'events.index' => ['Etkinlikler', 'Events'], 'people.index' => ['Yazarlar', 'Authors']];
         $i = 0;
         foreach ($footer as $route => [$tr, $en]) {

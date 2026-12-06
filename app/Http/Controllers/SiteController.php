@@ -56,6 +56,9 @@ class SiteController extends Controller
         return view('pages.about', [
             'entries' => TimelineEntry::active()->with('media')->get(),
             'quotes' => Quote::active()->get(),
+            // Kısaca künyesi: sayılar her zaman güncel
+            'imprintCount' => Imprint::active()->count(),
+            'ownCount' => Book::published()->where('is_own', true)->count(),
         ]);
     }
 
@@ -249,16 +252,6 @@ class SiteController extends Controller
         return view('pages.person', [
             'person' => $person->load('media'),
             'books' => $person->books()->published()->with(['media', 'imprint'])->orderByDesc('published_on')->get(),
-        ]);
-    }
-
-    public function presskit()
-    {
-        $this->seo->set(__('site.presskit'));
-
-        return view('pages.presskit', [
-            'files' => setting('media.presskit', []),
-            'entries' => TimelineEntry::active()->get(),
         ]);
     }
 

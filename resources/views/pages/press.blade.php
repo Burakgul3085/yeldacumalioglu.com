@@ -167,8 +167,8 @@
                 <p>{{ __('site.press_page.kit_text') }}</p>
             </div>
             <div class="pr-kit-actions">
-                <a class="btn-solid" href="{{ lroute('presskit') }}">{{ __('site.press_page.kit_btn') }} <x-arrow /></a>
-                <a class="btn" href="{{ lroute('contact') }}">{{ __('site.press_page.contact') }} <x-arrow /></a>
+                <a class="btn-solid" href="{{ lroute('contact') }}">{{ __('site.press_page.contact') }} <x-arrow /></a>
+                <a class="btn" href="{{ lroute('about') }}#kisaca">{{ __('site.press_page.kit_btn') }} <x-arrow /></a>
             </div>
         </div>
     </section>

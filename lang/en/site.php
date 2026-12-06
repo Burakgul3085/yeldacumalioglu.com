@@ -10,7 +10,6 @@ return [
     'press' => 'Press',
     'events' => 'Events',
     'people' => 'Authors',
-    'presskit' => 'Press kit',
     'contact' => 'Contact',
     'search' => 'Search',
     'privacy' => 'Privacy notice',
@@ -100,9 +99,6 @@ return [
     'discoveries_intro' => 'Writers she brought to readers over a publishing journey.',
     'also_published' => 'Also on the shelf',
 
-    'presskit_bio' => 'Short biography',
-    'presskit_files' => 'Downloads',
-    'presskit_photos' => 'Photographs',
     'download' => 'Download',
 
     'form' => [
@@ -179,9 +175,9 @@ return [
         'archive_label' => 'Clippings',
         'archive_title' => 'The press *archive*.',
         'kit_label' => 'For the press',
-        'kit_title' => 'Biography, photographs and *files*.',
-        'kit_text' => 'Preparing a story or an interview? Browse the press kit or get in touch directly.',
-        'kit_btn' => 'Press kit',
+        'kit_title' => 'For an interview or a *story*.',
+        'kit_text' => 'A short biography and profile open the Story page, ready to copy in one click. For interview requests, write directly.',
+        'kit_btn' => 'Short biography',
         'contact' => 'Get in touch',
     ],
 
@@ -208,6 +204,15 @@ return [
         'pages' => ':count pages',
     ],
     'about_page' => [
+        'brief_label' => 'In brief',
+        'brief_copy' => 'Copy the text',
+        'brief_copied' => 'Copied',
+        'brief_portrait' => 'Download portrait',
+        'brief_contact' => 'Interview request',
+        'brief_files' => 'Press files',
+        'brief_card' => 'Profile',
+        'brief_imprints' => ':count imprints',
+        'brief_books' => ':count books',
         'contents' => 'Contents',
         'chapter' => 'Chapter',
         'chapters' => 'Chapters',

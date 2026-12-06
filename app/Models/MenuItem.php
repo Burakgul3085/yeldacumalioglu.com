@@ -33,7 +33,6 @@ class MenuItem extends Model
         'press.index' => 'Basında',
         'events.index' => 'Etkinlikler',
         'people.index' => 'Yazarlar',
-        'presskit' => 'Basın kiti',
         'contact' => 'İletişim',
         'search' => 'Arama',
     ];
