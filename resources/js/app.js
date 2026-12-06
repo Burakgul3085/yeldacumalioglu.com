@@ -397,6 +397,9 @@ document.querySelectorAll('[data-lamp]').forEach((sec) => {
             w.style.setProperty('--l', (0.2 + 0.8 * l ** 1.1).toFixed(2));
         });
     };    const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(layout); };
+    // Yumuşak geçiş yalnızca aç/kapa ve söz değişiminde; kaydırmada ışık anında izler
+    let fadeT = 0;
+    sec.fade = () => { sec.classList.add('lamp-anim'); clearTimeout(fadeT); fadeT = setTimeout(() => sec.classList.remove('lamp-anim'), 1000); };
 
     // Söz değişince alıntı bloğu bunu çağırır: kelimeleri sarar, ışığı yeniden hesaplar
     sec.lampRelight = () => {
@@ -408,6 +411,7 @@ document.querySelectorAll('[data-lamp]').forEach((sec) => {
 
     // Çekme ipi: anında aç/kapat. Her sayfa açılışında lamba yanık başlar.
     cord?.addEventListener('click', () => {
+        sec.fade?.();
         lamp.classList.add('pull');
         setTimeout(() => lamp.classList.remove('pull'), 360);
         const on = sec.classList.toggle('lamp-off') === false;
@@ -442,11 +446,12 @@ document.querySelectorAll('[data-quotes]').forEach((box) => {
         if (lampSec) {
             // Abajur: ışık yavaşça kısılır, söz kaybolur → yeni söz gelir, ışık yavaşça açılır
             const token = ++swap;
+            lampSec.fade?.();
             lampSec.classList.add('lamp-dim');
             setTimeout(() => {
                 if (token !== swap) return;
                 render(n);
-                requestAnimationFrame(() => requestAnimationFrame(() => { if (token === swap) lampSec.classList.remove('lamp-dim'); }));
+                requestAnimationFrame(() => requestAnimationFrame(() => { if (token === swap) { lampSec.fade?.(); lampSec.classList.remove('lamp-dim'); } }));
             }, reduced ? 200 : 850);
             return;
         }
@@ -738,6 +743,16 @@ document.querySelectorAll('[data-to-top]').forEach((a) => a.addEventListener('cl
         const TAU = 0.42;                       // saniye: ışığın hedefe yaklaşma hızı
         const state = rooms.map(() => ({ target: 0, cur: -1 }));
         let raf = 0, prev = 0, dark = false;
+        // Kullanıcı kaydırmaya dokunana kadar (yenileme, geri dönüş, #bağlantı ile iniş)
+        // ışık doğrudan yerine oturur: tarayıcının kaydırmayı geri yüklemesi yavaş açılma sayılmaz.
+        let snap = true;
+        const live = () => { snap = false; };
+        ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((t) => addEventListener(t, live, { passive: true, once: true }));
+        // Değişken bölüme değil yalnızca ışık katmanlarına yazılır: her karede tek tek kelimeler yeniden hesaplanmaz
+        const layers = rooms.map((sec) => ({
+            on: [...sec.querySelectorAll('.lamp-spot, .lamp-beam, .lamp-dust, .lamp-halo, .lamp-bulb')],
+            deep: sec.querySelector('.lamp-room'),
+        }));
 
         const measure = () => {
             const vh = innerHeight;
@@ -751,10 +766,13 @@ document.querySelectorAll('[data-to-top]').forEach((a) => a.addEventListener('cl
             let d = 0;
             rooms.forEach((sec, i) => {
                 const on = state[i].cur;
-                sec.style.setProperty('--room-on', on.toFixed(4));
-                // oda gölgesi ekran neredeyse kararınca gelir; yoksa bölüm kenarı seçilir
-                sec.style.setProperty('--room-deep', (on ** 4).toFixed(4));
+                const v = on.toFixed(3);
                 d = Math.max(d, on);
+                if (state[i].w === v) return;    // değişmediyse stile dokunma
+                state[i].w = v;
+                layers[i].on.forEach((el) => el.style.setProperty('--room-on', v));
+                // oda gölgesi ekran neredeyse kararınca gelir; yoksa bölüm kenarı seçilir
+                layers[i].deep?.style.setProperty('--room-deep', (on ** 4).toFixed(3));
             });
             veil.style.opacity = (d * 0.97).toFixed(4);
             if ((d > 0.5) !== dark) { dark = d > 0.5; document.documentElement.classList.toggle('room-dark', dark); }
@@ -762,7 +780,7 @@ document.querySelectorAll('[data-to-top]').forEach((a) => a.addEventListener('cl
         const frame = (now) => {
             const dt = prev ? Math.min(0.1, (now - prev) / 1000) : 1 / 60;
             prev = now;
-            const k = still.matches ? 1 : 1 - Math.exp(-dt / TAU);
+            const k = still.matches || snap ? 1 : 1 - Math.exp(-dt / TAU);
             let moving = false;
             state.forEach((st) => {
                 if (st.cur < 0) st.cur = st.target;           // ilk açılışta doğrudan yerine
@@ -777,6 +795,8 @@ document.querySelectorAll('[data-to-top]').forEach((a) => a.addEventListener('cl
         const wake = () => { measure(); if (!raf) raf = requestAnimationFrame(frame); };
         addEventListener('scroll', wake, { passive: true });
         addEventListener('resize', wake, { passive: true });
+        addEventListener('load', wake);
+        addEventListener('pageshow', (e) => { if (e.persisted) { snap = true; wake(); } });
         wake();
     }
 }

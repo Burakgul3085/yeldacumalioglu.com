@@ -12,7 +12,9 @@
 
 /* ışık katmanları: hepsi aynı yumuşak opacity geçişini kullanır */
 .lamp-spot, .lamp-beam, .lamp-dust, .lamp-halo, .lamp-bulb {
-    opacity: calc(var(--lamp-a) * var(--dim) * var(--room-on, 1)); transition: opacity .9s cubic-bezier(.4, 0, .2, 1); will-change: opacity; }
+    opacity: calc(var(--lamp-a) * var(--dim) * var(--room-on, 1)); will-change: opacity; }
+/* geçiş yalnızca aç/kapa ve söz değişiminde (JS .lamp-anim ekler); kaydırırken ışık gecikmeden izler */
+.lamp-anim :is(.lamp-spot, .lamp-beam, .lamp-dust, .lamp-halo, .lamp-bulb) { transition: opacity .9s cubic-bezier(.4, 0, .2, 1); }
 
 /* odanın karanlığı: ışığın dışı koyulaşır; lamba sönünce bir kat daha */
 .lamp-room { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: var(--room-deep, 1);
@@ -98,6 +100,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
     .lamp-dust i { animation: none; opacity: .45; }
-    .lamp-spot, .lamp-beam, .lamp-dust, .lamp-halo, .lamp-bulb, .lamp-room::after, .lamp-shade-dark,
+    .lamp-anim :is(.lamp-spot, .lamp-beam, .lamp-dust, .lamp-halo, .lamp-bulb), .lamp-room::after, .lamp-shade-dark,
     .has-lamp .wrap blockquote, .has-lamp .wrap cite { transition-duration: .2s; }
 }
