@@ -75,12 +75,22 @@ class MenuItem extends Model
     public static function tree(string $location)
     {
         // Model nesneleri önbelleğe serileştirilmez (cache.serializable_classes=false); istek başına bir kez sorgulanır.
-        static $memo = [];
-
-        return $memo[$location] ??= static::query()
+        return once(fn () => static::withoutEmptySections(static::query()
             ->with(['children' => fn ($q) => $q->where('is_active', true)->orderBy('sort'), 'children.page', 'page'])
             ->where('location', $location)->whereNull('parent_id')->where('is_active', true)
-            ->orderBy('sort')->get();
+            ->orderBy('sort')->get()));
+    }
+
+    /** Arşivde yayımlanmış albüm yokken "Arşiv" bağlantısı menüde gösterilmez. */
+    protected static function withoutEmptySections($items)
+    {
+        if (ArchiveCollection::hasPublicContent()) {
+            return $items;
+        }
+        $hide = fn (self $m) => $m->link_type === 'route' && $m->route_name === 'archive.index';
+        $items->each(fn (self $m) => $m->setRelation('children', $m->children->reject($hide)->values()));
+
+        return $items->reject($hide)->values();
     }
 
     protected static function booted(): void

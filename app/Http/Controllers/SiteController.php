@@ -188,7 +188,7 @@ class SiteController extends Controller
         $counts = PressItem::published()->selectRaw('type, count(*) as c')->groupBy('type')->pluck('c', 'type');
         $type = $counts->has((string) $request->query('tur')) ? (string) $request->query('tur') : null;
 
-        $items = PressItem::published()->with(['media', 'archiveItem.media'])
+        $items = PressItem::published()->with('media')
             ->when($type, fn ($q) => $q->where('type', $type))
             ->orderByDesc('published_on')->orderByDesc('id')
             ->paginate(20)->withQueryString();
@@ -277,7 +277,7 @@ class SiteController extends Controller
                     ->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('isbn', 'like', $like)
                         ->orWhereHas('people', fn ($p) => $p->where('name', 'like', $like)))->limit(12)->get(),
                 'posts' => Post::published()->where(fn ($w) => $w->whereLocalizedLike('title', $q)->orWhere('body', 'like', $like))->limit(8)->get(),
-                'archive' => ArchiveItem::public()->with('media')->where(fn ($w) => $w->whereLocalizedLike('title', $q)
+                'archive' => ArchiveItem::onSite()->with('media')->where(fn ($w) => $w->whereLocalizedLike('title', $q)
                     ->orWhere('description', 'like', $like)->orWhere('extracted_text', 'like', $like)->orWhere('location', 'like', $like))->limit(12)->get(),
                 'press' => PressItem::published()->where(fn ($w) => $w->whereLocalizedLike('title', $q)->orWhere('outlet', 'like', $like))->limit(8)->get(),
                 'people' => Person::active()->where('name', 'like', $like)->limit(8)->get(),

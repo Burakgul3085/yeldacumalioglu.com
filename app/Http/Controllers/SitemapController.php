@@ -34,7 +34,7 @@ class SitemapController extends Controller
             Book::published()->get(['slug', 'updated_at'])->each(fn ($m) => $add('books.show', $m->slug, $m->updated_at));
             Post::published()->get(['slug', 'updated_at'])->each(fn ($m) => $add('writings.show', $m->slug, $m->updated_at));
             ArchiveCollection::public()->get(['slug', 'updated_at'])->each(fn ($m) => $add('archive.collection', $m->slug, $m->updated_at));
-            ArchiveItem::public()->get(['slug', 'updated_at'])->each(fn ($m) => $add('archive.show', $m->slug, $m->updated_at));
+            ArchiveItem::onSite()->get(['archive_items.slug', 'archive_items.updated_at'])->each(fn ($m) => $add('archive.show', $m->slug, $m->updated_at));
             Event::published()->get(['slug', 'updated_at'])->each(fn ($m) => $add('events.show', $m->slug, $m->updated_at));
             Person::active()->get(['slug', 'updated_at'])->each(fn ($m) => $add('people.show', $m->slug, $m->updated_at));
 

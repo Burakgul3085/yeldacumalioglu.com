@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\PressItems;
 
 use App\Filament\Support\Localized;
-use App\Models\ArchiveItem;
 use App\Models\PressItem;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -53,8 +52,6 @@ class PressItemResource extends Resource
                 TextInput::make('url')->label('Bağlantı')->url()->columnSpan(2),
             ]),
             SpatieMediaLibraryFileUpload::make('clipping')->label('Kupür / ekran görüntüsü')->collection('clipping')->multiple()->image()->reorderable(),
-            Select::make('archive_item_id')->label('İlgili arşiv öğesi')->searchable()
-                ->options(fn () => ArchiveItem::latest()->limit(200)->get()->mapWithKeys(fn ($a) => [$a->id => $a->t('title')])),
             Grid::make(2)->schema([
                 Toggle::make('is_featured')->label('Öne çıkan'),
                 Toggle::make('is_published')->label('Yayında')->default(true),

@@ -2,49 +2,74 @@
 
 namespace App\Filament\Resources\ArchiveCollections;
 
-use App\Filament\Resources\ArchiveItems\ArchiveItemResource;
+use App\Filament\Resources\ArchiveCollections\RelationManagers\ItemsRelationManager;
 use App\Filament\Support\Localized;
 use App\Models\ArchiveCollection;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Table;
 
+/** Arşiv = albümler. Her albümün fotoğrafları albüm sayfasının içinde yönetilir. */
 class ArchiveCollectionResource extends Resource
 {
     protected static ?string $model = ArchiveCollection::class;
 
-    protected static ?string $slug = 'koleksiyonlar';
+    protected static ?string $slug = 'albumler';
 
-    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-folder';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-photo';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Dijital arşiv';
+    protected static string|\UnitEnum|null $navigationGroup = 'Arşiv';
 
-    protected static ?string $modelLabel = 'koleksiyon';
+    protected static ?string $navigationLabel = 'Albümler';
 
-    protected static ?string $pluralModelLabel = 'Koleksiyonlar';
+    protected static ?string $modelLabel = 'albüm';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?string $pluralModelLabel = 'Albümler';
+
+    protected static ?int $navigationSort = 1;
+
+    public static function visibilityField(): ToggleButtons
+    {
+        return ToggleButtons::make('visibility')->label('Kimler görebilir?')
+            ->options(ArchiveCollection::VISIBILITIES)
+            ->icons(['public' => 'heroicon-o-globe-alt', 'unlisted' => 'heroicon-o-link', 'private' => 'heroicon-o-lock-closed'])
+            ->colors(['public' => 'success', 'unlisted' => 'warning', 'private' => 'danger'])
+            ->default('public')->inline()->required()
+            ->helperText('Herkese açık: Arşiv sayfasında görünür. Gizli bağlantı: listede görünmez, yalnızca bağlantıyı paylaştığınız kişi açar. Sadece ben: yalnızca panele giriş yapanlar görür.');
+    }
 
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Localized::tabs(fn (string $l, bool $d) => [
-                TextInput::make("title.{$l}")->label('Koleksiyon adı')->required($d),
-                RichEditor::make("description.{$l}")->label('Açıklama')->toolbarButtons([['bold', 'italic', 'link']]),
-            ], 'collection'),
-            Grid::make(2)->schema([
-                ArchiveItemResource::visibilityField(),
-                TextInput::make('slug')->label('Adres (slug)')->unique(ignoreRecord: true),
+            Section::make()->schema([
+                Localized::tabs(fn (string $l, bool $d) => [
+                    TextInput::make("title.{$l}")->label('Albüm adı')->required($d)->maxLength(120)
+                        ->placeholder($d ? 'Ör. Fuarlar ve imza günleri' : 'Book fairs and signings'),
+                    RichEditor::make("description.{$l}")->label('Albümün hikâyesi')
+                        ->helperText($d ? 'İki üç cümle yeterli; albüm sayfasının başında görünür.' : null)
+                        ->toolbarButtons([['bold', 'italic', 'link'], ['undo', 'redo']]),
+                ], 'collection'),
+                static::visibilityField(),
+                TextInput::make('share_link')->label('Paylaşım bağlantısı')->readOnly()->dehydrated(false)
+                    ->visible(fn (?ArchiveCollection $record, Get $get) => $record?->share_token && $get('visibility') === 'unlisted')
+                    ->formatStateUsing(fn (?ArchiveCollection $record) => $record?->share_token
+                        ? route('tr.archive.collection', ['collection' => $record->slug, 'k' => $record->share_token]) : null)
+                    ->helperText('Bu bağlantıyı paylaştığınız kişi albümü ve içindeki fotoğrafları görebilir.'),
+                Section::make('Ayrıntılar (isteğe bağlı)')->collapsed()->compact()->schema([
+                    TextInput::make('slug')->label('Adres (slug)')->unique(ignoreRecord: true)
+                        ->helperText('Boş bırakılırsa albüm adından oluşturulur.'),
+                ]),
             ]),
-            SpatieMediaLibraryFileUpload::make('cover')->label('Kapak görseli')->collection('cover')->image()->imageEditor(),
         ])->columns(1);
     }
 
@@ -53,14 +78,37 @@ class ArchiveCollectionResource extends Resource
         return $table
             ->reorderable('sort')
             ->defaultSort('sort')
+            ->modifyQueryUsing(fn ($query) => $query->with(['media', 'coverItem.media'])
+                ->withCount('items')->withMin('items as first_date', 'date')->withMax('items as last_date', 'date'))
             ->columns([
-                SpatieMediaLibraryImageColumn::make('cover')->collection('cover')->conversion('thumb')->label(''),
-                Localized::column('title', 'Koleksiyon')->weight('bold'),
-                TextColumn::make('items_count')->counts('items')->label('Öğe'),
-                TextColumn::make('visibility')->label('Görünürlük')->badge()->formatStateUsing(fn ($state) => ArchiveCollection::VISIBILITIES[$state] ?? $state)
+                ViewColumn::make('cover')->label('')->view('filament.columns.album-cover'),
+                Localized::column('title', 'Albüm')->weight('bold')
+                    ->description(fn (ArchiveCollection $r) => ArchiveCollection::spanOf([$r->first_date, $r->last_date])),
+                TextColumn::make('items_count')->label('Kayıt')->alignCenter(),
+                TextColumn::make('visibility')->label('Görünürlük')->badge()
+                    ->formatStateUsing(fn ($state) => ArchiveCollection::VISIBILITIES[$state] ?? $state)
                     ->color(fn ($state) => ['public' => 'success', 'unlisted' => 'warning', 'private' => 'danger'][$state] ?? 'gray'),
             ])
-            ->recordActions([EditAction::make(), DeleteAction::make()]);
+            ->recordActions([
+                Action::make('view')->label('')->tooltip('Sitede gör')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
+                    ->url(fn (ArchiveCollection $r) => route('tr.archive.collection', array_filter(['collection' => $r->slug, 'k' => $r->visibility === 'unlisted' ? $r->share_token : null])))
+                    ->openUrlInNewTab(),
+                EditAction::make()->label('Aç'),
+                DeleteAction::make()->modalDescription('Albüm ve içindeki bütün fotoğraflar kalıcı olarak silinir.'),
+            ])
+            ->emptyStateIcon('heroicon-o-photo')
+            ->emptyStateHeading('Henüz albüm yok')
+            ->emptyStateDescription('İlk albümü oluşturun, sonra fotoğrafları içine sürükleyip bırakın. Arşiv sayfası ilk albüm yayımlandığında menüde görünür.');
+    }
+
+    public static function getRelations(): array
+    {
+        return [ItemsRelationManager::class];
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        return (string) ArchiveCollection::count() ?: null;
     }
 
     public static function getPages(): array

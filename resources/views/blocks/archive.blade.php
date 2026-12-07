@@ -1,5 +1,5 @@
 @php
-    $items = \App\Models\ArchiveItem::public()->with('media')
+    $items = \App\Models\ArchiveItem::onSite()->with('media')
         ->orderByDesc('is_featured')->orderByDesc('date')->limit((int) ($data['limit'] ?? 3) ?: 3)->get();
 @endphp
 @if ($items->isNotEmpty())

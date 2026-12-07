@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\ArchiveCollection;
 use App\Models\ArchiveItem;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -10,13 +11,15 @@ use Illuminate\Support\Str;
 class ArchiveImporter
 {
     /**
-     * Panelden toplu yüklenen dosyaları arşiv öğesine dönüştürür.
+     * Albüme toplu yüklenen dosyaların her birini ayrı bir kayıt yapar.
+     * Başlık boş kalır (sonradan yazılabilir); tarih fotoğrafın çekim bilgisinden (EXIF) alınır.
      *
      * @param  array<string>  $paths  "local" diskindeki geçici dosya yolları
      */
-    public function importUploaded(array $paths, string $type, string $visibility, array $collectionIds = []): int
+    public function importUploaded(array $paths, ?ArchiveCollection $album = null): int
     {
         $disk = Storage::disk('local');
+        $sort = $album ? (int) $album->items()->max('archive_collection_item.sort') : 0;
         $count = 0;
 
         foreach ($paths as $path) {
@@ -26,44 +29,22 @@ class ArchiveImporter
             }
 
             $mime = mime_content_type($full) ?: '';
-            $name = pathinfo($path, PATHINFO_FILENAME);
             $date = $this->exifDate($full, $mime);
 
             $item = ArchiveItem::create([
-                'title' => ['tr' => $this->humanize($name)],
-                'type' => $type === 'auto' ? $this->guessType($mime) : $type,
-                'visibility' => $visibility,
-                'date' => $date,
+                'title' => ['tr' => ''],
+                'type' => ArchiveItem::typeFor($mime),
+                'visibility' => 'public',
+                'date' => $date?->toDateString(),
                 'date_precision' => $date ? 'day' : 'unknown',
             ]);
 
             $item->addMedia($full)->toMediaCollection('files', 'archive');
-
-            if ($collectionIds) {
-                $item->collections()->sync($collectionIds);
-            }
+            $album?->items()->attach($item->id, ['sort' => ++$sort]);
             $count++;
         }
 
         return $count;
-    }
-
-    public function guessType(string $mime): string
-    {
-        return match (true) {
-            str_starts_with($mime, 'image/') => 'photo',
-            str_starts_with($mime, 'video/') => 'video',
-            str_starts_with($mime, 'audio/') => 'audio',
-            default => 'document',
-        };
-    }
-
-    public function humanize(string $filename): string
-    {
-        $s = preg_replace('/[_\-]+/u', ' ', $filename);
-        $s = preg_replace('/\s+/u', ' ', trim((string) $s));
-
-        return Str::ucfirst($s ?: 'Adsız belge');
     }
 
     public function exifDate(string $file, string $mime): ?Carbon

@@ -556,6 +556,146 @@ document.querySelectorAll('[data-viewer]').forEach((v) => {
     }));
 });
 
+/* ---------- Albüm görüntüleyici (büyük fotoğraf, önceki / sonraki, klavye, kaydırma) ---------- */
+document.querySelectorAll('[data-gallery]').forEach((gal) => {
+    /* satırları tam ölçüyle diz: dolu satırlar kenardan kenara, son satır yeterince doluysa o da; değilse ortada */
+    const cells = [...gal.children];
+    let lastW = 0;
+    const lay = () => {
+        const W = gal.clientWidth;
+        if (!W || W === lastW) return;
+        lastW = W;
+        const cs = getComputedStyle(gal);
+        const h = parseFloat(cs.getPropertyValue('--h')) || 300;
+        const gap = parseFloat(cs.columnGap) || 0;
+        const fit = (row, height) => {
+            const ws = row.map((c) => Math.floor(c.r * height));
+            const spare = Math.round(W - gap * (row.length - 1) - ws.reduce((a, b) => a + b, 0));
+            if (height !== h && spare > 0) ws[ws.length - 1] += spare;
+            row.forEach((c, k) => { c.el.style.flex = '0 0 auto'; c.el.style.width = `${ws[k]}px`; });
+        };
+        let row = [];
+        let sum = 0;
+        cells.forEach((el) => {
+            const r = parseFloat(el.style.getPropertyValue('--r')) || 1;
+            row.push({ el, r });
+            sum += r;
+            if (sum * h + gap * (row.length - 1) >= W) {
+                fit(row, (W - gap * (row.length - 1)) / sum);
+                row = []; sum = 0;
+            }
+        });
+        if (row.length) {
+            const natural = sum * h + gap * (row.length - 1);
+            fit(row, natural >= W * 0.72 ? (W - gap * (row.length - 1)) / sum : h);
+        }
+        gal.classList.add('is-laid');
+    };
+    lay();
+    new ResizeObserver(lay).observe(gal);
+
+    const links = [...gal.querySelectorAll('.ab-open')].filter((a) => a.dataset.kind !== 'doc');
+    if (!links.length) return;
+    const L = gal.dataset;
+    const total = links.length;
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    const lb = document.createElement('div');
+    lb.className = 'lb';
+    lb.setAttribute('role', 'dialog');
+    lb.setAttribute('aria-modal', 'true');
+    lb.innerHTML = `<div class="lb-top"><span class="lb-count" aria-live="polite"></span>
+            <button type="button" class="lb-close">${esc(L.lClose)} <span aria-hidden="true">×</span></button></div>
+        <div class="lb-stage"><figure class="lb-fig"></figure>
+            <button type="button" class="lb-nav lb-prev" aria-label="${esc(L.lPrev)}">←</button>
+            <button type="button" class="lb-nav lb-next" aria-label="${esc(L.lNext)}">→</button></div>
+        <div class="lb-cap"><b class="lb-title"></b><span class="lb-meta"></span><p class="lb-note"></p><a class="lb-more"></a></div>`;
+    document.body.appendChild(lb);
+    const $ = (sel) => lb.querySelector(sel);
+    const fig = $('.lb-fig');
+    const prevB = $('.lb-prev');
+    const nextB = $('.lb-next');
+    let idx = -1;
+    let opener = null;
+    let swapT = 0;
+
+    const preload = (i) => { const a = links[i]; if (a && a.dataset.kind === 'img') { const im = new Image(); im.src = a.dataset.src; } };
+    const paint = (i) => {
+        const d = links[i].dataset;
+        fig.innerHTML = d.kind === 'video'
+            ? `<div class="lb-video"><iframe src="${esc(d.embed)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(d.title || links[i].getAttribute('aria-label'))}"></iframe></div>`
+            : `<img src="${esc(d.src)}" alt="${esc(d.title)}">`;
+        $('.lb-count').textContent = L.lOf.replace('{n}', d.n).replace('{total}', L.total);
+        $('.lb-title').textContent = d.title;
+        $('.lb-meta').textContent = d.meta;
+        $('.lb-note').textContent = d.note;
+        const more = $('.lb-more');
+        more.href = links[i].href;
+        more.textContent = L.lDetails;
+        prevB.disabled = i === 0;
+        nextB.disabled = i === total - 1;
+        preload(i + 1); preload(i - 1);
+    };
+    const show = (i, dir = 0) => {
+        if (i < 0 || i >= total || i === idx) return;
+        const first = idx === -1;
+        idx = i;
+        if (first || reduced) { paint(i); return; }
+        clearTimeout(swapT);
+        fig.style.setProperty('--dx', `${dir * -24}px`);
+        fig.classList.add('swap');
+        swapT = setTimeout(() => {
+            paint(i);
+            fig.style.setProperty('--dx', `${dir * 24}px`);
+            requestAnimationFrame(() => requestAnimationFrame(() => fig.classList.remove('swap')));
+        }, 220);
+    };
+    const open = (i) => {
+        opener = document.activeElement;
+        idx = -1;
+        show(i);
+        root.classList.add('lb-lock');
+        lb.classList.add('open');
+        $('.lb-close').focus({ preventScroll: true });
+    };
+    const close = () => {
+        lb.classList.remove('open');
+        root.classList.remove('lb-lock');
+        setTimeout(() => { if (!lb.classList.contains('open')) fig.innerHTML = ''; }, 460);
+        opener?.focus({ preventScroll: true });
+    };
+
+    links.forEach((a, i) => a.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        open(i);
+    }));
+    $('.lb-close').addEventListener('click', close);
+    prevB.addEventListener('click', () => show(idx - 1, -1));
+    nextB.addEventListener('click', () => show(idx + 1, 1));
+    $('.lb-stage').addEventListener('click', (e) => { if (e.target === e.currentTarget || e.target === fig) close(); });
+    document.addEventListener('keydown', (e) => {
+        if (!lb.classList.contains('open')) return;
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(idx - 1, -1);
+        else if (e.key === 'ArrowRight') show(idx + 1, 1);
+        else if (e.key === 'Tab') {
+            const f = [...lb.querySelectorAll('button:not([disabled]), a[href], iframe')];
+            const k = f.indexOf(document.activeElement);
+            if (e.shiftKey && k <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+            else if (!e.shiftKey && k === f.length - 1) { e.preventDefault(); f[0].focus(); }
+        }
+    });
+    let x0 = null;
+    lb.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', (e) => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0;
+        x0 = null;
+        if (Math.abs(dx) > 50) dx < 0 ? show(idx + 1, 1) : show(idx - 1, -1);
+    }, { passive: true });
+});
+
 /* ---------- Çerez onayı + analiz ---------- */
 const cookie = document.getElementById('cookie');
 const loadAnalytics = () => {

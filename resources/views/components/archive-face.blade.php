@@ -20,7 +20,7 @@
 
         @case('clip')
             <span class="af-paper">
-                <span class="af-clip-head"><i>{{ $item->dateLabel() }}</i><b>{{ $item->source ?: __('site.archive_page.press') }}</b></span>
+                <span class="af-clip-head"><i>{{ $item->dateLabel() }}</i><b>{{ $item->source ?: $item->typeLabel() }}</b></span>
                 <span class="af-clip-title">{{ $short }}</span>
                 <span class="af-clip-cols"><span><b class="af-drop">{{ mb_substr($title, 0, 1) }}</b></span><span></span></span>
             </span>
@@ -76,7 +76,7 @@
 
         @default
             <span class="af-sheet">
-                <span class="af-sheet-head"><b>{{ $item->typeLabel() }}</b><i>No. {{ $item->accession() }}</i></span>
+                <span class="af-sheet-head"><b>{{ $item->typeLabel() }}</b><i>{{ $item->location }}</i></span>
                 <span class="af-sheet-title">{{ $short }}</span>
                 <span class="af-sheet-lines"></span>
                 <span class="af-round">{{ $year ?: '✦' }}</span>

@@ -37,11 +37,6 @@ class PressItem extends Model implements HasMedia
         $this->addMediaCollection('clipping');
     }
 
-    public function archiveItem()
-    {
-        return $this->belongsTo(ArchiveItem::class);
-    }
-
     public function scopePublished($q)
     {
         return $q->where('is_published', true);

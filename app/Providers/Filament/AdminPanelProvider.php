@@ -55,7 +55,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Site'),
                 NavigationGroup::make('Yayıncılık'),
                 NavigationGroup::make('Kalemimden'),
-                NavigationGroup::make('Dijital arşiv'),
+                NavigationGroup::make('Arşiv'),
                 NavigationGroup::make('Kamusal'),
                 NavigationGroup::make('İletişim'),
                 NavigationGroup::make('Sistem')->collapsed(),

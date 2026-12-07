@@ -15,11 +15,11 @@ use Illuminate\Support\Facades\Route;
 */
 $paths = [
     'tr' => ['about' => 'hikaye', 'imprints' => 'yayinevleri', 'books' => 'kitaplar', 'writings' => 'kalemimden',
-        'archive' => 'arsiv', 'collection' => 'koleksiyon', 'press' => 'basinda', 'events' => 'etkinlikler', 'people' => 'yazarlar',
+        'archive' => 'arsiv', 'collection' => 'album', 'old_collection' => 'koleksiyon', 'press' => 'basinda', 'events' => 'etkinlikler', 'people' => 'yazarlar',
         'presskit' => 'basin-kiti', 'contact' => 'iletisim', 'search' => 'ara', 'privacy' => 'kvkk', 'cookies' => 'cerez-politikasi',
         'newsletter' => 'bulten'],
     'en' => ['about' => 'story', 'imprints' => 'imprints', 'books' => 'books', 'writings' => 'writings',
-        'archive' => 'archive', 'collection' => 'collection', 'press' => 'press', 'events' => 'events', 'people' => 'authors',
+        'archive' => 'archive', 'collection' => 'album', 'old_collection' => 'collection', 'press' => 'press', 'events' => 'events', 'people' => 'authors',
         'presskit' => 'press-kit', 'contact' => 'contact', 'search' => 'search', 'privacy' => 'privacy', 'cookies' => 'cookie-policy',
         'newsletter' => 'newsletter'],
 ];
@@ -43,6 +43,7 @@ foreach ($paths as $locale => $p) {
 
             Route::get($p['archive'], [ArchiveController::class, 'index'])->name('archive.index');
             Route::get($p['archive'].'/'.$p['collection'].'/{collection:slug}', [ArchiveController::class, 'collection'])->name('archive.collection');
+            Route::get($p['archive'].'/'.$p['old_collection'].'/{slug}', fn (string $slug) => redirect(lroute('archive.collection', $slug), 301));
             Route::get($p['archive'].'/{item:slug}', [ArchiveController::class, 'show'])->name('archive.show');
 
             Route::get($p['press'], [SiteController::class, 'press'])->name('press.index');

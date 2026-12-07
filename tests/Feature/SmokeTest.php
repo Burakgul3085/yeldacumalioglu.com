@@ -22,7 +22,7 @@ class SmokeTest extends TestCase
         parent::setUp();
         \Illuminate\Support\Facades\Storage::fake('public');
         \Illuminate\Support\Facades\Storage::fake('archive');
-        $this->seed([RoleSeeder::class, ContentSeeder::class, \Database\Seeders\ArchiveSeeder::class]);
+        $this->seed([RoleSeeder::class, ContentSeeder::class]);
     }
 
     public function test_public_pages_render(): void
