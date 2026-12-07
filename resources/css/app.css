@@ -29,6 +29,7 @@
 @import './book.css';
 @import './press-page.css';
 @import './archive-page.css';
+@import './search.css';
 
 :root {
     --paper: #F3EEE4; --paper-2: #EAE2D2; --ink: #17130F; --ink-soft: #4A433A; --muted: #847969;
@@ -506,10 +507,6 @@ a.press-row:hover { background: color-mix(in srgb, var(--paper-2) 60%, transpare
 .cookie button.primary { background: var(--ink); color: var(--paper); padding: 10px 16px; }
 
 /* Arama katmanı */
-.search-layer { position: fixed; inset: 0; z-index: 85; background: color-mix(in srgb, var(--paper) 96%, transparent); backdrop-filter: blur(8px); display: none; align-items: flex-start; justify-content: center; padding-top: 22vh; }
-.search-layer.open { display: flex; animation: icin .5s var(--ease); }
-.search-layer form { width: min(900px, 90vw); border-bottom: 1px solid var(--ink); display: flex; }
-.search-layer input { flex: 1; background: none; border: 0; outline: none; font-family: var(--serif); font-size: clamp(32px, 5vw, 64px); font-weight: 300; padding: 10px 0; min-width: 0; }
 
 /* Tema geçişi */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

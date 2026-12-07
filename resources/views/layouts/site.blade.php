@@ -132,15 +132,7 @@
     </div>
 </div>
 
-<div class="search-layer" id="search-layer" role="dialog" aria-label="{{ __('site.search') }}">
-    <form action="{{ lroute('search') }}" method="get" role="search">
-        <label for="global-q" class="visually-hidden">{{ __('site.search') }}</label>
-        <input id="global-q" type="search" name="q" placeholder="{{ __('site.search_placeholder') }}" autocomplete="off">
-        <button type="submit" class="icon-btn" aria-label="{{ __('site.search') }}" style="align-self:center">
-            <svg viewBox="0 0 26 10" fill="none" stroke="currentColor"><path d="M0 5h25M21 1l4 4-4 4"/></svg>
-        </button>
-    </form>
-</div>
+@include('partials.search-layer')
 
 <main id="main">
     @yield('content')

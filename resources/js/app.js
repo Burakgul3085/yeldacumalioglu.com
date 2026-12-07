@@ -177,15 +177,192 @@ document.querySelectorAll('[data-menu-open]').forEach((b) => b.addEventListener(
 document.querySelectorAll('[data-menu-close]').forEach((b) => b.addEventListener('click', () => toggleMenu(false)));
 drawer?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => toggleMenu(false)));
 
-/* ---------- Arama katmanı ---------- */
+/* ---------- Arama katmanı: canlı öneriler, klavyeyle gezinme, son aramalar ---------- */
 const layer = document.getElementById('search-layer');
-const openSearch = () => { layer?.classList.add('open'); setTimeout(() => layer?.querySelector('input')?.focus(), 50); };
-const closeSearch = () => layer?.classList.remove('open');
-document.querySelectorAll('[data-search-open]').forEach((b) => b.addEventListener('click', openSearch));
-layer?.addEventListener('click', (e) => { if (e.target === layer) closeSearch(); });
+let openSearch = () => {};
+let closeSearch = () => {};
+if (layer) {
+    const input = layer.querySelector('#global-q');
+    const form = layer.querySelector('.sl-form');
+    const clearB = layer.querySelector('.sl-clear');
+    const start = layer.querySelector('.sl-start');
+    const box = layer.querySelector('.sl-results');
+    const recentWrap = layer.querySelector('.sl-recent');
+    const recentList = recentWrap.querySelector('.sl-chips');
+    const L = layer.dataset;
+    const RKEY = 'yc-recent-search';
+    const escH = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    // sunucudaki katlamanın aynısı: Türkçe harf ve büyük/küçük harf duyarsız, uzunluğu korur
+    const FOLD = { İ: 'i', I: 'ı', Ç: 'ç', Ğ: 'ğ', Ö: 'ö', Ş: 'ş', Ü: 'ü', Â: 'â', Î: 'î', Û: 'û' };
+    const PLAIN = { ı: 'i', ç: 'c', ğ: 'g', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u', á: 'a', à: 'a', ä: 'a', é: 'e', è: 'e', ê: 'e', ë: 'e', í: 'i', ï: 'i', ó: 'o', ò: 'o', ô: 'o', ú: 'u', ù: 'u', ñ: 'n', ß: 's', '’': "'" };
+    const fold = (s) => [...String(s)].map((ch) => { const a = FOLD[ch] ?? ch.toLowerCase(); return [...a].length === 1 ? (PLAIN[a] ?? a) : ch; }).join('');
+    const mark = (text, q) => {
+        const chars = [...String(text ?? '')];
+        const f = [...fold(chars.join(''))];
+        const on = new Array(chars.length).fill(false);
+        fold(q).split(/\s+/).filter((t) => t.length >= 2).forEach((t) => {
+            const T = [...t];
+            for (let i = 0; i <= f.length - T.length; i++) {
+                if (T.every((c, j) => f[i + j] === c)) for (let j = 0; j < T.length; j++) on[i + j] = true;
+            }
+        });
+        let out = '', open = false;
+        chars.forEach((c, i) => {
+            if (on[i] && !open) { out += '<mark>'; open = true; } else if (!on[i] && open) { out += '</mark>'; open = false; }
+            out += escH(c);
+        });
+        return out + (open ? '</mark>' : '');
+    };
+    const ICONS = {
+        pages: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+        story: '<path d="M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z"/><path d="M12 5.5V19"/>',
+        books: '<path d="M5 4h4v16H5zM10 4h4v16h-4z"/><path d="M15.5 4.6l3.8-1 3.7 15.5-3.8 1z"/>',
+        imprints: '<path d="M4 20h16M6 20V9l6-5 6 5v11"/><path d="M10 20v-6h4v6"/>',
+        posts: '<path d="M4 20l1.5-5L16 4.5l3.5 3.5L9 18.5z"/><path d="M14 6.5l3.5 3.5"/>',
+        archive: '<rect x="3.5" y="5" width="17" height="14" rx="1"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8 8"/>',
+        albums: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 3v18"/>',
+        events: '<rect x="3.5" y="5" width="17" height="15" rx="1"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+        press: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M7.5 9h6M7.5 12.5h6M7.5 16h4"/>',
+        people: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
+    };
+    const icon = (g) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true">${ICONS[g] || ICONS.pages}</svg>`;
+
+    /* son aramalar (yalnızca bu tarayıcıda) */
+    const recent = { get: () => { try { return JSON.parse(store.get(RKEY) || '[]'); } catch { return []; } } };
+    const saveRecent = (q) => {
+        q = q.trim(); if (q.length < 2) return;
+        const list = [q, ...recent.get().filter((x) => fold(x) !== fold(q))].slice(0, 6);
+        store.set(RKEY, JSON.stringify(list));
+    };
+    const paintRecent = () => {
+        const list = recent.get();
+        recentWrap.hidden = !list.length;
+        recentList.innerHTML = list.map((q) => `<li><button type="button" class="sl-chip" data-q="${escH(q)}">${escH(q)}</button></li>`).join('');
+    };
+    recentList.addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (b) { input.value = b.dataset.q; onInput(true); input.focus(); } });
+    layer.querySelector('.sl-recent-clear').addEventListener('click', () => { store.set(RKEY, '[]'); paintRecent(); input.focus(); });
+
+    /* sonuçlar */
+    let active = -1;
+    let seq = 0;
+    let timer = 0;
+    let last = '';
+    const cache = new Map();
+    const opts = () => [...box.querySelectorAll('.sl-item, .sl-all')];
+    const setActive = (i) => {
+        const list = opts();
+        if (!list.length) { active = -1; return; }
+        active = (i + list.length) % list.length;
+        list.forEach((el, k) => { el.classList.toggle('is-active', k === active); el.setAttribute('aria-selected', k === active ? 'true' : 'false'); });
+        list[active].scrollIntoView({ block: 'nearest' });
+        input.setAttribute('aria-activedescendant', list[active].id);
+    };
+    const showStart = () => {
+        box.hidden = true; box.innerHTML = ''; start.hidden = false; active = -1;
+        input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant');
+        paintRecent();
+    };
+    const render = (d, q) => {
+        start.hidden = true; box.hidden = false; active = -1;
+        input.setAttribute('aria-expanded', 'true');
+        if (!d.total) {
+            box.innerHTML = `<div class="sl-none"><p>${escH(L.lNone.replace(':q', q))}</p><small>${escH(L.lNoneHint)}</small></div>`;
+            start.hidden = false; // boş sonuçta sayfa kısayolları altta kalır
+            return;
+        }
+        let n = 0;
+        box.innerHTML = `<div class="sl-meta">${escH(L.lCount.replace(':count', d.total))}</div>` + d.groups.map((g, gi) => `
+            <section class="sl-group" style="--g:${gi}">
+                <h3 class="sl-gh"><span>${escH(g.label)}</span><i>${g.count}</i></h3>
+                <ul>${g.items.map((it) => `
+                    <li><a class="sl-item" id="sl-o${n++}" role="option" aria-selected="false" href="${escH(it.url)}"${/^https?:/.test(it.url) && !it.url.startsWith(location.origin) ? ' target="_blank" rel="noopener"' : ''}>
+                        <span class="sl-th${it.img ? '' : ' is-ico'}">${it.img ? `<img src="${escH(it.img)}" alt="" loading="lazy" decoding="async">` : icon(g.key)}</span>
+                        <span class="sl-tx">
+                            <b>${mark(it.title, q)}</b>
+                            ${it.snippet ? `<small class="sl-snip">${mark(it.snippet, q)}</small>` : (it.sub ? `<small>${mark(it.sub, q)}</small>` : '')}
+                        </span>
+                        <span class="sl-arr" aria-hidden="true">→</span>
+                    </a></li>`).join('')}
+                </ul>
+            </section>`).join('') +
+            `<a class="sl-all" id="sl-o${n}" role="option" aria-selected="false" href="${escH(d.all)}">${escH(L.lAll.replace(':q', q))} <span>${d.total}</span> <svg viewBox="0 0 26 10" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 5h25M21 1l4 4-4 4"/></svg></a>`;
+        box.querySelectorAll('.sl-item, .sl-all').forEach((a) => a.addEventListener('click', () => saveRecent(q)));
+    };
+    const fetchQ = async (q) => {
+        const key = fold(q);
+        if (cache.has(key)) return cache.get(key);
+        const r = await fetch(`${L.suggest}?q=${encodeURIComponent(q)}`, { headers: { Accept: 'application/json' } });
+        if (!r.ok) throw new Error(r.status);
+        const d = await r.json();
+        cache.set(key, d);
+        return d;
+    };
+    const onInput = (now = false) => {
+        const q = input.value.trim();
+        clearB.hidden = !input.value;
+        clearTimeout(timer);
+        if (q.length < 2) { last = ''; layer.classList.remove('is-busy'); showStart(); return; }
+        if (q === last) return;
+        timer = setTimeout(async () => {
+            const my = ++seq;
+            layer.classList.add('is-busy');
+            try {
+                const d = await fetchQ(q);
+                if (my !== seq) return;
+                last = q;
+                render(d, q);
+            } catch { /* ağ hatasında form yine arama sayfasına gider */ } finally { if (my === seq) layer.classList.remove('is-busy'); }
+        }, now ? 0 : 170);
+    };
+    input.addEventListener('input', () => onInput());
+    clearB.addEventListener('click', () => { input.value = ''; onInput(true); input.focus(); });
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+    });
+    form.addEventListener('submit', (e) => {
+        const q = input.value.trim();
+        const list = opts();
+        if (active >= 0 && list[active]) { e.preventDefault(); saveRecent(q); list[active].click(); return; }
+        if (q.length < 2) { e.preventDefault(); return; }
+        saveRecent(q);
+        // sayfa adı yazıldıysa doğrudan o sayfa
+        const d = cache.get(fold(q));
+        if (d?.exact) { e.preventDefault(); location.href = d.exact; }
+    });
+
+    /* aç / kapat: odak katmanda kalır, kapanınca açan düğmeye döner */
+    let opener = null;
+    openSearch = () => {
+        if (layer.classList.contains('open')) return;
+        opener = document.activeElement;
+        paintRecent();
+        layer.classList.add('open');
+        layer.setAttribute('aria-hidden', 'false');
+        root.classList.add('lb-lock');
+        setTimeout(() => { input.focus(); input.select(); }, 60);
+    };
+    closeSearch = () => {
+        if (!layer.classList.contains('open')) return;
+        layer.classList.remove('open');
+        layer.setAttribute('aria-hidden', 'true');
+        root.classList.remove('lb-lock');
+        opener?.focus?.({ preventScroll: true });
+    };
+    layer.querySelectorAll('[data-search-close]').forEach((b) => b.addEventListener('click', closeSearch));
+    layer.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab') return;
+        const f = [...layer.querySelectorAll('input, button:not([hidden]), a[href]')].filter((el) => el.offsetParent !== null);
+        if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    });
+}
+document.querySelectorAll('[data-search-open]').forEach((b) => b.addEventListener('click', () => openSearch()));
 addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { closeSearch(); toggleMenu(false); }
-    if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement?.tagName || '')) { e.preventDefault(); openSearch(); }
+    const typing = /input|textarea|select/i.test(document.activeElement?.tagName || '') || document.activeElement?.isContentEditable;
+    if ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); openSearch(); }
 });
 
 /* ---------- Gece / gündüz (mürekkep yayılması) ---------- */

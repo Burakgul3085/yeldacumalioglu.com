@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ArchiveItem;
 use App\Models\Book;
 use App\Models\Event;
 use App\Models\Imprint;
@@ -13,6 +12,7 @@ use App\Models\PressItem;
 use App\Models\Quote;
 use App\Models\TimelineEntry;
 use App\Support\Seo;
+use App\Support\SiteSearch;
 use Illuminate\Http\Request;
 
 class SiteController extends Controller
@@ -283,21 +283,33 @@ class SiteController extends Controller
         $this->seo->set(__('site.search'));
         $this->seo->noindex = true;
 
-        $results = [];
-        if (mb_strlen($q) >= 2) {
-            $like = '%'.$q.'%';
-            $results = [
-                'books' => Book::published()->with(['media', 'people'])
-                    ->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('isbn', 'like', $like)
-                        ->orWhereHas('people', fn ($p) => $p->where('name', 'like', $like)))->limit(12)->get(),
-                'posts' => Post::published()->where(fn ($w) => $w->whereLocalizedLike('title', $q)->orWhere('body', 'like', $like))->limit(8)->get(),
-                'archive' => ArchiveItem::onSite()->with('media')->where(fn ($w) => $w->whereLocalizedLike('title', $q)
-                    ->orWhere('description', 'like', $like)->orWhere('extracted_text', 'like', $like)->orWhere('location', 'like', $like))->limit(12)->get(),
-                'press' => PressItem::published()->where(fn ($w) => $w->whereLocalizedLike('title', $q)->orWhere('outlet', 'like', $like))->limit(8)->get(),
-                'people' => Person::active()->where('name', 'like', $like)->limit(8)->get(),
-            ];
+        $result = mb_strlen($q) >= 2 ? SiteSearch::search($q, 60) : null;
+        // bir sayfanın adı yazıldıysa (ör. "iletişim", "arşiv") doğrudan o sayfa açılır
+        if ($result && $result['exact'] && ! $request->boolean('all')) {
+            return redirect($result['exact']);
         }
 
-        return view('pages.search', ['q' => $q, 'results' => $results]);
+        return view('pages.search', ['q' => $q, 'result' => $result, 'pages' => SiteSearch::pages()]);
+    }
+
+    /** Arama katmanı için canlı öneriler (JSON) */
+    public function suggest(Request $request)
+    {
+        $q = mb_substr(trim((string) $request->string('q')), 0, 80);
+        $r = SiteSearch::search($q, 5);
+        $groups = collect($r['groups'])->map(fn ($g, $key) => [
+            'key' => $key,
+            'label' => $g['label'],
+            'count' => $g['count'],
+            'items' => $g['items'],
+        ])->values();
+
+        return response()->json([
+            'q' => $q,
+            'total' => $r['total'],
+            'exact' => $r['exact'],
+            'groups' => $groups,
+            'all' => lroute('search', ['q' => $q, 'all' => 1]),
+        ])->header('Cache-Control', 'private, max-age=60');
     }
 }
