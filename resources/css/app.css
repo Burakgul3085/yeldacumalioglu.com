@@ -596,6 +596,10 @@ a.press-row:hover { background: color-mix(in srgb, var(--paper-2) 60%, transpare
 }
 @media print {
     .site-header, .site-footer, .cookie, .drawer, .search-layer, body::before { display: none !important; }
+    /* kâğıt her zaman açık: gece temasında yazdırılsa da gündüz renkleri kullanılır */
+    :root, :root[data-theme="dark"] { color-scheme: light;
+        --paper: #fff; --paper-2: #F4EFE5; --ink: #17130F; --ink-soft: #4A433A; --muted: #6F6556;
+        --rule: rgba(23, 19, 15, .2); --accent: #6E1A1F; --gold: #9A7A40; --card: #fff; --on-ink: #F3EEE4; --shadow: none; }
     body { background: #fff; color: #000; }
     .fade { opacity: 1; transform: none; }
 }
