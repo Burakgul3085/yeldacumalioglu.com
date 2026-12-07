@@ -552,7 +552,9 @@ document.querySelectorAll('[data-viewer]').forEach((v) => {
     v.querySelectorAll('[data-thumb]').forEach((b) => b.addEventListener('click', () => {
         v.querySelectorAll('[data-thumb]').forEach((x) => x.classList.remove('on'));
         b.classList.add('on');
+        const keep = [...main.querySelectorAll('.ai-hang, .ai-nail')];
         main.innerHTML = b.querySelector('template').innerHTML;
+        main.prepend(...keep);
     }));
 });
 

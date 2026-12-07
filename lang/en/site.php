@@ -239,6 +239,8 @@ return [
         'from_album' => 'From this album',
         'keys' => 'Use ← → to browse',
         'enlarge' => 'Enlarge',
+        'pages' => 'Pages of the album',
+        'side' => 'Personal archive',
     ],
     'about_page' => [
         'brief_label' => 'In brief',

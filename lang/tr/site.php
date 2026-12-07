@@ -240,6 +240,8 @@ return [
         'from_album' => 'Bu albümden',
         'keys' => '← → tuşlarıyla gezinebilirsiniz',
         'enlarge' => 'Büyüt',
+        'pages' => 'Albümün sayfaları',
+        'side' => 'Kişisel arşiv',
     ],
     'about_page' => [
         'brief_label' => 'Kısaca',

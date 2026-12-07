@@ -14,6 +14,7 @@
 <div class="arp">
     {{-- ============ Albümün açılış sayfası: albümün kendisi ve hikâyesi ============ --}}
     <section class="ab-hero">
+        <span class="ab-ghost" aria-hidden="true">{{ roman($number) }}</span>
         <div class="wrap ab-hero-grid">
             <div class="ab-hero-book fade" aria-hidden="true">
                 <x-album-book :album="$album" :n="$number" />
@@ -50,6 +51,12 @@
                     <p>{{ __('site.archive_page.empty') }}</p>
                 </div>
             @else
+                <header class="ab-gal-head fade">
+                    <i aria-hidden="true"></i>
+                    <span class="label label-gold">{{ __('site.archive_page.pages') }}</span>
+                    <span class="ab-gal-count">{{ __('site.archive_page.count', ['count' => $total]) }}</span>
+                    <i aria-hidden="true"></i>
+                </header>
                 <ul @class(['ab-gallery', 'has-caps' => $hasCaps]) style="--h: {{ $rowH }}px" data-album-gallery data-total="{{ $total }}"
                     data-l-prev="{{ __('site.archive_page.prev') }}" data-l-next="{{ __('site.archive_page.next') }}"
                     data-l-close="{{ __('site.archive_page.close') }}" data-l-details="{{ __('site.archive_page.details') }}"

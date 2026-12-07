@@ -40,6 +40,8 @@
                     @if ($embed || $files->isNotEmpty())
                         <div class="ai-viewer" data-viewer>
                             <div class="ai-mount" data-main>
+                                <svg class="ai-hang" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 L50 3 L100 40" vector-effect="non-scaling-stroke"/></svg>
+                                <span class="ai-nail" aria-hidden="true"></span>
                                 @if ($embed)
                                     <div class="ai-embed"><iframe src="{{ $embed }}" allow="fullscreen; picture-in-picture" allowfullscreen title="{{ $heading }}"></iframe></div>
                                 @else

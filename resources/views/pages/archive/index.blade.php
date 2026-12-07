@@ -10,6 +10,7 @@
 
     {{-- ============ Giriş: başlık ve albüme yapıştırılmış bir fotoğraf ============ --}}
     <section class="ar-hero">
+        <span class="ar-side" aria-hidden="true">{{ __('site.archive_page.side') }}@if ($span) <i>✦</i> {{ $span }}@endif</span>
         <div class="wrap ar-hero-grid">
             <div class="ar-intro">
                 <div class="crumb fade"><a class="label" href="{{ lroute('home') }}">{{ $siteName }}</a><span class="label">/</span><span class="label label-gold">{{ __('site.archive') }}</span></div>
@@ -26,6 +27,8 @@
             </div>
 
             <div class="ar-hero-photo">
+                <span class="ar-rings fade" aria-hidden="true"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="99"/><circle cx="100" cy="100" r="88"/><circle class="dot" cx="100" cy="100" r="70"/></svg></span>
+                <span class="ar-ghost" aria-hidden="true">{{ $mono }}</span>
                 @if (count($stack))
                     <a class="ar-stack fade" href="{{ $heroUrl ?? '#' }}" data-n="{{ count($stack) }}" @if (! $heroUrl) tabindex="-1" aria-hidden="true" @endif>
                         @foreach (array_reverse($stack, true) as $k => $p)
