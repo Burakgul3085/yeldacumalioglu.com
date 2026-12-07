@@ -43,7 +43,7 @@
                     <p>{{ __('site.archive_page.empty') }}</p>
                 </div>
             @else
-                <ul @class(['ab-gallery', 'has-caps' => $hasCaps]) style="--h: {{ $rowH }}px" data-gallery data-total="{{ $total }}"
+                <ul @class(['ab-gallery', 'has-caps' => $hasCaps]) style="--h: {{ $rowH }}px" data-album-gallery data-total="{{ $total }}"
                     data-l-prev="{{ __('site.archive_page.prev') }}" data-l-next="{{ __('site.archive_page.next') }}"
                     data-l-close="{{ __('site.archive_page.close') }}" data-l-details="{{ __('site.archive_page.details') }}"
                     data-l-of="{{ __('site.archive_page.of', ['n' => '{n}', 'total' => '{total}']) }}">

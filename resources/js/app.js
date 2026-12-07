@@ -557,7 +557,7 @@ document.querySelectorAll('[data-viewer]').forEach((v) => {
 });
 
 /* ---------- Albüm görüntüleyici (büyük fotoğraf, önceki / sonraki, klavye, kaydırma) ---------- */
-document.querySelectorAll('[data-gallery]').forEach((gal) => {
+document.querySelectorAll('[data-album-gallery]').forEach((gal) => {
     /* satırları tam ölçüyle diz: dolu satırlar kenardan kenara, son satır yeterince doluysa o da; değilse ortada */
     const cells = [...gal.children];
     let lastW = 0;
