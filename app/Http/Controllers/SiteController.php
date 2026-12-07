@@ -231,7 +231,10 @@ class SiteController extends Controller
             'location' => $event->venue ? ['@type' => 'Place', 'name' => $event->venue, 'address' => $event->city] : null,
         ]));
 
-        return view('pages.event', ['event' => $event->load('media')]);
+        $prev = Event::published()->where('starts_at', '<', $event->starts_at)->orderByDesc('starts_at')->first();
+        $next = Event::published()->where('starts_at', '>', $event->starts_at)->orderBy('starts_at')->first();
+
+        return view('pages.event', ['event' => $event->load('media'), 'prev' => $prev, 'next' => $next]);
     }
 
     public function people()
