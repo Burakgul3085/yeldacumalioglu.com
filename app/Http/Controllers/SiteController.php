@@ -10,10 +10,13 @@ use App\Models\Person;
 use App\Models\Post;
 use App\Models\PressItem;
 use App\Models\Quote;
+use App\Models\Setting;
 use App\Models\TimelineEntry;
 use App\Support\Seo;
 use App\Support\SiteSearch;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 class SiteController extends Controller
 {
@@ -269,12 +272,68 @@ class SiteController extends Controller
         ]);
     }
 
+    /** Hazır hukuki metinlerin yürürlük tarihi (metin değiştikçe güncellenir) */
+    protected const LEGAL_EFFECTIVE = '2026-12-08';
+
+    /** Kurulumda gelen yer tutucu metinler: bunlar varken sitedeki hazır metin gösterilir */
+    protected const LEGAL_PLACEHOLDERS = [
+        'KVKK aydınlatma metni yönetim panelinden eklenecektir.',
+        'The privacy notice will be added from the admin panel.',
+        'Bu site yalnızca zorunlu çerezleri kullanır. Ziyaret istatistikleri yalnızca onayınızla etkinleşir.',
+        'This site uses essential cookies only. Visit statistics are enabled only with your consent.',
+    ];
+
     public function legal(string $type)
     {
         $title = $type === 'privacy' ? __('site.privacy') : __('site.cookie_policy');
-        $this->seo->set($title);
+        $this->seo->set($title, __("site.legal_ui.lede.{$type}"));
 
-        return view('pages.legal', ['title' => $title, 'body' => tr(setting("legal.{$type}"))]);
+        $locale = app()->getLocale();
+        $contact = setting('contact', []);
+        $vars = [
+            'controller' => $contact['agent'] ?? setting('general.site_name', 'Yelda Cumalıoğlu'),
+            'email' => $contact['email'] ?? null,
+            'phone' => $contact['phone'] ?? null,
+            'address' => tr($contact['address'] ?? null),
+            'host' => parse_url(url('/'), PHP_URL_HOST) ?: url('/'),
+            'privacyUrl' => lroute('privacy'),
+            'cookiesUrl' => lroute('cookies'),
+            'sessionCookie' => config('session.cookie'),
+        ];
+
+        // yönetim panelinde gerçek bir metin girildiyse o, yoksa sitedeki hazır metin
+        $custom = trim((string) tr(setting("legal.{$type}")));
+        $plain = trim(preg_replace('/\s+/u', ' ', strip_tags($custom)));
+        $useCustom = $plain !== '' && ! in_array($plain, self::LEGAL_PLACEHOLDERS, true);
+        $body = $useCustom ? $custom : view('legal.'.$type.'-'.(view()->exists("legal.{$type}-{$locale}") ? $locale : 'tr'), $vars)->render();
+
+        // içindekiler: her ana başlık (h2) bir madde; kimliği olmayanlara kimlik verilir
+        $toc = [];
+        $body = preg_replace_callback('~<h2([^>]*)>(.*?)</h2>~su', function ($m) use (&$toc) {
+            $text = trim(strip_tags($m[2]));
+            if (preg_match('~\bid="([^"]+)"~', $m[1], $id)) {
+                $slug = $id[1];
+                $attrs = $m[1];
+            } else {
+                $slug = Str::slug($text) ?: 'madde-'.(count($toc) + 1);
+                $attrs = $m[1].' id="'.$slug.'"';
+            }
+            $toc[] = ['id' => $slug, 'title' => $text];
+
+            return '<h2'.$attrs.'><span class="lg-no" aria-hidden="true">'.(count($toc)).'</span>'.$m[2].'</h2>';
+        }, $body);
+
+        $words = str_word_count(strip_tags($body), 0, 'çğıöşüÇĞİÖŞÜâîû’\'');
+
+        return view('pages.legal', [
+            'type' => $type,
+            'title' => $title,
+            'body' => $body,
+            'toc' => $toc,
+            'minutes' => max(1, (int) round($words / 200)),
+            'effective' => Carbon::parse($useCustom ? (Setting::where('key', 'legal')->value('updated_at') ?? self::LEGAL_EFFECTIVE) : self::LEGAL_EFFECTIVE),
+            'controller' => $vars['controller'],
+        ]);
     }
 
     public function search(Request $request)

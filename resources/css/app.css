@@ -30,6 +30,7 @@
 @import './press-page.css';
 @import './archive-page.css';
 @import './search.css';
+@import './legal.css';
 
 :root {
     --paper: #F3EEE4; --paper-2: #EAE2D2; --ink: #17130F; --ink-soft: #4A433A; --muted: #847969;

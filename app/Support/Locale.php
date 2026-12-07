@@ -30,7 +30,8 @@ class Locale
         $name = preg_replace('/^(tr|en)\./', '', $route->getName());
 
         try {
-            return route($target.'.'.$name, $route->parameters());
+            // yalnızca adresteki parametreler; route defaults (ör. legal 'type') sorgu dizesine eklenmesin
+            return route($target.'.'.$name, array_intersect_key($route->parameters(), array_flip($route->parameterNames())));
         } catch (\Throwable) {
             return $target === self::DEFAULT ? url('/') : url('/'.$target);
         }

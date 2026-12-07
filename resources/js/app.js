@@ -1445,3 +1445,57 @@ document.querySelectorAll('[data-book]').forEach((book) => {
     desk.addEventListener('change', reset);
     reset();
 });
+
+/* ---------- Hukuki metinler: içindekiler, yazdırma, çerez tercih paneli ---------- */
+const lgToc = document.querySelector('.lg-toc');
+if (lgToc) {
+    const links = [...lgToc.querySelectorAll('[data-toc]')];
+    const heads = links.map((a) => document.getElementById(a.dataset.toc)).filter(Boolean);
+    let tick = 0;
+    const mark = () => {
+        tick = 0;
+        let cur = heads[0];
+        heads.forEach((h) => { if (h.getBoundingClientRect().top < 160) cur = h; });
+        links.forEach((a) => a.classList.toggle('is-on', a.dataset.toc === cur?.id));
+    };
+    addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(mark); }, { passive: true });
+    mark();
+}
+document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => print()));
+document.querySelectorAll('[data-consent-panel]').forEach((p) => {
+    const sw = p.querySelector('[data-consent-switch]');
+    const lab = p.querySelector('[data-consent-label]');
+    const none = p.querySelector('[data-consent-none]');
+    const saved = p.querySelector('[data-consent-saved]');
+    let t = 0;
+    const paint = () => {
+        const c = store.get('yc-consent');
+        sw.classList.toggle('is-on', c === 'all');
+        lab.textContent = c === 'all' ? lab.dataset.on : lab.dataset.off;
+        none.hidden = !!c;
+    };
+    paint();
+    // alttaki çerez bildiriminden seçim yapılırsa panel de güncellenir
+    cookie?.addEventListener('click', () => setTimeout(paint, 0));
+    p.querySelectorAll('[data-consent-set]').forEach((b) => b.addEventListener('click', () => {
+        const prev = store.get('yc-consent');
+        const next = b.dataset.consentSet;
+        store.set('yc-consent', next);
+        cookie?.classList.remove('show');
+        paint();
+        saved.classList.add('is-on');
+        clearTimeout(t);
+        if (next === 'all' && prev !== 'all') { loadAnalytics(); document.dispatchEvent(new Event('yc:consent')); }
+        if (next !== 'all' && prev === 'all') {
+            // onay geri alındı: ölçüm çerezleri silinir, sayfa yenilenince ölçüm durur
+            const host = location.hostname;
+            const domains = ['', host, `.${host}`, `.${host.split('.').slice(-2).join('.')}`];
+            document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => /^_ga/.test(n)).forEach((n) => {
+                domains.forEach((d) => { document.cookie = `${n}=; Max-Age=0; path=/${d ? `; domain=${d}` : ''}`; });
+            });
+            t = setTimeout(() => location.reload(), 900);
+            return;
+        }
+        t = setTimeout(() => saved.classList.remove('is-on'), 2600);
+    }));
+});
