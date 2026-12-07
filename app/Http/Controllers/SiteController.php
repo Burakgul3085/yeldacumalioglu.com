@@ -213,9 +213,20 @@ class SiteController extends Controller
     {
         $this->seo->set(__('site.events'));
 
+        $upcoming = Event::published()->upcoming()->get();
+        $past = Event::published()->past()->with('media')->paginate(12);
+        // hero takvimi: sıradaki etkinliğin ayı, yoksa bu ay; o ayın bütün etkinlikleri işaretlenir
+        $month = ($upcoming->first()?->starts_at ?? now())->copy()->startOfMonth();
+        $marks = Event::published()->whereBetween('starts_at', [$month, $month->copy()->endOfMonth()])->get()
+            ->mapWithKeys(fn ($e) => [$e->starts_at->day => $e->t('title')])->all();
+
         return view('pages.events', [
-            'upcoming' => Event::published()->upcoming()->get(),
-            'past' => Event::published()->past()->with('media')->paginate(12),
+            'upcoming' => $upcoming,
+            'past' => $past,
+            'month' => $month,
+            'marks' => $marks,
+            'cities' => Event::published()->whereNotNull('city')->where('city', '!=', '')->distinct()->count('city'),
+            'since' => Event::published()->min('starts_at'),
         ]);
     }
 
