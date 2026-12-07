@@ -1087,3 +1087,141 @@ document.querySelectorAll('.hx-text').forEach((box) => {
     document.fonts?.ready.then(fit);
     if ('ResizeObserver' in window) new ResizeObserver(fit).observe(box);
 });
+
+/* ---------- Ana sayfa: arşiv kitabı — yaprak sürüklenerek ya da tıklanarak çevrilir; dar ekranda kaydırılır ---------- */
+document.querySelectorAll('[data-book]').forEach((book) => {
+    const pages = book.querySelector('[data-book-pages]');
+    const leaves = [...book.querySelectorAll('[data-leaf]')];
+    const box = book.closest('section') || document;
+    const prev = box.querySelector('[data-book-prev]');
+    const next = box.querySelector('[data-book-next]');
+    const count = box.querySelector('[data-book-count]');
+    const desk = matchMedia('(min-width: 761px)');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const n = leaves.length;
+    let cur = 0;
+
+    const set = () => {
+        leaves.forEach((l, i) => {
+            const t = i < cur;
+            l.classList.toggle('is-turned', t);
+            l.classList.toggle('is-top', i === cur);
+            l.classList.toggle('is-last', i === cur - 1);
+            l.style.zIndex = t ? i + 1 : n * 2 - i;
+        });
+        if (desk.matches) {
+            count.textContent = `${cur + 1} / ${n + 1}`;
+            prev.disabled = cur === 0;
+            next.disabled = cur === n;
+        }
+    };
+    const lift = (l) => {
+        l.style.zIndex = n * 3;
+        const done = (e) => { if (e.propertyName !== 'transform') return; l.removeEventListener('transitionend', done); set(); };
+        l.addEventListener('transitionend', done);
+        if (calm.matches) set();
+    };
+    const turn = (d) => {
+        const i = d > 0 ? cur : cur - 1;
+        if (i < 0 || i >= n) return;
+        cur += d;
+        set();
+        lift(leaves[i]);
+    };
+
+    /* dar ekran: sayfalar yatay kayar */
+    const slideCount = () => {
+        const total = pages.children.length + n; // yapraklar iki sayfa sayılır
+        const idx = Math.round(pages.scrollLeft / Math.max(1, pages.clientWidth));
+        count.textContent = `${idx + 1} / ${n * 2 + 2}`;
+        prev.disabled = idx === 0;
+        next.disabled = idx >= n * 2 + 1;
+        return total;
+    };
+    let ticking = false;
+    pages.addEventListener('scroll', () => {
+        if (desk.matches || ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => { ticking = false; slideCount(); });
+    }, { passive: true });
+
+    prev.addEventListener('click', () => (desk.matches ? turn(-1) : pages.scrollBy({ left: -pages.clientWidth, behavior: calm.matches ? 'auto' : 'smooth' })));
+    next.addEventListener('click', () => (desk.matches ? turn(1) : pages.scrollBy({ left: pages.clientWidth, behavior: calm.matches ? 'auto' : 'smooth' })));
+
+    /* sürükleyerek çevirme */
+    let st = null;
+    let raf = 0;
+    let suppress = false;
+    const apply = () => {
+        raf = 0;
+        if (!st) return;
+        st.leaf.style.transform = `rotateY(${-180 * st.p}deg)`;
+        st.leaf.style.setProperty('--p', st.p);
+    };
+    pages.addEventListener('pointerdown', (e) => {
+        if (!desk.matches || e.button !== 0) return;
+        const r = pages.getBoundingClientRect();
+        const fwd = e.clientX > r.left + r.width / 2;
+        const i = fwd ? cur : cur - 1;
+        if (i < 0 || i >= n) { st = null; return; }
+        st = { x: e.clientX, lx: e.clientX, lt: e.timeStamp, v: 0, w: r.width / 2, fwd, leaf: leaves[i], p: fwd ? 0 : 1, moved: false, id: e.pointerId };
+    });
+    pages.addEventListener('pointermove', (e) => {
+        if (!st || e.pointerId !== st.id) return;
+        const dx = e.clientX - st.x;
+        if (!st.moved) {
+            if (Math.abs(dx) < 6) return;
+            st.moved = true;
+            try { pages.setPointerCapture(st.id); } catch {}
+            st.leaf.classList.add('is-drag');
+            st.leaf.style.zIndex = n * 3;
+            book.classList.add('is-grabbing');
+        }
+        const dt = Math.max(1, e.timeStamp - st.lt);
+        st.v = (e.clientX - st.lx) / dt;
+        st.lx = e.clientX;
+        st.lt = e.timeStamp;
+        const k = dx / (st.w * 1.05);
+        st.p = Math.min(1, Math.max(0, st.fwd ? -k : 1 - k));
+        if (!raf) raf = requestAnimationFrame(apply);
+    });
+    const end = (e) => {
+        if (!st || e.pointerId !== st.id) return;
+        const s = st;
+        st = null;
+        if (!s.moved) {
+            if (e.type === 'pointerup' && !e.target.closest('a')) turn(s.fwd ? 1 : -1);
+            return;
+        }
+        suppress = true;
+        setTimeout(() => { suppress = false; }, 0);
+        book.classList.remove('is-grabbing');
+        const go = s.fwd ? (s.p > 0.32 || s.v < -0.45) : (s.p < 0.68 || s.v > 0.45);
+        s.leaf.classList.remove('is-drag');
+        s.leaf.style.transform = '';
+        s.leaf.style.removeProperty('--p');
+        if (go) cur += s.fwd ? 1 : -1;
+        set();
+        lift(s.leaf);
+    };
+    pages.addEventListener('pointerup', end);
+    pages.addEventListener('pointercancel', end);
+    pages.addEventListener('click', (e) => { if (suppress) { e.preventDefault(); e.stopPropagation(); } }, true);
+    pages.addEventListener('dragstart', (e) => e.preventDefault());
+
+    /* ilk görünüşte yaprak bir kez hafifçe kalkar */
+    const io = new IntersectionObserver((es) => {
+        if (!es.some((x) => x.isIntersecting)) return;
+        io.disconnect();
+        if (!desk.matches || calm.matches || cur !== 0 || !leaves[0]) return;
+        setTimeout(() => {
+            leaves[0].classList.add('is-tease');
+            leaves[0].addEventListener('animationend', () => leaves[0].classList.remove('is-tease'), { once: true });
+        }, 700);
+    }, { threshold: 0.55 });
+    io.observe(book);
+
+    const reset = () => { cur = 0; set(); pages.scrollLeft = 0; if (!desk.matches) slideCount(); };
+    desk.addEventListener('change', reset);
+    reset();
+});

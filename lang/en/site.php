@@ -241,6 +241,11 @@ return [
         'enlarge' => 'Enlarge',
         'pages' => 'Pages of the album',
         'side' => 'Personal archive',
+        'book_hint' => 'Hold a page by its corner and drag, or click',
+        'book_hint_touch' => 'Swipe to turn the pages',
+        'book_more' => 'More in the *archive*',
+        'book_more_text' => 'Every album, photograph and document on its own page.',
+        'book_page' => 'Page :n',
     ],
     'about_page' => [
         'brief_label' => 'In brief',

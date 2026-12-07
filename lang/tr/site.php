@@ -242,6 +242,11 @@ return [
         'enlarge' => 'Büyüt',
         'pages' => 'Albümün sayfaları',
         'side' => 'Kişisel arşiv',
+        'book_hint' => 'Sayfayı köşesinden tutup sürükleyin ya da tıklayın',
+        'book_hint_touch' => 'Sayfaları kaydırarak çevirin',
+        'book_more' => 'Devamı *arşivde*',
+        'book_more_text' => 'Bütün albümler, fotoğraflar ve belgeler kendi sayfalarında.',
+        'book_page' => 'Sayfa :n',
     ],
     'about_page' => [
         'brief_label' => 'Kısaca',
