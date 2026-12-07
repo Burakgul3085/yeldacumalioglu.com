@@ -156,13 +156,56 @@ document.querySelectorAll('.fade').forEach((el) => {
 
 /* ---------- Üst bar ---------- */
 const header = document.querySelector('.site-header');
+const progress = header?.querySelector('.hd-progress');
 let lastY = 0;
-addEventListener('scroll', () => {
+let progTick = 0;
+// okuma ilerlemesi: kaydırmaya göre yaldız çizgi soldan dolar (yalnızca transform)
+const paintProgress = () => {
+    progTick = 0;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progress.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0})`;
+};
+const onScroll = () => {
     const y = scrollY;
     header?.classList.toggle('scrolled', y > 40);
     header?.classList.toggle('hide', y > 600 && y > lastY && !document.body.classList.contains('menu-open'));
     lastY = y;
-}, { passive: true });
+    if (progress && !progTick) progTick = requestAnimationFrame(paintProgress);
+};
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', () => { if (progress && !progTick) progTick = requestAnimationFrame(paintProgress); }, { passive: true });
+onScroll();
+
+/* aktif sayfa elması: üstüne gelinen bağlantının altına kayar, ayrılınca bulunulan sayfaya döner */
+const navEl = header?.querySelector('.nav');
+const gem = navEl?.querySelector('.nav-gem');
+if (gem) {
+    const current = navEl.querySelector('a[aria-current="page"]');
+    const place = (a) => {
+        if (!a) { gem.classList.remove('on'); return; }
+        const x = `${a.offsetLeft + a.offsetWidth / 2 - 2.5}px`;
+        if (!gem.classList.contains('on')) {
+            // görünmüyorken kaymadan yerine konur, sonra belirir
+            gem.style.transition = 'opacity .35s ease';
+            gem.style.setProperty('--gx', x);
+            void gem.offsetWidth;
+            gem.style.transition = '';
+            gem.classList.add('on');
+            return;
+        }
+        gem.style.setProperty('--gx', x);
+    };
+    navEl.querySelectorAll('a').forEach((a) => {
+        a.addEventListener('mouseenter', () => place(a));
+        a.addEventListener('focus', () => place(a));
+    });
+    navEl.addEventListener('mouseleave', () => place(current));
+    navEl.addEventListener('focusout', (e) => { if (!navEl.contains(e.relatedTarget)) place(current); });
+    const reset = () => { gem.classList.remove('on'); place(current); };
+    reset();
+    document.fonts?.ready.then(reset);
+    new ResizeObserver(reset).observe(navEl);
+}
 
 /* ---------- Mobil menü ---------- */
 const drawer = document.getElementById('drawer');

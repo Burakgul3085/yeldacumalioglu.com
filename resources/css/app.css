@@ -81,7 +81,6 @@ h1 em, h2 em, h3 em, .display em { color: var(--accent); }
 
 /* ---------- Üst bar ---------- */
 .site-header { position: fixed; inset: 0 0 auto 0; z-index: 60; border-bottom: 1px solid transparent; transition: background .6s, border-color .6s, color .6s, transform .5s var(--ease); }
-.site-header.scrolled { background: color-mix(in srgb, var(--paper) 84%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-color: var(--rule); }
 .site-header.hide { transform: translateY(-100%); }
 .bar { display: flex; align-items: center; justify-content: space-between; height: 78px; gap: 20px; }
 .mono { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
@@ -89,8 +88,8 @@ h1 em, h2 em, h3 em, .display em { color: var(--accent); }
 .mono span { font-family: var(--serif); font-size: 15px; letter-spacing: .18em; text-transform: uppercase; white-space: nowrap; }
 .nav ul { display: flex; gap: 30px; list-style: none; }
 .nav a { font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; position: relative; padding: 6px 0; white-space: nowrap; }
-.nav a::after, .ulink::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: right; transition: transform .5s var(--ease-io); }
-.nav a:hover::after, .nav a[aria-current="page"]::after, .ulink:hover::after { transform: scaleX(1); transform-origin: left; }
+.ulink::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: right; transition: transform .5s var(--ease-io); }
+.ulink:hover::after { transform: scaleX(1); transform-origin: left; }
 .tools { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
 .lang { font-size: 11px; letter-spacing: .2em; white-space: nowrap; }
 .lang b { font-weight: 600; } .lang a { color: var(--muted); transition: color .3s; } .lang a:hover { color: var(--ink); }
@@ -101,6 +100,57 @@ h1 em, h2 em, h3 em, .display em { color: var(--accent); }
 .theme-ico-sun { display: none; }
 :root[data-theme="dark"] .theme-ico-sun { display: block; }
 :root[data-theme="dark"] .theme-ico-moon { display: none; }
+
+/* ---------- Üst bar: incelen şerit, yaldız kenar, okuma ilerlemesi, kayan elmas, araç kapsülü ----------
+   Yalnızca transform / opacity; ilerleme çizgisi scaleX ile dolar. */
+.site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    opacity: 0; transform-origin: top; transition: opacity .5s ease, transform .6s var(--ease); }
+.site-header.scrolled::before { opacity: 1; transform: scaleY(.8); }
+.bar { transition: transform .6s var(--ease); }
+.site-header.scrolled .bar { transform: translateY(-8px); }
+.mono svg { transform-origin: left center; transition: transform .6s var(--ease); }
+.site-header.scrolled .mono svg { transform: scale(.82); }
+.mono span { transition: opacity .45s ease, transform .6s var(--ease); }
+.site-header.scrolled .mono span { opacity: 0; transform: translateX(-10px); pointer-events: none; }
+
+/* yaldız kenar: incelmiş şeridin alt kenarında; ortada ✦ için boşluk bırakılır */
+.hd-edge { --gap: linear-gradient(90deg, #000 calc(50% - 18px), transparent calc(50% - 18px), transparent calc(50% + 18px), #000 calc(50% + 18px));
+    position: absolute; left: 0; right: 0; top: 62px; height: 1px; pointer-events: none; opacity: 0; transition: opacity .5s ease, transform .5s var(--ease); }
+.site-header.scrolled .hd-edge { opacity: 1; }
+.hd-track { position: absolute; inset: 0; -webkit-mask: var(--gap); mask: var(--gap); }
+.hd-track::before { content: ""; position: absolute; inset: 0; transition: opacity .4s ease;
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold) 38%, transparent) 14%, color-mix(in oklab, var(--gold) 38%, transparent) 86%, transparent); }
+.hd-progress { position: absolute; inset: 0; transform: scaleX(0); transform-origin: left;
+    background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 55%, transparent), var(--gold)); }
+.hd-edge i { position: absolute; left: 50%; top: 50%; translate: -50% -52%; font-style: normal; font-size: 10px; line-height: 1; color: var(--gold); transition: opacity .4s ease; }
+/* header gizlenince ilerleme çizgisi ekranın en üstünde kalır */
+.site-header.hide .hd-edge { transform: translateY(16.5px) scaleY(2); }
+.site-header.hide .hd-track { -webkit-mask: none; mask: none; }
+.site-header.hide .hd-track::before, .site-header.hide .hd-edge i { opacity: 0; }
+
+/* aktif sayfa elması: üstüne gelinen bağlantıya kayar, ayrılınca bulunulan sayfaya döner */
+.nav { position: relative; }
+.nav a { transition: color .35s ease; }
+.nav a:hover, .nav a:focus-visible { color: var(--accent); }
+.nav-gem { position: absolute; left: 0; bottom: -7px; width: 5px; height: 5px; background: var(--gold); pointer-events: none; opacity: 0;
+    transform: translateX(var(--gx, 0px)) rotate(45deg); transition: transform .55s var(--ease), opacity .35s ease; }
+.nav-gem.on { opacity: 1; }
+
+/* araçlar: dil, arama ve tema tek kapsülde */
+.hd-capsule { display: flex; align-items: center; gap: 2px; padding: 3px 3px 3px 18px; border: 1px solid var(--rule); border-radius: 999px;
+    background: color-mix(in oklab, var(--card) 30%, transparent); transition: border-color .5s ease; }
+.hd-capsule:not(:has(.lang)) { padding-left: 3px; }
+.site-header.scrolled .hd-capsule { border-color: color-mix(in oklab, var(--gold) 32%, transparent); }
+.hd-capsule .icon-btn { width: 38px; height: 38px; border-color: transparent; }
+.hd-capsule .icon-btn:hover, .hd-capsule .icon-btn:focus-visible { border-color: transparent; background: color-mix(in oklab, var(--gold) 15%, transparent); }
+.hd-sep { width: 1px; height: 18px; margin: 0 8px 0 14px; background: var(--rule); }
+.lang b { position: relative; }
+.lang b::after { content: ""; position: absolute; left: 0; right: .2em; bottom: -5px; height: 1px; background: var(--gold); }
+@media (max-width: 1000px) { .hd-sep { display: none; } .hd-capsule { padding-left: 3px; } }
+@media (prefers-reduced-motion: reduce) {
+    .site-header::before, .bar, .mono svg, .mono span, .hd-edge, .nav-gem { transition: none; }
+}
 
 /* Mobil menü */
 .drawer { position: fixed; inset: 0; z-index: 80; background: var(--paper); display: flex; flex-direction: column; padding: 100px var(--gutter) 40px;

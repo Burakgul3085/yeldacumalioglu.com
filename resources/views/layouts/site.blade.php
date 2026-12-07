@@ -71,6 +71,8 @@
 <a href="#main" class="skip">{{ __('site.skip') }}</a>
 
 <header class="site-header">
+    {{-- kaydırınca: header incelir, altında ortası ✦ süslü yaldız bir çizgi belirir; çizgi sayfayı okudukça soldan dolar --}}
+    <span class="hd-edge" aria-hidden="true"><span class="hd-track"><span class="hd-progress"></span></span><i>✦</i></span>
     <div class="wrap bar">
         <a href="{{ lroute('home') }}" class="mono" aria-label="{{ $siteName }}">
             <x-monogram :text="$monogram" />
@@ -83,28 +85,32 @@
                     <li><a href="{{ $item->href() }}" @if ($item->new_tab) target="_blank" rel="noopener" @endif @if ($item->isCurrent()) aria-current="page" @endif>{{ $item->t('label') }}</a></li>
                 @endforeach
             </ul>
+            <span class="nav-gem" aria-hidden="true"></span>
         </nav>
 
         <div class="tools">
-            @if ($enEnabled)
-                <span class="lang">
-                    @foreach (\App\Support\Locale::SUPPORTED as $code => $name)
-                        @if ($code === $locale)
-                            <b>{{ strtoupper($code) }}</b>
-                        @else
-                            <a href="{{ \App\Support\Locale::switchUrl($code) }}" hreflang="{{ $code }}" lang="{{ $code }}" title="{{ $name }}">{{ strtoupper($code) }}</a>
-                        @endif
-                        @if (! $loop->last) <span style="color:var(--muted)">/</span> @endif
-                    @endforeach
-                </span>
-            @endif
-            <button type="button" class="icon-btn" data-search-open aria-label="{{ __('site.search') }}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-            </button>
-            <button type="button" class="icon-btn" data-theme-toggle aria-label="{{ __('site.theme_toggle') }}">
-                <svg class="theme-ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
-                <svg class="theme-ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
-            </button>
+            <div class="hd-capsule">
+                @if ($enEnabled)
+                    <span class="lang">
+                        @foreach (\App\Support\Locale::SUPPORTED as $code => $name)
+                            @if ($code === $locale)
+                                <b>{{ strtoupper($code) }}</b>
+                            @else
+                                <a href="{{ \App\Support\Locale::switchUrl($code) }}" hreflang="{{ $code }}" lang="{{ $code }}" title="{{ $name }}">{{ strtoupper($code) }}</a>
+                            @endif
+                            @if (! $loop->last) <span style="color:var(--muted)">/</span> @endif
+                        @endforeach
+                    </span>
+                    <i class="hd-sep" aria-hidden="true"></i>
+                @endif
+                <button type="button" class="icon-btn" data-search-open aria-label="{{ __('site.search') }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+                </button>
+                <button type="button" class="icon-btn" data-theme-toggle aria-label="{{ __('site.theme_toggle') }}">
+                    <svg class="theme-ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+                    <svg class="theme-ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+                </button>
+            </div>
             <button type="button" class="icon-btn menu-btn" data-menu-open aria-label="{{ __('site.menu') }}" aria-controls="drawer">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 9h16M4 15h16"/></svg>
             </button>
