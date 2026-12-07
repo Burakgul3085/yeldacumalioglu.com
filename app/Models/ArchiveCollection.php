@@ -68,6 +68,26 @@ class ArchiveCollection extends Model implements HasMedia
         return $items->map(fn (ArchiveItem $i) => $i->previewUrl($conversion, $token))->filter()->first();
     }
 
+    /** Kapak fotoğrafı ve oranı (fotoğraf kırpılmadan kendi oranında gösterilsin diye) */
+    public function coverPhoto(string $conversion = 'large', ?string $token = null): ?array
+    {
+        if ($this->coverItem && ($url = $this->coverItem->previewUrl($conversion, $token))) {
+            return ['src' => $url, 'ratio' => $this->coverItem->ratio()];
+        }
+        $items = $this->relationLoaded('preview') ? $this->preview
+            : ($this->relationLoaded('items') ? $this->items : $this->visibleItems()->with('media')->limit(12)->get());
+        $first = $items->first(fn (ArchiveItem $i) => $i->previewUrl($conversion, $token));
+        if (! $this->coverItem && ($url = $this->imageUrl('cover', $conversion))) {
+            $m = $this->getFirstMedia('cover');
+            $w = (int) ($m?->getCustomProperty('width') ?? 0);
+            $h = (int) ($m?->getCustomProperty('height') ?? 0);
+
+            return ['src' => $url, 'ratio' => $w > 0 && $h > 0 ? round($w / $h, 4) : 0.8];
+        }
+
+        return $first ? ['src' => $first->previewUrl($conversion, $token), 'ratio' => $first->ratio()] : null;
+    }
+
     /** "2005–2013" gibi yıl aralığı (verilen kayıtlardan) */
     public static function spanOf(iterable $dates): ?string
     {

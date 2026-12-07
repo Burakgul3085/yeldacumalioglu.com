@@ -7,7 +7,8 @@
     @if ($tape) <i class="tape" aria-hidden="true"></i> @endif
     <div class="ph">
         @if ($thumb)
-            <img src="{{ $thumb }}" alt="{{ $item->t('title') }}" loading="lazy" decoding="async">
+            @php $r = $item->ratio(); @endphp
+            <img src="{{ $thumb }}" alt="{{ $item->t('title') }}" width="{{ (int) round(1000 * $r) }}" height="1000" loading="lazy" decoding="async">
         @else
             <x-archive-face :item="$item" class="clip-face" />
         @endif

@@ -235,12 +235,16 @@ h1 em, h2 em, h3 em, .display em { color: var(--accent); }
 .archive-board { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; align-items: start; }
 .clip { position: relative; display: block; background: var(--card); padding: 16px 16px 22px; box-shadow: var(--shadow); transition: transform .6s var(--ease); }
 .clip:hover { transform: rotate(0) translateY(-8px) !important; }
-.clip .ph { aspect-ratio: 4/3; background: var(--paper-2); display: grid; place-items: center; overflow: hidden; color: var(--muted); font-family: var(--serif); font-style: italic; }
-.clip .ph img { width: 100%; height: 100%; object-fit: cover; }
+.clip .ph { background: var(--paper-2); display: grid; place-items: center; color: var(--muted); font-family: var(--serif); font-style: italic; }
+/* fotoğraf kendi oranında, kırpılmadan; büyük fotoğraf belli bir yüksekliği aşmaz */
+.clip .ph img { display: block; width: auto; height: auto; max-width: 100%; max-height: var(--clip-h, 360px); object-fit: contain; }
+.clip .label, .clip p { width: 0; min-width: 100%; }
 .clip .ph svg { width: 34px; height: 34px; color: var(--gold); }
 .clip .tape { position: absolute; top: -10px; left: 50%; width: 86px; height: 24px; background: rgba(214, 196, 150, .55); transform: translateX(-50%) rotate(-3deg); }
 .clip .label { display: block; margin-top: 14px; }
 .clip p { font-family: var(--serif); font-size: 19px; line-height: 1.2; margin-top: 6px; }
+.archive-board .clip { justify-self: center; width: fit-content; max-width: 100%; }
+.archive-board .clip:has(.clip-face) { justify-self: stretch; width: auto; }
 .archive-board .clip:nth-child(3n+1) { grid-column: span 4; transform: rotate(-2deg); }
 .archive-board .clip:nth-child(3n+2) { grid-column: span 3; transform: rotate(1.5deg); margin-top: 60px; }
 .archive-board .clip:nth-child(3n+3) { grid-column: span 5; transform: rotate(-1deg); margin-top: 10px; }

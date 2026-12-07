@@ -41,6 +41,14 @@ class ArchiveController extends Controller
         $featured ??= $albums->first()?->preview->first(fn (ArchiveItem $i) => ! $covers->contains($i->id) && $i->previewUrl('large'));
         $heroAlbum = $featured?->collections->first(fn ($c) => $c->visibility === 'public') ?? $albums->first();
 
+        // girişte üst üste duran fotoğraflar: öndeki "öne çıkan", arkadakiler albümlerden (kapaklar en sona)
+        $pool = $albums->flatMap(fn (ArchiveCollection $a) => $a->preview)
+            ->filter(fn (ArchiveItem $i) => $i->previewUrl('large') && $i->id !== $featured?->id)
+            ->unique('id')->sortBy(fn (ArchiveItem $i) => $covers->contains($i->id) ? 1 : 0)->values();
+        $stack = collect([$featured])->filter()->concat($pool)->take(3)
+            ->map(fn (ArchiveItem $i) => ['src' => $i->previewUrl('large'), 'ratio' => $i->ratio(), 'caption' => $i->t('title') ?: $i->dateLabel()])
+            ->values()->all();
+
         return view('pages.archive.index', [
             'albums' => $albums,
             'total' => (int) $albums->sum('items_count'),
@@ -49,6 +57,7 @@ class ArchiveController extends Controller
                 ? ['src' => $featured->previewUrl('large'), 'caption' => $featured->t('title') ?: $featured->dateLabel(), 'ratio' => $featured->ratio()]
                 : ($heroAlbum ? ['src' => $heroAlbum->coverUrl('large'), 'caption' => $heroAlbum->t('title'), 'ratio' => $heroAlbum->coverItem?->ratio() ?? 0.8] : null),
             'heroUrl' => $heroAlbum?->url(),
+            'stack' => $stack,
         ]);
     }
 
@@ -71,6 +80,11 @@ class ArchiveController extends Controller
                 ->withCount(['items' => fn ($q) => $q->when(! auth()->check(), fn ($w) => $w->where('archive_items.visibility', 'public'))])
                 ->orderBy('sort')->get()->filter(fn ($a) => $a->items_count > 0)->take(3)->values()
             : collect();
+
+        // albümün "içindekiler"deki sıra numarası (kapak rengi ve Romen rakamı her yerde aynı kalsın)
+        $numbers = $this->albums()->whereHas('items', fn ($q) => $q->when(! auth()->check(), fn ($w) => $w->where('archive_items.visibility', 'public')))
+            ->orderBy('sort')->orderBy('id')->pluck('id')->flip();
+        $others->each(fn (ArchiveCollection $o) => $o->setAttribute('number', ($numbers[$o->id] ?? 0) + 1));
 
         return view('pages.archive.collection', [
             'album' => $collection,

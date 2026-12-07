@@ -1,7 +1,6 @@
 @extends('layouts.site')
 
 @php
-    $mono = setting('general.monogram', 'YC');
     $desc = trim((string) $album->t('description'));
     $list = $items->getCollection();
     $total = $items->total();
@@ -94,13 +93,9 @@
                 <header class="ar-head fade"><h2>{{ emphasis(__('site.archive_page.others')) }}</h2></header>
                 <ul class="ab-others-row">
                     @foreach ($others as $o)
-                        @php $oc = $o->coverUrl('medium'); @endphp
                         <li class="fade" style="--k: {{ $loop->index }}">
                             <a class="ab-other" href="{{ $o->url() }}">
-                                <span class="ar-chapter-cover">
-                                    <span class="ar-print-img">@if ($oc)<img src="{{ $oc }}" alt="" loading="lazy" decoding="async">@else<b>{{ $mono }}</b>@endif</span>
-                                    <i class="ar-corner" aria-hidden="true"></i><i class="ar-corner" aria-hidden="true"></i><i class="ar-corner" aria-hidden="true"></i><i class="ar-corner" aria-hidden="true"></i>
-                                </span>
+                                <x-album-book :album="$o" :n="$o->number" size="medium" />
                                 <span class="label label-gold">{{ __('site.archive_page.count', ['count' => $o->items_count]) }}</span>
                                 <b>{{ $o->t('title') }}</b>
                             </a>

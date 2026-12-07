@@ -24,18 +24,22 @@
                 @endif
             </div>
 
-            <div class="ar-hero-photo fade">
-                @if ($hero && $hero['src'])
-                    <a class="ar-print" href="{{ $heroUrl ?? '#' }}" style="--r: {{ $hero['ratio'] }}" @if (! $heroUrl) tabindex="-1" aria-hidden="true" @endif>
-                        <span class="ar-print-img"><img src="{{ $hero['src'] }}" alt="{{ $hero['caption'] }}" decoding="async" fetchpriority="high"></span>
-                        <i class="ar-corner" aria-hidden="true"></i><i class="ar-corner" aria-hidden="true"></i><i class="ar-corner" aria-hidden="true"></i><i class="ar-corner" aria-hidden="true"></i>
-                        @if ($hero['caption'])<span class="ar-print-cap">{{ $hero['caption'] }}</span>@endif
+            <div class="ar-hero-photo">
+                @if (count($stack))
+                    <a class="ar-stack fade" href="{{ $heroUrl ?? '#' }}" data-n="{{ count($stack) }}" @if (! $heroUrl) tabindex="-1" aria-hidden="true" @endif>
+                        @foreach (array_reverse($stack, true) as $k => $p)
+                            <span class="ar-print" data-k="{{ $k }}" style="--r: {{ $p['ratio'] }}; --k: {{ $k }}">
+                                <img src="{{ $p['src'] }}" alt="{{ $k === 0 ? $p['caption'] : '' }}" decoding="async" @if ($k === 0) fetchpriority="high" @else loading="lazy" @endif>
+                                @if ($k === 0 && $p['caption'])<span class="ar-print-cap">{{ $p['caption'] }}</span>@endif
+                            </span>
+                        @endforeach
                     </a>
                 @else
-                    <span class="ar-print ar-print-mono" aria-hidden="true">
-                        <span class="ar-print-img"><b>{{ $mono }}</b></span>
-                        <i class="ar-corner"></i><i class="ar-corner"></i><i class="ar-corner"></i><i class="ar-corner"></i>
-                        <span class="ar-print-cap">{{ $siteName }}</span>
+                    <span class="ar-stack fade" data-n="1" aria-hidden="true">
+                        <span class="ar-print ar-print-mono" data-k="0" style="--r: .8; --k: 0">
+                            <span class="ar-print-img"><b>{{ $mono }}</b></span>
+                            <span class="ar-print-cap">{{ $siteName }}</span>
+                        </span>
                     </span>
                 @endif
             </div>
@@ -59,38 +63,26 @@
         {{-- ============ İçindekiler: albümler ============ --}}
         <section class="ar-toc">
             <div class="wrap">
-                <header class="ar-head fade">
+                <header class="ar-head ar-head-center fade">
                     <span class="label label-gold">{{ __('site.archive_page.contents') }}</span>
                     <h2>{{ __('site.archive_page.contents_title') }}</h2>
+                    <span class="ar-orn" aria-hidden="true"><i></i>✦<i></i></span>
                 </header>
 
-                <ol class="ar-chapters">
+                <ol class="ar-shelf" data-count="{{ $albums->count() }}">
                     @foreach ($albums as $a)
                         @php
-                            $cover = $a->coverUrl('large');
                             $desc = trim(strip_tags((string) $a->t('description')));
                             $aspan = \App\Models\ArchiveCollection::spanOf([$a->first_date, $a->last_date]);
-                            $thumbs = $a->preview->filter(fn ($i) => $i->previewUrl('thumb') && $i->id !== $a->cover_item_id)->take(4);
                         @endphp
-                        <li class="ar-chapter fade">
-                            <a href="{{ $a->url() }}" class="ar-chapter-link">
-                                <span class="ar-chapter-cover">
-                                    <span class="ar-print-img">
-                                        @if ($cover)<img src="{{ $cover }}" alt="" loading="lazy" decoding="async">@else<b>{{ $mono }}</b>@endif
-                                    </span>
-                                    <i class="ar-corner" aria-hidden="true"></i><i class="ar-corner" aria-hidden="true"></i><i class="ar-corner" aria-hidden="true"></i><i class="ar-corner" aria-hidden="true"></i>
-                                </span>
-                                <span class="ar-chapter-text">
-                                    <span class="ar-chapter-no" aria-hidden="true">{{ roman($loop->iteration) }}.</span>
+                        <li class="ar-vol fade" style="--k: {{ $loop->index % 4 }}">
+                            <a href="{{ $a->url() }}" class="ar-vol-link">
+                                <x-album-book :album="$a" :n="$loop->iteration" />
+                                <span class="ar-vol-text">
                                     <span class="label label-gold">{{ __('site.archive_page.count', ['count' => $a->items_count]) }}@if ($aspan) · {{ $aspan }}@endif</span>
-                                    <b class="ar-chapter-title">{{ $a->t('title') }}</b>
-                                    @if ($desc !== '')<span class="ar-chapter-desc">{{ $desc }}</span>@endif
-                                    @if ($thumbs->isNotEmpty())
-                                        <span class="ar-chapter-thumbs" aria-hidden="true">
-                                            @foreach ($thumbs as $t)<img src="{{ $t->previewUrl('thumb') }}" alt="" loading="lazy" decoding="async">@endforeach
-                                        </span>
-                                    @endif
-                                    <span class="ar-chapter-go">{{ __('site.archive_page.open') }} <x-arrow /></span>
+                                    <b class="ar-vol-title">{{ $a->t('title') }}</b>
+                                    @if ($desc !== '')<span class="ar-vol-desc">{{ $desc }}</span>@endif
+                                    <span class="ar-vol-go">{{ __('site.archive_page.open') }} <x-arrow /></span>
                                 </span>
                             </a>
                         </li>
