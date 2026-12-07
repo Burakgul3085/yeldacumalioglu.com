@@ -93,6 +93,7 @@ class ArchiveController extends Controller
             'cover' => $cover,
             'token' => $token,
             'others' => $others,
+            'number' => ($numbers[$collection->id] ?? 0) + 1,
         ]);
     }
 
@@ -122,6 +123,8 @@ class ArchiveController extends Controller
             'count' => $order->count(),
             'prev' => $pos !== false && $pos > 0 ? $around->get($order->get($pos - 1)) : null,
             'next' => $pos !== false ? $around->get($order->get($pos + 1)) : null,
+            // albümün öteki fotoğrafları: sayfanın altındaki küçük şerit
+            'strip' => $album && $order->count() > 1 ? $album->visibleItems()->with('media')->limit(60)->get() : collect(),
         ]);
     }
 

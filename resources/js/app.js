@@ -556,6 +556,23 @@ document.querySelectorAll('[data-viewer]').forEach((v) => {
     }));
 });
 
+/* ---------- Arşiv kaydı: ← → ile önceki / sonraki; alttaki şeritte bu fotoğraf ortada ---------- */
+document.querySelectorAll('[data-keynav]').forEach((page) => {
+    document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (e.target.closest?.('input, textarea, select, [contenteditable], iframe, video, audio')) return;
+        const a = page.querySelector(e.key === 'ArrowLeft' ? 'a[rel="prev"]' : e.key === 'ArrowRight' ? 'a[rel="next"]' : null);
+        if (a) { e.preventDefault(); location.href = a.href; }
+    });
+});
+document.querySelectorAll('[data-strip]').forEach((row) => {
+    const cur = row.querySelector('[aria-current]')?.closest('li');
+    if (!cur) return;
+    const center = () => { row.scrollLeft = cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2; };
+    center();
+    addEventListener('load', center, { once: true });
+});
+
 /* ---------- Albüm görüntüleyici (büyük fotoğraf, önceki / sonraki, klavye, kaydırma) ---------- */
 document.querySelectorAll('[data-album-gallery]').forEach((gal) => {
     /* satırları tam ölçüyle diz: dolu satırlar kenardan kenara, son satır yeterince doluysa o da; değilse ortada */

@@ -7,6 +7,7 @@
 @endphp
 <span {{ $attributes->class(['alb', 'alb-'.$tones[($n - 1) % 4]]) }}>
     <span class="alb-pages" aria-hidden="true"></span>
+    <span class="alb-ribbon" aria-hidden="true"></span>
     <span class="alb-cover">
         <span class="alb-no" aria-hidden="true">{{ roman($n) }}</span>
         @if ($photo)

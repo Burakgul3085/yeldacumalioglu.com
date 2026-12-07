@@ -233,6 +233,12 @@ return [
         'download' => 'Download',
         'album_private' => 'Only you can see this album.',
         'album_unlisted' => 'This album is shared only with people who have the link.',
+        'stamp' => 'Yelda Cumalıoğlu · personal archive ·',
+        'to_albums' => 'To the albums',
+        'view_photos' => 'View the photos',
+        'from_album' => 'From this album',
+        'keys' => 'Use ← → to browse',
+        'enlarge' => 'Enlarge',
     ],
     'about_page' => [
         'brief_label' => 'In brief',

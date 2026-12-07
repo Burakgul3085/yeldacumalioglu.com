@@ -234,6 +234,12 @@ return [
         'download' => 'İndir',
         'album_private' => 'Bu albüm yalnızca size görünüyor.',
         'album_unlisted' => 'Bu albüm yalnızca bağlantısı olan kişilerle paylaşılıyor.',
+        'stamp' => 'Yelda Cumalıoğlu · kişisel arşiv ·',
+        'to_albums' => 'Albümlere in',
+        'view_photos' => 'Fotoğraflara bak',
+        'from_album' => 'Bu albümden',
+        'keys' => '← → tuşlarıyla gezinebilirsiniz',
+        'enlarge' => 'Büyüt',
     ],
     'about_page' => [
         'brief_label' => 'Kısaca',

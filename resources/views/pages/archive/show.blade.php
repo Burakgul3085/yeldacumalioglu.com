@@ -24,7 +24,7 @@
 
 @section('content')
 <div class="arp">
-    <section class="ai">
+    <section class="ai" @if ($prev || $next) data-keynav @endif>
         <div class="wrap">
             <div class="crumb fade">
                 <a class="label" href="{{ lroute('archive.index') }}">{{ __('site.archive') }}</a>
@@ -68,12 +68,15 @@
                 </div>
 
                 <article class="ai-card fade">
+                    @if ($position && $count > 1)
+                        <span class="ai-num" aria-hidden="true">{{ str_pad($position, 2, '0', STR_PAD_LEFT) }}<small>/ {{ str_pad($count, 2, '0', STR_PAD_LEFT) }}</small></span>
+                    @endif
                     <header>
                         <span class="label label-gold">{{ $album ? $album->t('title') : __('site.archive') }}</span>
                         @if ($position && $count > 1)<span class="ar-no">{{ __('site.archive_page.of', ['n' => $position, 'total' => $count]) }}</span>@endif
                     </header>
                     <h1>{{ $heading }}</h1>
-                    @if ($meta !== '')<p class="ai-date">{{ $meta }}</p>@endif
+                    @if ($meta !== '')<p class="ai-date"><span class="ai-dash" aria-hidden="true"></span>{{ $meta }}</p>@endif
 
                     @if ($desc !== '')
                         <div class="ai-prose">{!! $desc !!}</div>
@@ -111,17 +114,48 @@
                     @if ($prev || $next)
                         <nav class="ai-step" aria-label="{{ $album?->t('title') }}">
                             @if ($prev)
-                                <a href="{{ $link($prev) }}" rel="prev"><span aria-hidden="true">←</span> {{ __('site.archive_page.prev') }}</a>
+                                @php $pt = $prev->previewUrl('thumb', $token); @endphp
+                                <a href="{{ $link($prev) }}" rel="prev">
+                                    <span class="ai-arrow" aria-hidden="true">←</span>
+                                    @if ($pt)<img src="{{ $pt }}" alt="" style="--r: {{ $prev->ratio() }}" loading="lazy" decoding="async">@endif
+                                    <span>{{ __('site.archive_page.prev') }}</span>
+                                </a>
                             @else
                                 <span></span>
                             @endif
                             @if ($next)
-                                <a href="{{ $link($next) }}" rel="next">{{ __('site.archive_page.next') }} <span aria-hidden="true">→</span></a>
+                                @php $nt = $next->previewUrl('thumb', $token); @endphp
+                                <a href="{{ $link($next) }}" rel="next">
+                                    <span>{{ __('site.archive_page.next') }}</span>
+                                    @if ($nt)<img src="{{ $nt }}" alt="" style="--r: {{ $next->ratio() }}" loading="lazy" decoding="async">@endif
+                                    <span class="ai-arrow" aria-hidden="true">→</span>
+                                </a>
                             @endif
                         </nav>
+                        <p class="ai-keys">{{ __('site.archive_page.keys') }}</p>
                     @endif
                 </article>
             </div>
+
+            @if ($strip->count() > 1)
+                <nav class="ai-strip fade" aria-label="{{ __('site.archive_page.from_album') }}">
+                    <span class="label label-gold">{{ __('site.archive_page.from_album') }}</span>
+                    <ol class="ai-strip-row" data-strip>
+                        @foreach ($strip as $s)
+                            @php $st = $s->previewUrl('thumb', $token); $cur = $s->id === $item->id; @endphp
+                            <li>
+                                <a href="{{ $link($s) }}" @if ($cur) aria-current="page" @endif aria-label="{{ trim((string) $s->t('title')) ?: __('site.archive_page.photo_n', ['n' => $loop->iteration]) }}">
+                                    @if ($st)
+                                        <img src="{{ $st }}" alt="" style="--r: {{ $s->ratio() }}" loading="lazy" decoding="async">
+                                    @else
+                                        <span class="ai-strip-doc">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                                    @endif
+                                </a>
+                            </li>
+                        @endforeach
+                    </ol>
+                </nav>
+            @endif
 
             @if ($album)
                 <div class="ar-back fade">

@@ -13,14 +13,15 @@
         <div class="wrap ar-hero-grid">
             <div class="ar-intro">
                 <div class="crumb fade"><a class="label" href="{{ lroute('home') }}">{{ $siteName }}</a><span class="label">/</span><span class="label label-gold">{{ __('site.archive') }}</span></div>
-                <h1 class="fade">{{ emphasis(__('site.archive_page.title')) }}</h1>
+                <h1 class="ar-reveal fade"><span class="ar-curtain">{{ emphasis(__('site.archive_page.title')) }}</span></h1>
                 <p class="ar-lede fade">{{ __('site.archive_page.lede') }}</p>
                 @if ($albums->isNotEmpty())
                     <dl class="ar-stats fade">
-                        <div><dt class="label">{{ __('site.archive_page.albums') }}</dt><dd>{{ $albums->count() }}</dd></div>
-                        <div><dt class="label">{{ __('site.archive_page.records') }}</dt><dd>{{ $total }}</dd></div>
+                        <div><dt class="label">{{ __('site.archive_page.albums') }}</dt><dd data-count="{{ $albums->count() }}">{{ $albums->count() }}</dd></div>
+                        <div><dt class="label">{{ __('site.archive_page.records') }}</dt><dd data-count="{{ $total }}">{{ $total }}</dd></div>
                         @if ($span)<div><dt class="label">{{ __('site.archive_page.years') }}</dt><dd>{{ $span }}</dd></div>@endif
                     </dl>
+                    <a class="ar-down fade" href="#albumler"><i aria-hidden="true"></i>{{ __('site.archive_page.to_albums') }} <span aria-hidden="true">↓</span></a>
                 @endif
             </div>
 
@@ -31,6 +32,13 @@
                             <span class="ar-print" data-k="{{ $k }}" style="--r: {{ $p['ratio'] }}; --k: {{ $k }}">
                                 <img src="{{ $p['src'] }}" alt="{{ $k === 0 ? $p['caption'] : '' }}" decoding="async" @if ($k === 0) fetchpriority="high" @else loading="lazy" @endif>
                                 @if ($k === 0 && $p['caption'])<span class="ar-print-cap">{{ $p['caption'] }}</span>@endif
+                                @if ($k === 0)
+                                    <span class="ar-stamp" aria-hidden="true">
+                                        <svg viewBox="0 0 100 100"><defs><path id="ar-stamp-c" d="M50 50 m-37 0 a37 37 0 1 1 74 0 a37 37 0 1 1 -74 0"/></defs>
+                                            <text font-family="Inter Variable, Inter, sans-serif" font-size="7.4" font-weight="500" fill="currentColor"><textPath href="#ar-stamp-c" textLength="230" lengthAdjust="spacing">{{ mb_strtoupper(__('site.archive_page.stamp'), 'UTF-8') }}&#160;</textPath></text></svg>
+                                        <b>{{ $mono }}</b>
+                                    </span>
+                                @endif
                             </span>
                         @endforeach
                     </a>
@@ -61,7 +69,7 @@
         </section>
     @else
         {{-- ============ İçindekiler: albümler ============ --}}
-        <section class="ar-toc">
+        <section class="ar-toc" id="albumler">
             <div class="wrap">
                 <header class="ar-head ar-head-center fade">
                     <span class="label label-gold">{{ __('site.archive_page.contents') }}</span>
