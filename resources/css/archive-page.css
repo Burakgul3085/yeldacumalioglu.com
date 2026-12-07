@@ -619,3 +619,113 @@ a:hover > .alb .alb-cover, a:focus-visible > .alb .alb-cover { transform: rotate
 .no-anim .ar-hero::after, .no-anim .ar-rings.fade { transform: none; opacity: 1; transition: none; }
 .no-anim .ab-ghost { opacity: 1; translate: 0 -50%; transition: none; }
 .no-anim .ai-stage .ai-hang, .no-anim .ai-stage .ai-nail { opacity: 1; transition: none; }
+
+/* ==========================================================================
+   Ana sayfa: arşivden sayfalar — açık bir fotoğraf albümü
+   Siyah albüm yaprakları, krem baskılar, köşelikler, ortada cilt gölgesi.
+   Fotoğraflar kendi oranında, kırpılmadan; büyük fotoğraf da belli bir sınırı aşmaz.
+   ========================================================================== */
+.ha-book { --leaf: #1B1916; --leaf2: #141210; --cream: #F6F0E3; --hand: #E9DFC9;
+    position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 1260px; margin: 0 auto;
+    padding: clamp(12px, 1.2vw, 18px); border-radius: 6px;
+    background: radial-gradient(120% 80% at 30% 0%, rgba(255, 255, 255, .1), transparent 60%),
+                repeating-linear-gradient(90deg, rgba(0, 0, 0, .1) 0 1px, transparent 1px 3px),
+                linear-gradient(160deg, #6A2229, #40131A);
+    box-shadow: 0 2px 2px rgba(0, 0, 0, .12), 0 60px 90px -50px rgba(30, 14, 6, .75), inset 0 0 0 1px rgba(255, 255, 255, .06); }
+:root[data-theme="dark"] .ha-book { box-shadow: 0 0 0 1px rgba(255, 255, 255, .05), 0 60px 90px -40px rgba(0, 0, 0, .95), inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.ha-book.fade { transform: translateY(40px); transition: opacity 1.2s ease, transform 1.4s var(--ease); }
+.ha-book.fade.in { transform: none; }
+.ha-book.is-single { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+
+/* yapraklar: siyah albüm kâğıdı, hafif doku; cilt tarafında gölge */
+.ha-page { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px;
+    min-height: clamp(440px, 40vw, 620px); padding: clamp(46px, 4.6vw, 76px) clamp(26px, 4vw, 70px) clamp(60px, 5vw, 84px);
+    background-color: var(--leaf); color: var(--hand);
+    background-image: radial-gradient(90% 70% at 50% 40%, rgba(255, 255, 255, .035), transparent 70%),
+                      repeating-linear-gradient(0deg, rgba(255, 255, 255, .012) 0 1px, transparent 1px 4px); }
+.ha-left { border-radius: 3px 0 0 3px; box-shadow: inset -60px 0 50px -40px rgba(0, 0, 0, .75), inset -1px 0 0 rgba(0, 0, 0, .6); }
+.ha-right { border-radius: 0 3px 3px 0; box-shadow: inset 60px 0 50px -40px rgba(0, 0, 0, .75), inset 1px 0 0 rgba(255, 255, 255, .05);
+    transform-origin: 0 50%; }
+.is-single .ha-left { border-radius: 3px; box-shadow: none; }
+/* yaprak kenarları: sağda ve solda ince sayfa katmanları */
+.ha-left::before, .ha-right::before { content: ""; position: absolute; top: 6px; bottom: 6px; width: 5px;
+    background: repeating-linear-gradient(90deg, #2A2620 0 1px, #0F0E0C 1px 2px); }
+.ha-left::before { left: -5px; }
+.ha-right::before { right: -5px; }
+.is-single .ha-left::before { display: none; }
+/* sayfa numarası ve monogram */
+.ha-folio { position: absolute; left: 0; right: 0; bottom: clamp(20px, 2vw, 30px); text-align: center; font-family: var(--serif); font-style: italic; font-size: 15px;
+    letter-spacing: .14em; color: rgba(217, 183, 122, .6); }
+.ha-mono { position: absolute; right: clamp(22px, 2.4vw, 36px); top: clamp(20px, 2.2vw, 32px); display: grid; place-items: center; width: 46px; aspect-ratio: 1; border-radius: 50%;
+    border: 1px solid rgba(217, 183, 122, .45); outline: 1px solid rgba(217, 183, 122, .2); outline-offset: 3px;
+    font-family: var(--serif); font-style: italic; font-size: 17px; color: rgba(217, 183, 122, .85); }
+/* ayraç kurdelesi */
+.ha-ribbon { position: absolute; left: calc(50% + 34px); bottom: -34px; z-index: 2; width: 18px; height: 70px;
+    background: linear-gradient(90deg, #8E6C32, #DDBE84 45%, #A8864A); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+    transform-origin: top; transform: scaleY(0); transition: transform 1.2s var(--ease) 1.2s; }
+.ha-book.in .ha-ribbon { transform: none; }
+.is-single .ha-ribbon { left: auto; right: 18%; }
+
+/* sağ yaprak: kitap açılırken yerine oturur */
+.ha-book.fade .ha-right { transform: perspective(2400px) rotateY(-24deg); transition: transform 1.8s var(--ease) .25s; }
+.ha-book.fade.in .ha-right { transform: none; }
+
+/* baskı: krem kenar, dört köşelik, altında el yazısı gibi not */
+.ha-print { --mh: clamp(300px, 32vw, 460px); position: relative; display: flex; flex-direction: column; align-items: center; width: fit-content; max-width: 100%;
+    rotate: var(--rot, -1.2deg); opacity: 0; translate: 0 34px;
+    transition: opacity 1s ease calc(.45s + var(--k) * .18s), translate 1.3s var(--ease) calc(.45s + var(--k) * .18s), rotate .8s var(--ease), transform .8s var(--ease); }
+.ha-book.in .ha-print { opacity: 1; translate: none; }
+.ha-print:nth-child(odd) { --rot: 1.6deg; }
+.ha-print:nth-child(even) { --rot: -1.8deg; }
+.ha-print.is-big { --rot: -1.2deg; }
+.ha-mount { position: relative; display: block; max-width: 100%; padding: clamp(8px, .8vw, 12px); background: var(--cream);
+    box-shadow: 0 1px 1px rgba(0, 0, 0, .4), 0 26px 34px -18px rgba(0, 0, 0, .85); transition: box-shadow .8s var(--ease); }
+.ha-mount img { display: block; width: auto; height: auto; max-width: 100%; max-height: var(--mh); object-fit: contain; background: #E6DCC6; }
+.ha-mount .ha-face { width: min(300px, 60vw); }
+.ha-c { position: absolute; z-index: 1; width: clamp(18px, 1.6vw, 24px); aspect-ratio: 1; background: linear-gradient(135deg, #2C2219, #0E0A07 70%);
+    clip-path: polygon(0 0, 100% 0, 0 100%); }
+.ha-c:nth-of-type(1) { left: 2px; top: 2px; }
+.ha-c:nth-of-type(2) { right: 2px; top: 2px; transform: scaleX(-1); }
+.ha-c:nth-of-type(3) { left: 2px; bottom: 2px; transform: scaleY(-1); }
+.ha-c:nth-of-type(4) { right: 2px; bottom: 2px; transform: scale(-1); }
+.ha-print:hover, .ha-print:focus-visible { rotate: 0deg; transform: translateY(-8px); }
+.ha-print:hover .ha-mount, .ha-print:focus-visible .ha-mount { box-shadow: 0 1px 1px rgba(0, 0, 0, .4), 0 40px 44px -22px rgba(0, 0, 0, .9); }
+.ha-cap { display: grid; justify-items: center; gap: 4px; width: 0; min-width: 100%; margin-top: 18px; text-align: center; }
+.ha-meta { font-family: var(--sans); font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: #D9B77A; }
+.ha-title { max-width: 100%; font-family: var(--serif); font-style: italic; font-size: clamp(19px, 1.5vw, 23px); line-height: 1.2; color: var(--hand);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .4s; }
+.ha-print:hover .ha-title { color: #DDBE84; }
+
+/* sağ yaprak: kalan baskılar yan yana (sığmazsa alt alta) */
+.ha-set { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(30px, 3vw, 50px) clamp(24px, 2.6vw, 44px); width: 100%; }
+.ha-set .ha-print { --mh: clamp(190px, 19vw, 290px); }
+.ha-set[data-n="1"] .ha-print { --mh: clamp(280px, 28vw, 420px); }
+.ha-set[data-n="2"] .ha-print { --mh: clamp(220px, 22vw, 340px); max-width: calc(50% - clamp(12px, 1.3vw, 22px)); }
+.ha-set:not([data-n="1"]):not([data-n="2"]) .ha-print { --mh: clamp(150px, 13vw, 200px); }
+
+/* alt: düğme iki yaldız çizginin ortasında */
+.ha-foot { display: flex; align-items: center; justify-content: center; gap: 26px; margin-top: clamp(64px, 6vw, 96px); }
+.ha-foot .btn { margin-top: 0; }
+.ha-foot-line { flex: 0 1 180px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+.ha-foot-line:last-child { background: linear-gradient(90deg, var(--gold), transparent); }
+
+@media (max-width: 900px) {
+    .ha-book { grid-template-columns: minmax(0, 1fr); }
+    .ha-left { border-radius: 3px 3px 0 0; box-shadow: inset 0 -50px 40px -40px rgba(0, 0, 0, .75); }
+    .ha-right { border-radius: 0 0 3px 3px; box-shadow: inset 0 50px 40px -40px rgba(0, 0, 0, .75); }
+    .ha-left::before, .ha-right::before { display: none; }
+    .ha-book.fade .ha-right { transform: none; }
+    .ha-page { min-height: 0; }
+    .ha-print { --mh: min(110vw, 440px); }
+    .ha-set .ha-print, .ha-set[data-n="1"] .ha-print { --mh: min(80vw, 320px); }
+    .ha-ribbon { left: auto; right: 16%; }
+}
+@media (max-width: 560px) {
+    .ha-set[data-n="2"] .ha-print { max-width: 100%; }
+    .ha-set .ha-print { --mh: min(90vw, 340px); }
+    .ha-foot-line { flex-basis: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ha-book.fade, .ha-book.fade .ha-right, .ha-print, .ha-ribbon { transform: none; opacity: 1; translate: none; transition: none; }
+}
+.no-anim .ha-book.fade, .no-anim .ha-book.fade .ha-right, .no-anim .ha-print, .no-anim .ha-ribbon { transform: none; opacity: 1; translate: none; transition: none; }
