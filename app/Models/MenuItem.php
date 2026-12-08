@@ -25,7 +25,7 @@ class MenuItem extends Model
     /** Ön yüzde bağlanabilecek sabit sayfalar */
     public const ROUTES = [
         'home' => 'Ana sayfa',
-        'about' => 'Hakkımda / Hikâye',
+        'about' => 'Portre (biyografi)',
         'imprints.index' => 'Yayınevleri',
         'writings.index' => 'Kalemimden',
         'archive.index' => 'Arşiv',

@@ -27,18 +27,20 @@ class SmokeTest extends TestCase
 
     public function test_public_pages_render(): void
     {
-        foreach (['/', '/en', '/hikaye', '/yayinevleri', '/kalemimden', '/arsiv', '/basinda', '/etkinlikler',
+        foreach (['/', '/en', '/portre', '/yayinevleri', '/kalemimden', '/arsiv', '/basinda', '/etkinlikler',
             '/iletisim', '/ara?q=destek', '/kvkk', '/cerez-politikasi', '/sitemap.xml', '/robots.txt',
-            '/en/story', '/en/imprints', '/en/archive'] as $url) {
+            '/en/portrait', '/en/imprints', '/en/archive'] as $url) {
             $this->get($url)->assertOk();
         }
         $this->get('/kitaplar')->assertStatus(301)->assertRedirect('/yayinevleri');
         $this->get('/en/books')->assertStatus(301)->assertRedirect('/en/imprints');
         $this->get('/yazarlar')->assertStatus(301)->assertRedirect('/yayinevleri');
         $this->get('/en/authors/ornek')->assertStatus(301)->assertRedirect('/en/imprints');
-        $this->get('/basin-kiti')->assertStatus(301)->assertRedirect('/hikaye#kisaca');
-        $this->get('/en/press-kit')->assertStatus(301)->assertRedirect('/en/story#kisaca');
-        $this->get('/hikaye')->assertSee('id="kisaca"', false);
+        $this->get('/hikaye')->assertStatus(301)->assertRedirect('/portre');
+        $this->get('/en/story')->assertStatus(301)->assertRedirect('/en/portrait');
+        $this->get('/basin-kiti')->assertStatus(301)->assertRedirect('/portre#kisaca');
+        $this->get('/en/press-kit')->assertStatus(301)->assertRedirect('/en/portrait#kisaca');
+        $this->get('/portre')->assertSee('id="kisaca"', false);
         $this->get('/olmayan-sayfa')->assertNotFound();
     }
 

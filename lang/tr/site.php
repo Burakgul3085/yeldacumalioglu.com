@@ -3,7 +3,7 @@
 // Arayüzün sabit kalıp metinleri (düğmeler, etiketler). Asıl içerik yönetim panelinden gelir.
 return [
     'home' => 'Ana sayfa',
-    'about' => 'Hikâye',
+    'about' => 'Portre',
     'imprints' => 'Yayınevleri',
     'books' => 'Kitaplar',
     'writings' => 'Kalemimden',
@@ -214,7 +214,7 @@ return [
         'kit_label' => 'Söyleşi davetleri',
         'kit_title' => 'Konuşulacak çok *hikâye* var.',
         'kit_text' => 'Röportaj, söyleşi ve program davetlerinizi doğrudan iletebilirsiniz; her davet özenle değerlendirilir.',
-        'kit_btn' => 'Hikâyeyi okuyun',
+        'kit_btn' => 'Kısa biyografiyi okuyun',
         'contact' => 'Davet gönderin',
     ],
 
@@ -396,7 +396,7 @@ return [
             'archive' => 'Arşiv kayıtları', 'albums' => 'Albümler', 'events' => 'Etkinlikler', 'press' => 'Basında', 'people' => 'Yazarlar',
         ],
         'page_hint' => [
-            'about' => 'Yelda Cumalıoğlu’nun hikâyesi', 'imprints' => 'Destek Medya Grubu yayınevleri', 'books' => 'Bütün kitaplar',
+            'about' => 'Yelda Cumalıoğlu’nun yaşam öyküsü', 'imprints' => 'Destek Medya Grubu yayınevleri', 'books' => 'Bütün kitaplar',
             'writings' => 'Yazılar ve denemeler', 'archive' => 'Albümler ve kayıtlar', 'press' => 'Röportajlar ve haberler',
             'events' => 'Söyleşiler, fuarlar, ödüller', 'people' => 'Kalemler ve isimler', 'contact' => 'Mesaj ve davetler',
             'home' => 'Başlangıç', 'privacy' => 'Kişisel verilerin korunması', 'cookies' => 'Çerez kullanımı',

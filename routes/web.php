@@ -14,11 +14,11 @@ use Illuminate\Support\Facades\Route;
 | Adresler (slug) iki dilde aynı kalır; yalnızca bölüm adları çevrilir.
 */
 $paths = [
-    'tr' => ['about' => 'hikaye', 'imprints' => 'yayinevleri', 'books' => 'kitaplar', 'writings' => 'kalemimden',
+    'tr' => ['about' => 'portre', 'old_about' => 'hikaye', 'imprints' => 'yayinevleri', 'books' => 'kitaplar', 'writings' => 'kalemimden',
         'archive' => 'arsiv', 'collection' => 'album', 'old_collection' => 'koleksiyon', 'press' => 'basinda', 'events' => 'etkinlikler', 'people' => 'yazarlar',
         'presskit' => 'basin-kiti', 'contact' => 'iletisim', 'search' => 'ara', 'privacy' => 'kvkk', 'cookies' => 'cerez-politikasi',
         'newsletter' => 'bulten'],
-    'en' => ['about' => 'story', 'imprints' => 'imprints', 'books' => 'books', 'writings' => 'writings',
+    'en' => ['about' => 'portrait', 'old_about' => 'story', 'imprints' => 'imprints', 'books' => 'books', 'writings' => 'writings',
         'archive' => 'archive', 'collection' => 'album', 'old_collection' => 'collection', 'press' => 'press', 'events' => 'events', 'people' => 'authors',
         'presskit' => 'press-kit', 'contact' => 'contact', 'search' => 'search', 'privacy' => 'privacy', 'cookies' => 'cookie-policy',
         'newsletter' => 'newsletter'],
@@ -53,7 +53,10 @@ foreach ($paths as $locale => $p) {
             // Yazarlar bölümü kaldırıldı (yazarlar yayınevi sitelerinde tanıtılıyor); eski adresler yayınevlerine yönlenir
             Route::get($p['people'].'/{slug?}', fn () => redirect(lroute('imprints.index'), 301));
 
-            // Eski "Basın kiti" adresi: kısa biyografi artık Hikâye'nin başında
+            // Eski "Hikâye" adresi: sayfanın adı artık Portre
+            Route::permanentRedirect($p['old_about'], ($locale === 'tr' ? '/' : '/en/').$p['about']);
+
+            // Eski "Basın kiti" adresi: kısa biyografi artık Portre'nin başında
             Route::permanentRedirect($p['presskit'], ($locale === 'tr' ? '/' : '/en/').$p['about'].'#kisaca');
             Route::get($p['search'], [SiteController::class, 'search'])->name('search');
             Route::get($p['search'].'/oneri', [SiteController::class, 'suggest'])->middleware('throttle:120,1')->name('search.suggest');

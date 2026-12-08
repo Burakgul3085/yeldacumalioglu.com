@@ -302,7 +302,7 @@ class ContentSeeder extends Seeder
 
     protected function menus(): void
     {
-        $header = ['about' => ['Hikâye', 'Story'], 'imprints.index' => ['Yayınevleri', 'Imprints'], 'writings.index' => ['Kalemimden', 'Writings'],
+        $header = ['about' => ['Portre', 'Portrait'], 'imprints.index' => ['Yayınevleri', 'Imprints'], 'writings.index' => ['Kalemimden', 'Writings'],
             'archive.index' => ['Arşiv', 'Archive'], 'press.index' => ['Basında', 'Press'], 'contact' => ['İletişim', 'Contact']];
         $i = 0;
         foreach ($header as $route => [$tr, $en]) {

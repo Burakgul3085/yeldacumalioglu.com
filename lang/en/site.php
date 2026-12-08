@@ -2,7 +2,7 @@
 
 return [
     'home' => 'Home',
-    'about' => 'Story',
+    'about' => 'Portrait',
     'imprints' => 'Imprints',
     'books' => 'Books',
     'writings' => 'Writings',
@@ -213,7 +213,7 @@ return [
         'kit_label' => 'Invitations',
         'kit_title' => 'There are many *stories* left to tell.',
         'kit_text' => 'Invitations for interviews, conversations and programmes are welcome; each one is given careful consideration.',
-        'kit_btn' => 'Read the story',
+        'kit_btn' => 'Read the short biography',
         'contact' => 'Send an invitation',
     ],
 
@@ -395,7 +395,7 @@ return [
             'archive' => 'Archive records', 'albums' => 'Albums', 'events' => 'Events', 'press' => 'Press', 'people' => 'Authors',
         ],
         'page_hint' => [
-            'about' => 'The story of Yelda Cumalıoğlu', 'imprints' => 'Destek Media Group imprints', 'books' => 'All books',
+            'about' => 'The life of Yelda Cumalıoğlu', 'imprints' => 'Destek Media Group imprints', 'books' => 'All books',
             'writings' => 'Writings and essays', 'archive' => 'Albums and records', 'press' => 'Interviews and news',
             'events' => 'Talks, fairs, awards', 'people' => 'Authors and names', 'contact' => 'Messages and invitations',
             'home' => 'Start', 'privacy' => 'Personal data protection', 'cookies' => 'Use of cookies',

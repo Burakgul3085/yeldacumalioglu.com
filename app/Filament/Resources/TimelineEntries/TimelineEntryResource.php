@@ -48,8 +48,8 @@ class TimelineEntryResource extends Resource
                         TextInput::make("title.{$l}")->label('Başlık')->required($d)->maxLength(120)->columnSpan(2),
                     ]),
                     Textarea::make("body.{$l}")->label('Kısa metin')->rows(2)->maxLength(400)
-                        ->helperText('Ana sayfadaki zaman tünelinde ve Hikâye sayfasında giriş cümlesi olarak görünür.'),
-                    RichEditor::make("detail.{$l}")->label('Uzun anlatım (Hikâye sayfası)')
+                        ->helperText('Ana sayfadaki zaman tünelinde ve Portre sayfasında giriş cümlesi olarak görünür.'),
+                    RichEditor::make("detail.{$l}")->label('Uzun anlatım (Portre sayfası)')
                         ->toolbarButtons([['bold', 'italic', 'link'], ['h3', 'blockquote', 'bulletList'], ['undo', 'redo']]),
                     Textarea::make("quote.{$l}")->label('Öne çıkan alıntı (isteğe bağlı)')->rows(2)->maxLength(300)
                         ->helperText('Bölümün içinde büyük italik harflerle öne çıkar. *kelime* vurgulu görünür.'),

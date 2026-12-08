@@ -103,9 +103,9 @@ class Settings extends Page
                         FileUpload::make('media.og_image')->label('Varsayılan paylaşım görseli (1200×630)')->image()->disk('public')->directory('site'),
                     ]),
                 ]),
-                Tab::make('Hikâye')->icon('heroicon-o-book-open')->schema([
+                Tab::make('Portre')->icon('heroicon-o-book-open')->schema([
                     Grid::make(3)->schema([
-                        FileUpload::make('media.portrait_alt')->label('Hikâye portresi')->image()->imageEditor()->disk('public')->directory('site')
+                        FileUpload::make('media.portrait_alt')->label('Portre sayfası fotoğrafı')->image()->imageEditor()->disk('public')->directory('site')
                             ->helperText('Sayfanın girişinde, sağda paspartulu baskı olarak görünür. Boşsa ana portre kullanılır.'),
                         Grid::make(1)->schema([
                             Localized::tabs(fn (string $l) => [
@@ -118,7 +118,7 @@ class Settings extends Page
                         ])->columnSpan(2),
                     ]),
                     Section::make('Kısaca: kısa biyografi')
-                        ->description('Hikâye sayfasının başında, bölümlerden önce görünür. Eski "Basın kiti" adresi buraya yönlenir.')
+                        ->description('Portre sayfasının başında, bölümlerden önce görünür. Eski "Basın kiti" adresi buraya yönlenir.')
                         ->schema([
                             Localized::tabs(fn (string $l) => [
                                 Textarea::make("about.bio.{$l}")->label('Kısa biyografi')->rows(6)->maxLength(1200)

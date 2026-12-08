@@ -31,7 +31,7 @@ class SiteSearch
 
     /** Sabit sayfalar: rota → [tr ve en eş anlamlılar] */
     protected const PAGES = [
-        'about' => 'hikaye hakkinda hakkimda biyografi ozgecmis yelda cumalioglu kimdir story about biography bio',
+        'about' => 'portre hikaye yasam oykusu hakkinda hakkimda biyografi ozgecmis yelda cumalioglu kimdir portrait story about biography bio life',
         'imprints.index' => 'yayinevleri yayinevi yayincilik markalar destek medya grubu kitaplar kitap katalog yayinlar imprints publishers publishing books catalogue catalog titles',
         'writings.index' => 'kalemimden yazilar yazi makale kose deneme blog writings essays articles',
         'archive.index' => 'arsiv album albumler fotograf fotograflar galeri hatira archive album albums photos gallery',
