@@ -167,7 +167,7 @@ return [
         'since' => 'İlk kitap',
         'to_works' => 'Eserlere in',
         'works_label' => 'Eserler',
-        'works_title' => 'Kendi *cümlelerim*.',
+        'works_title' => 'Kaleme *aldıklarım*.',
         'book_no' => 'Kitap :no',
         'reading' => 'Okuma',
         'hours' => '≈ :count saat',

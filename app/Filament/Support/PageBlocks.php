@@ -65,7 +65,7 @@ class PageBlocks
     protected static function heading(string $default = ''): \Filament\Schemas\Components\Tabs
     {
         return Localized::tabs(fn (string $l) => [
-            TextInput::make("heading.{$l}")->label('Bölüm başlığı')->helperText('Vurgulanacak kelimeyi *yıldız* içine alın: Raftaki *evler*'),
+            TextInput::make("heading.{$l}")->label('Bölüm başlığı')->helperText('Vurgulanacak kelimeyi *yıldız* içine alın: Kitapların doğduğu *evler*'),
         ], 'heading');
     }
 

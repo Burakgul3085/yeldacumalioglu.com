@@ -166,7 +166,7 @@ return [
         'since' => 'First book',
         'to_works' => 'To the works',
         'works_label' => 'Works',
-        'works_title' => 'My own *sentences*.',
+        'works_title' => 'Words I have *penned*.',
         'book_no' => 'Book :no',
         'reading' => 'Reading',
         'hours' => '≈ :count hrs',
