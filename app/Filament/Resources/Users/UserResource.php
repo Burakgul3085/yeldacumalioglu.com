@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users;
 
+use App\Filament\Support\PanelResource;
 use App\Models\User;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -15,9 +16,12 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 
 class UserResource extends Resource
 {
+    use PanelResource;
+
     protected static ?string $model = User::class;
 
     protected static ?string $slug = 'kullanicilar';
@@ -44,14 +48,18 @@ class UserResource extends Resource
                 TextInput::make('name')->label('Ad soyad')->required(),
                 TextInput::make('email')->label('E-posta')->email()->required()->unique(ignoreRecord: true),
                 TextInput::make('password')->label('Şifre')->password()->revealable()
-                    ->rule(\Illuminate\Validation\Rules\Password::min(10)->mixedCase()->numbers())
+                    ->rule(Password::defaults())
                     ->required(fn (string $operation) => $operation === 'create')
                     ->dehydrated(fn ($state) => filled($state))
                     ->dehydrateStateUsing(fn ($state) => Hash::make($state))
                     ->helperText('Düzenlerken boş bırakırsanız değişmez.'),
                 Select::make('roles')->label('Rol')->relationship('roles', 'name')
-                    ->getOptionLabelFromRecordUsing(fn ($record) => User::ROLES[$record->name] ?? $record->name)->preload()->required(),
-                Toggle::make('is_active')->label('Giriş yapabilir')->default(true),
+                    ->getOptionLabelFromRecordUsing(fn ($record) => User::ROLES[$record->name] ?? $record->name)->preload()->required()
+                    ->disabled(fn (?User $record) => $record?->is(auth()->user()))
+                    ->helperText(fn (?User $record) => $record?->is(auth()->user()) ? 'Kendi rolünüzü değiştiremezsiniz.' : null),
+                Toggle::make('is_active')->label('Giriş yapabilir')->default(true)
+                    ->disabled(fn (?User $record) => $record?->is(auth()->user()))
+                    ->helperText(fn (?User $record) => $record?->is(auth()->user()) ? 'Kendi girişinizi kapatamazsınız.' : null),
             ]),
         ])->columns(1);
     }
@@ -61,8 +69,8 @@ class UserResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('name')->label('Ad')->searchable()->weight('bold'),
-                TextColumn::make('email')->label('E-posta')->searchable(),
-                TextColumn::make('roles.name')->label('Rol')->badge()->formatStateUsing(fn ($state) => User::ROLES[$state] ?? $state),
+                TextColumn::make('email')->visibleFrom('md')->label('E-posta')->searchable(),
+                TextColumn::make('roles.name')->visibleFrom('md')->label('Rol')->badge()->formatStateUsing(fn ($state) => User::ROLES[$state] ?? $state),
                 ToggleColumn::make('is_active')->label('Aktif')->disabled(fn (User $r) => $r->id === auth()->id()),
             ])
             ->recordActions([EditAction::make(), DeleteAction::make()->hidden(fn (User $r) => $r->id === auth()->id())]);

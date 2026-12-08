@@ -4,6 +4,7 @@ namespace App\Filament\Resources\ArchiveCollections;
 
 use App\Filament\Resources\ArchiveCollections\RelationManagers\ItemsRelationManager;
 use App\Filament\Support\Localized;
+use App\Filament\Support\PanelResource;
 use App\Models\ArchiveCollection;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -22,6 +23,8 @@ use Filament\Tables\Table;
 /** Arşiv = albümler. Her albümün fotoğrafları albüm sayfasının içinde yönetilir. */
 class ArchiveCollectionResource extends Resource
 {
+    use PanelResource;
+
     protected static ?string $model = ArchiveCollection::class;
 
     protected static ?string $slug = 'albumler';
@@ -37,6 +40,11 @@ class ArchiveCollectionResource extends Resource
     protected static ?string $pluralModelLabel = 'Albümler';
 
     protected static ?int $navigationSort = 1;
+
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->hasAnyRole(['super-admin', 'editor', 'archivist']);
+    }
 
     public static function visibilityField(): ToggleButtons
     {
@@ -84,7 +92,7 @@ class ArchiveCollectionResource extends Resource
                 ViewColumn::make('cover')->label('')->view('filament.columns.album-cover'),
                 Localized::column('title', 'Albüm')->weight('bold')
                     ->description(fn (ArchiveCollection $r) => ArchiveCollection::spanOf([$r->first_date, $r->last_date])),
-                TextColumn::make('items_count')->label('Kayıt')->alignCenter(),
+                TextColumn::make('items_count')->visibleFrom('md')->label('Kayıt')->alignCenter(),
                 TextColumn::make('visibility')->label('Görünürlük')->badge()
                     ->formatStateUsing(fn ($state) => ArchiveCollection::VISIBILITIES[$state] ?? $state)
                     ->color(fn ($state) => ['public' => 'success', 'unlisted' => 'warning', 'private' => 'danger'][$state] ?? 'gray'),

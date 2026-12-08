@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Events;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\PanelResource;
 use App\Models\Event;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -21,6 +22,8 @@ use Filament\Tables\Table;
 
 class EventResource extends Resource
 {
+    use PanelResource;
+
     protected static ?string $model = Event::class;
 
     protected static ?string $slug = 'etkinlikler';
@@ -62,7 +65,7 @@ class EventResource extends Resource
             ->defaultSort('starts_at', 'desc')
             ->columns([
                 Localized::column('title', 'Etkinlik')->weight('bold')->description(fn (Event $r) => collect([$r->venue, $r->city])->filter()->join(', ')),
-                TextColumn::make('type')->label('Tür')->badge()->formatStateUsing(fn ($state) => Event::TYPES[$state] ?? $state),
+                TextColumn::make('type')->visibleFrom('md')->label('Tür')->badge()->formatStateUsing(fn ($state) => Event::TYPES[$state] ?? $state),
                 TextColumn::make('starts_at')->label('Tarih')->dateTime('d.m.Y H:i')->sortable()
                     ->color(fn (Event $r) => $r->isUpcoming() ? 'success' : 'gray'),
                 ToggleColumn::make('is_published')->label('Yayında'),

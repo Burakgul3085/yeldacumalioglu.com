@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\TimelineEntries;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\PanelResource;
 use App\Models\TimelineEntry;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -24,6 +25,8 @@ use Filament\Tables\Table;
 
 class TimelineEntryResource extends Resource
 {
+    use PanelResource;
+
     protected static ?string $model = TimelineEntry::class;
 
     protected static ?string $slug = 'hikaye';
@@ -32,9 +35,9 @@ class TimelineEntryResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Kamusal';
 
-    protected static ?string $modelLabel = 'hikâye bölümü';
+    protected static ?string $modelLabel = 'zaman tüneli bölümü';
 
-    protected static ?string $pluralModelLabel = 'Hikâye / zaman tüneli';
+    protected static ?string $pluralModelLabel = 'Portre / zaman tüneli';
 
     protected static ?int $navigationSort = 3;
 
@@ -44,7 +47,7 @@ class TimelineEntryResource extends Resource
             Section::make('Metin')->schema([
                 Localized::tabs(fn (string $l, bool $d) => [
                     Grid::make(3)->schema([
-                        TextInput::make("period.{$l}")->label('Dönem')->placeholder("2006, 1990’lar, Kamu yılları, Bugün")->required($d)->maxLength(40),
+                        TextInput::make("period.{$l}")->label('Dönem')->placeholder('2006, 1990’lar, Kamu yılları, Bugün')->required($d)->maxLength(40),
                         TextInput::make("title.{$l}")->label('Başlık')->required($d)->maxLength(120)->columnSpan(2),
                     ]),
                     Textarea::make("body.{$l}")->label('Kısa metin')->rows(2)->maxLength(400)

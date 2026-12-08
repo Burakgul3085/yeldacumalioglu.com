@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Messages;
 
+use App\Filament\Support\PanelResource;
 use App\Models\Message;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -18,6 +19,8 @@ use Filament\Tables\Table;
 
 class MessageResource extends Resource
 {
+    use PanelResource;
+
     protected static ?string $model = Message::class;
 
     protected static ?string $slug = 'mesajlar';
@@ -73,8 +76,8 @@ class MessageResource extends Resource
             ->recordClasses(fn (Message $r) => $r->read_at ? null : 'font-semibold')
             ->columns([
                 TextColumn::make('name')->label('Gönderen')->searchable()->description(fn (Message $r) => $r->email),
-                TextColumn::make('topic')->label('Konu')->badge()->color('gray'),
-                TextColumn::make('body')->label('Mesaj')->limit(70)->searchable(),
+                TextColumn::make('topic')->visibleFrom('md')->label('Konu')->badge()->color('gray'),
+                TextColumn::make('body')->visibleFrom('md')->label('Mesaj')->limit(70)->searchable(),
                 TextColumn::make('created_at')->label('Tarih')->since()->sortable(),
             ])
             ->filters([Filter::make('unread')->label('Okunmamışlar')->query(fn ($query) => $query->whereNull('read_at'))])

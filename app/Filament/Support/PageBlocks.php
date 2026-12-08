@@ -163,7 +163,7 @@ class PageBlocks
 
     public static function timeline(): Block
     {
-        return Block::make('timeline')->label('Hikâye / zaman tüneli')->icon('heroicon-o-clock')->schema([
+        return Block::make('timeline')->label('Portre / zaman tüneli')->icon('heroicon-o-clock')->schema([
             static::heading(),
             TextInput::make('limit')->label('Gösterilecek bölüm sayısı')->numeric()->default(5),
             static::button(),

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Subscribers;
 
+use App\Filament\Support\PanelResource;
 use App\Models\Subscriber;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -18,6 +19,8 @@ use Filament\Tables\Table;
 
 class SubscriberResource extends Resource
 {
+    use PanelResource;
+
     protected static ?string $model = Subscriber::class;
 
     protected static ?string $slug = 'aboneler';
@@ -62,9 +65,9 @@ class SubscriberResource extends Resource
             ])
             ->columns([
                 TextColumn::make('email')->label('E-posta')->searchable()->copyable(),
-                TextColumn::make('locale')->label('Dil')->badge(),
+                TextColumn::make('locale')->visibleFrom('md')->label('Dil')->badge(),
                 IconColumn::make('unsubscribed_at')->label('Aktif')->boolean()->getStateUsing(fn ($record) => $record->unsubscribed_at === null),
-                TextColumn::make('created_at')->label('Kayıt')->dateTime('d.m.Y H:i')->sortable(),
+                TextColumn::make('created_at')->visibleFrom('md')->label('Kayıt')->dateTime('d.m.Y H:i')->sortable(),
             ])
             ->filters([TernaryFilter::make('unsubscribed_at')->label('Abonelik')->nullable()->trueLabel('Ayrılanlar')->falseLabel('Aktifler')])
             ->recordActions([DeleteAction::make()])

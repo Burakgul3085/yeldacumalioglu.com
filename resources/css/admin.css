@@ -1,0 +1,13 @@
+/* ==========================================================================
+   Yönetim paneli (oturum açıkken) — Filament'in üstüne küçük düzeltmeler.
+   Filament katmanlı CSS kullanır; buradaki katmansız kurallar onu ezer.
+   ========================================================================== */
+
+/* koyu temada profil simgesi: siyah daire koyu zeminde kayboluyordu */
+.dark .fi-avatar { box-shadow: 0 0 0 1px rgba(255, 255, 255, .3); }
+
+/* "Logo (açık zemin)" önizlemesi: koyu önizleme zemininde açık zemin logosu görünmüyordu */
+.yc-upload-light .filepond--image-preview,
+.yc-upload-light .filepond--item-panel { background: #F3EEE4; }
+.yc-upload-light .filepond--file-info,
+.yc-upload-light .filepond--file-status { color: #17130F; }

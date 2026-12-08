@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Redirects;
 
+use App\Filament\Support\PanelResource;
 use App\Models\Redirect;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -16,6 +17,8 @@ use Filament\Tables\Table;
 
 class RedirectResource extends Resource
 {
+    use PanelResource;
+
     protected static ?string $model = Redirect::class;
 
     protected static ?string $slug = 'yonlendirmeler';
@@ -46,8 +49,8 @@ class RedirectResource extends Resource
             ->columns([
                 TextColumn::make('from_path')->label('Eski')->searchable(),
                 TextColumn::make('to_url')->label('Yeni')->searchable(),
-                TextColumn::make('status_code')->label('Kod')->badge(),
-                TextColumn::make('hits')->label('Kullanım')->sortable(),
+                TextColumn::make('status_code')->visibleFrom('md')->label('Kod')->badge(),
+                TextColumn::make('hits')->visibleFrom('md')->label('Kullanım')->sortable(),
                 ToggleColumn::make('is_active')->label('Aktif'),
             ])
             ->recordActions([EditAction::make(), DeleteAction::make()]);

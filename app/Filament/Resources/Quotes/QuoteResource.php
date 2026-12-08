@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Quotes;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\PanelResource;
 use App\Models\Quote;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -18,6 +19,8 @@ use Filament\Tables\Table;
 
 class QuoteResource extends Resource
 {
+    use PanelResource;
+
     protected static ?string $model = Quote::class;
 
     protected static ?string $slug = 'sozler';

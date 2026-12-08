@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\MenuItems;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\PanelResource;
 use App\Models\MenuItem;
 use App\Models\Page;
 use Filament\Actions\DeleteAction;
@@ -22,6 +23,8 @@ use Filament\Tables\Table;
 
 class MenuItemResource extends Resource
 {
+    use PanelResource;
+
     protected static ?string $model = MenuItem::class;
 
     protected static ?string $slug = 'menuler';
@@ -64,7 +67,7 @@ class MenuItemResource extends Resource
             ->defaultGroup(Group::make('location')->label('Konum')->getTitleFromRecordUsing(fn ($record) => MenuItem::LOCATIONS[$record->location] ?? $record->location))
             ->columns([
                 Localized::column('label', 'Ad')->description(fn (MenuItem $r) => $r->parent ? '↳ '.$r->parent->t('label') : null),
-                TextColumn::make('link_type')->label('Bağlantı')->formatStateUsing(fn ($state, MenuItem $r) => match ($state) {
+                TextColumn::make('link_type')->visibleFrom('md')->label('Bağlantı')->formatStateUsing(fn ($state, MenuItem $r) => match ($state) {
                     'route' => MenuItem::ROUTES[$r->route_name] ?? $r->route_name,
                     'page' => 'Sayfa: '.$r->page?->t('title'),
                     default => $r->url,

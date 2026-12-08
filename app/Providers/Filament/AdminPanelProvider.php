@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Widgets\ContentOverview;
 use App\Filament\Widgets\LatestMessages;
+use App\Filament\Widgets\Welcome;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -16,7 +17,6 @@ use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
 use Filament\View\PanelsRenderHook;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -41,7 +41,21 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('2.4rem')
             ->favicon(asset('favicon.svg'))
             ->colors([
-                'primary' => Color::hex('#6E1A1F'),
+                // marka bordosu (#6E1A1F) 600 tonunda: butonlar bordo zemin + beyaz yazı olur
+                // (Color::hex paleti bordoyu açık tonlara yayıyor, butonlar somon pembesi çıkıyordu)
+                'primary' => [
+                    50 => 'oklch(0.972 0.012 22.3)',
+                    100 => 'oklch(0.94 0.028 22.3)',
+                    200 => 'oklch(0.885 0.055 22.3)',
+                    300 => 'oklch(0.8 0.095 22.3)',
+                    400 => 'oklch(0.68 0.14 22.3)',
+                    500 => 'oklch(0.52 0.15 22.3)',
+                    600 => 'oklch(0.361 0.117 22.3)',
+                    700 => 'oklch(0.32 0.105 22.3)',
+                    800 => 'oklch(0.28 0.09 22.3)',
+                    900 => 'oklch(0.24 0.075 22.3)',
+                    950 => 'oklch(0.18 0.055 22.3)',
+                ],
                 'gray' => Color::Stone,
                 'warning' => Color::hex('#A8864A'),
             ])
@@ -70,10 +84,12 @@ class AdminPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([Dashboard::class])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([AccountWidget::class, ContentOverview::class, LatestMessages::class])
+            ->widgets([Welcome::class, ContentOverview::class, LatestMessages::class])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => Blade::render('<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"><style>.fi-simple-header-heading,.fi-header-heading{font-family:"Cormorant Garamond",serif;font-weight:500;letter-spacing:-.01em;font-size:2rem}</style>'))
-            // giriş / şifre sayfaları: 3D kitaplı sahne ve site atmosferinde form (yalnızca oturum açılmamışken)
+            // giriş / şifre sayfaları: altın noktalardan portreli sahne ve site atmosferinde form (yalnızca oturum açılmamışken)
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => auth()->check() ? '' : Blade::render("@vite(['resources/css/admin-login.css', 'resources/js/admin-login.js'])"))
+            // oturum açıkken panel düzeltmeleri (koyu tema simgesi, açık zemin logo önizlemesi)
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => auth()->check() ? Blade::render("@vite('resources/css/admin.css')") : '')
             ->renderHook(PanelsRenderHook::SIMPLE_LAYOUT_START, fn () => auth()->check() ? '' : view('filament.login-stage'))
             ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn () => view('filament.login-after'))
             ->middleware([

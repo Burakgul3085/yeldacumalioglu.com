@@ -83,7 +83,7 @@ class Settings extends Page
     public function form(Schema $schema): Schema
     {
         return $schema->components([
-            Tabs::make('settings')->persistTabInQueryString()->tabs([
+            Tabs::make('settings')->vertical()->persistTabInQueryString()->tabs([
                 Tab::make('Genel')->icon('heroicon-o-identification')->schema([
                     Grid::make(2)->schema([
                         TextInput::make('general.site_name')->label('Site adı')->required()->default('Yelda Cumalıoğlu'),

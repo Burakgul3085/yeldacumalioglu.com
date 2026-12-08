@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Tags;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\PanelResource;
 use App\Models\Tag;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -16,6 +17,8 @@ use Filament\Tables\Table;
 
 class TagResource extends Resource
 {
+    use PanelResource;
+
     protected static ?string $model = Tag::class;
 
     protected static ?string $slug = 'etiketler';
@@ -45,7 +48,7 @@ class TagResource extends Resource
             ->columns([
                 Localized::column('name', 'Ad')->weight('bold'),
                 TextColumn::make('type')->label('Kullanım')->badge()->formatStateUsing(fn ($state) => Tag::TYPES[$state] ?? $state),
-                TextColumn::make('slug')->label('Slug')->color('gray'),
+                TextColumn::make('slug')->visibleFrom('md')->label('Slug')->color('gray'),
             ])
             ->filters([SelectFilter::make('type')->label('Kullanım')->options(Tag::TYPES)])
             ->recordActions([EditAction::make(), DeleteAction::make()]);

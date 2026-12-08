@@ -48,9 +48,9 @@ class BooksRelationManager extends RelationManager
                 SpatieMediaLibraryImageColumn::make('cover')->collection('cover')->conversion('thumb')->label('')->height(64),
                 TextColumn::make('title')->label('Kitap')->searchable()->sortable()->weight('bold')
                     ->description(fn (Book $r) => $r->people->where('pivot.role', 'author')->pluck('name')->join(', ')),
-                TextColumn::make('published_on')->label('Yayın')->date('Y')->sortable(),
+                TextColumn::make('published_on')->visibleFrom('md')->label('Yayın')->date('Y')->sortable(),
                 TextColumn::make('isbn')->label('ISBN')->toggleable(isToggledHiddenByDefault: true)->searchable(),
-                ToggleColumn::make('is_featured')->label('Öne çıkan')
+                ToggleColumn::make('is_featured')->visibleFrom('md')->label('Öne çıkan')
                     ->tooltip('Yayınevi sayfasında “Raftan seçilen” vitrinine çıkar'),
                 ToggleColumn::make('is_published')->label('Yayında'),
             ])

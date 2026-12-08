@@ -21,8 +21,8 @@
                             <td>{{ $b['date']->format('d.m.Y H:i') }}</td>
                             <td>{{ $b['size'] }}</td>
                             <td style="text-align:right;white-space:nowrap">
-                                <x-filament::button size="xs" color="gray" icon="heroicon-o-arrow-down-tray" wire:click="download(@js($b['path']))">İndir</x-filament::button>
-                                <x-filament::button size="xs" color="danger" icon="heroicon-o-trash" wire:click="delete(@js($b['path']))" wire:confirm="Bu yedek kalıcı olarak silinecek. Emin misiniz?">Sil</x-filament::button>
+                                <x-filament::button size="xs" color="gray" icon="heroicon-o-arrow-down-tray" wire:click="download({{ \Illuminate\Support\Js::from($b['path']) }})">İndir</x-filament::button>
+                                <x-filament::button size="xs" color="danger" icon="heroicon-o-trash" wire:click="delete({{ \Illuminate\Support\Js::from($b['path']) }})" wire:confirm="Bu yedek kalıcı olarak silinecek. Emin misiniz?">Sil</x-filament::button>
                             </td>
                         </tr>
                     @endforeach

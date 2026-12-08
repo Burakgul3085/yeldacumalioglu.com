@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\PressItems;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\PanelResource;
 use App\Models\PressItem;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -22,6 +23,8 @@ use Filament\Tables\Table;
 
 class PressItemResource extends Resource
 {
+    use PanelResource;
+
     protected static ?string $model = PressItem::class;
 
     protected static ?string $slug = 'basinda';
@@ -65,9 +68,9 @@ class PressItemResource extends Resource
             ->defaultSort('published_on', 'desc')
             ->columns([
                 Localized::column('title', 'Başlık')->weight('bold')->description(fn (PressItem $r) => $r->outlet),
-                TextColumn::make('type')->label('Tür')->badge()->formatStateUsing(fn ($state) => PressItem::TYPES[$state] ?? $state),
+                TextColumn::make('type')->visibleFrom('md')->label('Tür')->badge()->formatStateUsing(fn ($state) => PressItem::TYPES[$state] ?? $state),
                 TextColumn::make('published_on')->label('Tarih')->date('d.m.Y')->sortable(),
-                ToggleColumn::make('is_featured')->label('Öne çıkan'),
+                ToggleColumn::make('is_featured')->visibleFrom('md')->label('Öne çıkan'),
                 ToggleColumn::make('is_published')->label('Yayında'),
             ])
             ->filters([SelectFilter::make('type')->label('Tür')->options(PressItem::TYPES)])

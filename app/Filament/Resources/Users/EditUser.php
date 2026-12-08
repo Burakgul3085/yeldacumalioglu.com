@@ -11,6 +11,7 @@ class EditUser extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [DeleteAction::make()];
+        // kişi kendi hesabını silemez (listede de gizli)
+        return [DeleteAction::make()->hidden(fn () => $this->getRecord()->is(auth()->user()))];
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Books;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\PanelResource;
 use App\Models\Book;
 use App\Models\Person;
 use App\Models\Tag;
@@ -23,6 +24,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -33,6 +35,8 @@ use Filament\Tables\Table;
 
 class BookResource extends Resource
 {
+    use PanelResource;
+
     protected static ?string $model = Book::class;
 
     protected static ?string $slug = 'kitaplar';
@@ -62,6 +66,9 @@ class BookResource extends Resource
                             Select::make('imprint_id')->label('Yayınevi')->relationship('imprint', 'name')->preload()->searchable()
                                 // yayınevinin "Kitapları" sekmesinden gelindiyse o yayınevi seçili gelir
                                 ->default(fn () => request()->integer('yayinevi') ?: null)
+                                // kendi kitabı değilse yayınevi şart: aksi hâlde kitap sitede hiçbir rafta görünmez
+                                ->required(fn (Get $get) => ! $get('is_own'))
+                                ->validationMessages(['required' => 'Yayınevi seçin ya da kitabı "Yelda Cumalıoğlu\'nun kendi kitabı" olarak işaretleyin; yoksa kitap sitede görünmez.'])
                                 ->helperText('Kitap, bu yayınevinin sayfasındaki rafta görünür.'),
                             TextInput::make('isbn')->label('ISBN'),
                             DatePicker::make('published_on')->label('Yayın tarihi'),
@@ -96,7 +103,7 @@ class BookResource extends Resource
                     Section::make('Yayın')->schema([
                         Toggle::make('is_published')->label('Sitede yayında')->default(true),
                         Toggle::make('is_featured')->label('Öne çıkan'),
-                        Toggle::make('is_own')->label('Yelda Cumalıoğlu\'nun kendi kitabı')->helperText('"Kalemimden" bölümünde gösterilir.'),
+                        Toggle::make('is_own')->label('Yelda Cumalıoğlu\'nun kendi kitabı')->live()->helperText('"Kalemimden" bölümünde gösterilir.'),
                         TextInput::make('slug')->label('Adres (slug)')->unique(ignoreRecord: true),
                     ]),
                     Section::make('Kapak')->schema([
@@ -125,10 +132,10 @@ class BookResource extends Resource
                 SpatieMediaLibraryImageColumn::make('cover')->collection('cover')->conversion('thumb')->label('')->height(56),
                 TextColumn::make('title')->label('Kitap')->searchable()->sortable()->weight('bold')
                     ->description(fn (Book $r) => $r->people->where('pivot.role', 'author')->pluck('name')->join(', ')),
-                TextColumn::make('imprint.name')->label('Yayınevi')->badge()->color('gray'),
-                TextColumn::make('published_on')->label('Yayın')->date('Y')->sortable(),
+                TextColumn::make('imprint.name')->visibleFrom('md')->label('Yayınevi')->badge()->color('gray'),
+                TextColumn::make('published_on')->visibleFrom('md')->label('Yayın')->date('Y')->sortable(),
                 TextColumn::make('isbn')->label('ISBN')->toggleable(isToggledHiddenByDefault: true)->searchable(),
-                ToggleColumn::make('is_featured')->label('Öne çıkan'),
+                ToggleColumn::make('is_featured')->visibleFrom('md')->label('Öne çıkan'),
                 ToggleColumn::make('is_published')->label('Yayında'),
             ])
             ->modifyQueryUsing(fn ($query) => $query->with(['people', 'imprint', 'media']))

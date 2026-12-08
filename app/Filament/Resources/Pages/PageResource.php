@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Pages;
 
 use App\Filament\Support\Localized;
 use App\Filament\Support\PageBlocks;
+use App\Filament\Support\PanelResource;
 use App\Models\Page;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -23,6 +24,8 @@ use Filament\Tables\Table;
 
 class PageResource extends Resource
 {
+    use PanelResource;
+
     protected static ?string $model = Page::class;
 
     protected static ?string $slug = 'sayfalar';
@@ -63,10 +66,10 @@ class PageResource extends Resource
             ->defaultSort('sort')
             ->columns([
                 Localized::column('title', 'Sayfa'),
-                TextColumn::make('slug')->label('Adres')->prefix('/')->color('gray'),
-                TextColumn::make('template')->label('Şablon')->badge()->formatStateUsing(fn ($state) => Page::TEMPLATES[$state] ?? $state),
+                TextColumn::make('slug')->visibleFrom('md')->label('Adres')->prefix('/')->color('gray'),
+                TextColumn::make('template')->visibleFrom('md')->label('Şablon')->badge()->formatStateUsing(fn ($state) => Page::TEMPLATES[$state] ?? $state),
                 ToggleColumn::make('is_published')->label('Yayında'),
-                TextColumn::make('updated_at')->label('Güncellendi')->since()->sortable(),
+                TextColumn::make('updated_at')->visibleFrom('md')->label('Güncellendi')->since()->sortable(),
             ])
             ->recordActions([
                 Action::make('view')->label('Görüntüle')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')

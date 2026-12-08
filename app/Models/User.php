@@ -36,7 +36,8 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return (bool) $this->is_active;
+        // rolü olmayan hesap (ör. yarım kalmış kayıt) panele giremez
+        return (bool) $this->is_active && $this->roles()->exists();
     }
 
     public function isSuperAdmin(): bool

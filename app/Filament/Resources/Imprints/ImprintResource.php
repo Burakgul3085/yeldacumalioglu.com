@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Imprints;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\PanelResource;
 use App\Models\Imprint;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -25,6 +26,8 @@ use Filament\Tables\Table;
 
 class ImprintResource extends Resource
 {
+    use PanelResource;
+
     protected static ?string $model = Imprint::class;
 
     protected static ?string $slug = 'yayinevleri';
@@ -58,9 +61,9 @@ class ImprintResource extends Resource
                     ColorPicker::make('text_color')->label('Yazı rengi')->required(),
                     TextInput::make('spine_height')->label('Sırt yüksekliği')->numeric()->minValue(90)->maxValue(160)->default(130)->helperText('90–160 arası'),
                     TextInput::make('spine_width')->label('Kitap kalınlığı')->numeric()->minValue(44)->maxValue(90)->default(62)->helperText('44–90 piksel'),
-                    \Filament\Forms\Components\Select::make('binding')->label('Cilt dokusu')->required()->default('cloth')
+                    Select::make('binding')->label('Cilt dokusu')->required()->default('cloth')
                         ->options(['cloth' => 'Kumaş cilt', 'leather' => 'Deri cilt', 'paper' => 'Kâğıt / mat']),
-                    \Filament\Forms\Components\Select::make('foil')->label('Başlık baskısı')->required()->default('gold')
+                    Select::make('foil')->label('Başlık baskısı')->required()->default('gold')
                         ->options(['gold' => 'Altın varak', 'silver' => 'Gümüş varak', 'blind' => 'Kör baskı (renksiz kabartma)']),
                 ]),
             ])->description('Ana sayfadaki 3D rafta bu yayınevinin kitabı. Kapakta yayınevi logosu görünür.'),
@@ -72,7 +75,8 @@ class ImprintResource extends Resource
                 ], 'imprint'),
             ]),
             Section::make('Görseller')->columns(3)->schema([
-                SpatieMediaLibraryFileUpload::make('logo')->label('Logo (açık zemin)')->collection('logo')->image(),
+                SpatieMediaLibraryFileUpload::make('logo')->label('Logo (açık zemin)')->collection('logo')->image()
+                    ->extraAttributes(['class' => 'yc-upload-light']), // önizleme açık zeminde
                 SpatieMediaLibraryFileUpload::make('logo_dark')->label('Logo (koyu zemin)')->collection('logo_dark')->image(),
                 SpatieMediaLibraryFileUpload::make('cover')->label('Kapak görseli')->collection('cover')->image()->imageEditor(),
             ]),
@@ -99,11 +103,11 @@ class ImprintResource extends Resource
             ->reorderable('sort')
             ->defaultSort('sort')
             ->columns([
-                ColorColumn::make('color')->label(''),
-                SpatieMediaLibraryImageColumn::make('logo')->collection('logo')->label('Logo'),
+                ColorColumn::make('color')->visibleFrom('md')->label(''),
+                SpatieMediaLibraryImageColumn::make('logo')->visibleFrom('md')->collection('logo')->label('Logo'),
                 TextColumn::make('name')->label('Yayınevi')->searchable()->weight('bold'),
-                TextColumn::make('founded_year')->label('Kuruluş'),
-                TextColumn::make('books_count')->counts('books')->label('Kitap'),
+                TextColumn::make('founded_year')->visibleFrom('md')->label('Kuruluş'),
+                TextColumn::make('books_count')->visibleFrom('md')->counts('books')->label('Kitap'),
                 ToggleColumn::make('is_active')->label('Sitede'),
             ])
             ->recordActions([EditAction::make(), DeleteAction::make()]);

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Posts;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\PanelResource;
 use App\Models\Post;
 use App\Models\Tag;
 use Filament\Actions\Action;
@@ -27,6 +28,8 @@ use Filament\Tables\Table;
 
 class PostResource extends Resource
 {
+    use PanelResource;
+
     protected static ?string $model = Post::class;
 
     protected static ?string $slug = 'yazilar';
@@ -86,9 +89,9 @@ class PostResource extends Resource
             ->columns([
                 SpatieMediaLibraryImageColumn::make('cover')->collection('cover')->conversion('thumb')->label(''),
                 Localized::column('title', 'Başlık')->weight('bold'),
-                TextColumn::make('category')->label('Kategori')->badge()->color('gray'),
-                TextColumn::make('published_at')->label('Yayın')->date('d.m.Y')->sortable(),
-                ToggleColumn::make('is_featured')->label('Öne çıkan'),
+                TextColumn::make('category')->visibleFrom('md')->label('Kategori')->badge()->color('gray'),
+                TextColumn::make('published_at')->visibleFrom('md')->label('Yayın')->date('d.m.Y')->sortable(),
+                ToggleColumn::make('is_featured')->visibleFrom('md')->label('Öne çıkan'),
                 ToggleColumn::make('is_published')->label('Yayında'),
             ])
             ->recordActions([
