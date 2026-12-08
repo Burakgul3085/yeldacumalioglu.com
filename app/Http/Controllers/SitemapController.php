@@ -8,7 +8,6 @@ use App\Models\Book;
 use App\Models\Event;
 use App\Models\Imprint;
 use App\Models\Page;
-use App\Models\Person;
 use App\Models\Post;
 use App\Support\Locale;
 use Illuminate\Support\Facades\Cache;
@@ -26,7 +25,7 @@ class SitemapController extends Controller
                 }
             };
 
-            foreach (['home', 'about', 'imprints.index', 'books.index', 'writings.index', 'archive.index', 'press.index', 'events.index', 'people.index', 'contact'] as $r) {
+            foreach (['home', 'about', 'imprints.index', 'books.index', 'writings.index', 'archive.index', 'press.index', 'events.index', 'contact'] as $r) {
                 $add($r);
             }
             Page::published()->where('template', '!=', 'home')->get()->each(fn ($p) => $add('page', $p->slug, $p->updated_at));
@@ -36,7 +35,6 @@ class SitemapController extends Controller
             ArchiveCollection::public()->get(['slug', 'updated_at'])->each(fn ($m) => $add('archive.collection', $m->slug, $m->updated_at));
             ArchiveItem::onSite()->get(['archive_items.slug', 'archive_items.updated_at'])->each(fn ($m) => $add('archive.show', $m->slug, $m->updated_at));
             Event::published()->get(['slug', 'updated_at'])->each(fn ($m) => $add('events.show', $m->slug, $m->updated_at));
-            Person::active()->get(['slug', 'updated_at'])->each(fn ($m) => $add('people.show', $m->slug, $m->updated_at));
 
             return view('sitemap', ['urls' => $urls])->render();
         });

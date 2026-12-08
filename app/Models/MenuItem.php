@@ -32,7 +32,6 @@ class MenuItem extends Model
         'archive.index' => 'Arşiv',
         'press.index' => 'Basında',
         'events.index' => 'Etkinlikler',
-        'people.index' => 'Yazarlar',
         'contact' => 'İletişim',
         'search' => 'Arama',
     ];

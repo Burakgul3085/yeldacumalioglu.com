@@ -36,7 +36,6 @@ class PageBlocks
                 static::archive(),
                 static::press(),
                 static::events(),
-                static::people(),
                 static::text(),
                 static::image(),
                 static::cta(),

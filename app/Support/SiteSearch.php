@@ -27,7 +27,7 @@ use Illuminate\Support\Str;
 class SiteSearch
 {
     /** Sonuç grupları, gösterim sırasıyla */
-    public const GROUPS = ['pages', 'story', 'books', 'imprints', 'posts', 'archive', 'albums', 'events', 'press', 'people'];
+    public const GROUPS = ['pages', 'story', 'books', 'imprints', 'posts', 'archive', 'albums', 'events', 'press'];
 
     /** Sabit sayfalar: rota → [tr ve en eş anlamlılar] */
     protected const PAGES = [
@@ -38,7 +38,6 @@ class SiteSearch
         'archive.index' => 'arsiv album albumler fotograf fotograflar galeri hatira archive album albums photos gallery',
         'press.index' => 'basinda basin roportaj haber haberler medya gazete dergi televizyon press media interview news',
         'events.index' => 'etkinlikler etkinlik ajanda soylesi soylesiler imza gunu fuar takvim odul events agenda talks signing fair',
-        'people.index' => 'yazarlar yazar kalemler authors writers',
         'contact.index' => 'iletisim mail eposta e-posta telefon adres ulas mesaj davet contact email phone address message',
         'home' => 'ana sayfa anasayfa giris baslangic home start',
         'privacy' => 'kvkk gizlilik kisisel veri aydinlatma privacy personal data',
@@ -48,7 +47,7 @@ class SiteSearch
     /** Sayfa adlarının sitedeki çeviri anahtarları */
     protected const PAGE_LABELS = [
         'about' => 'about', 'imprints.index' => 'imprints', 'books.index' => 'books', 'writings.index' => 'writings',
-        'archive.index' => 'archive', 'press.index' => 'press', 'events.index' => 'events', 'people.index' => 'people',
+        'archive.index' => 'archive', 'press.index' => 'press', 'events.index' => 'events',
         'contact.index' => 'contact', 'home' => 'home', 'privacy' => 'privacy', 'cookies' => 'cookies',
     ];
 
@@ -142,10 +141,6 @@ class SiteSearch
         foreach (PressItem::published()->orderByDesc('published_on')->get() as $p) {
             $add('press', $p->t('title'), collect([$p->outlet, $p->typeLabel(), $p->published_on?->format('Y')])->filter()->join(' · '),
                 $p->t('excerpt').' '.$p->t('quote').' '.$p->author, $p->url ?: lroute('press.index'), null, (string) $p->outlet);
-        }
-
-        foreach (Person::active()->with('media')->get() as $p) {
-            $add('people', $p->name, __('site.people'), $p->t('bio'), lroute('people.show', $p->slug), $p->imageUrl('photo', 'thumb'));
         }
 
         return $rows;

@@ -49,8 +49,8 @@ foreach ($paths as $locale => $p) {
             Route::get($p['press'], [SiteController::class, 'press'])->name('press.index');
             Route::get($p['events'], [SiteController::class, 'events'])->name('events.index');
             Route::get($p['events'].'/{event:slug}', [SiteController::class, 'event'])->name('events.show');
-            Route::get($p['people'], [SiteController::class, 'people'])->name('people.index');
-            Route::get($p['people'].'/{person:slug}', [SiteController::class, 'person'])->name('people.show');
+            // Yazarlar bölümü kaldırıldı (yazarlar yayınevi sitelerinde tanıtılıyor); eski adresler kitaplara yönlenir
+            Route::get($p['people'].'/{slug?}', fn () => redirect(lroute('books.index'), 301));
 
             // Eski "Basın kiti" adresi: kısa biyografi artık Hikâye'nin başında
             Route::permanentRedirect($p['presskit'], ($locale === 'tr' ? '/' : '/en/').$p['about'].'#kisaca');

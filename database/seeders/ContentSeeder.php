@@ -309,7 +309,7 @@ class ContentSeeder extends Seeder
             MenuItem::create(['location' => 'header', 'label' => ['tr' => $tr, 'en' => $en], 'link_type' => 'route', 'route_name' => $route, 'sort' => $i++]);
         }
         $footer = ['contact' => ['Basın ve röportaj', 'Press & interviews'],
-            'books.index' => ['Kitaplar', 'Books'], 'events.index' => ['Etkinlikler', 'Events'], 'people.index' => ['Yazarlar', 'Authors']];
+            'books.index' => ['Kitaplar', 'Books'], 'events.index' => ['Etkinlikler', 'Events']];
         $i = 0;
         foreach ($footer as $route => [$tr, $en]) {
             MenuItem::create(['location' => 'footer', 'label' => ['tr' => $tr, 'en' => $en], 'link_type' => 'route', 'route_name' => $route, 'sort' => $i++]);

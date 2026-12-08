@@ -6,7 +6,6 @@ use App\Models\Book;
 use App\Models\Event;
 use App\Models\Imprint;
 use App\Models\Page;
-use App\Models\Person;
 use App\Models\Post;
 use App\Models\PressItem;
 use App\Models\Quote;
@@ -249,27 +248,6 @@ class SiteController extends Controller
         $next = Event::published()->where('starts_at', '>', $event->starts_at)->orderBy('starts_at')->first();
 
         return view('pages.event', ['event' => $event->load('media'), 'prev' => $prev, 'next' => $next]);
-    }
-
-    public function people()
-    {
-        $this->seo->set(__('site.people'));
-
-        return view('pages.people', [
-            'discoveries' => Person::active()->where('is_discovery', true)->with('media')->withCount('books')->orderBy('sort')->get(),
-            'others' => Person::active()->where('is_discovery', false)->whereHas('books', fn ($q) => $q->published())->orderBy('name')->get(),
-        ]);
-    }
-
-    public function person(Person $person)
-    {
-        abort_unless($person->is_active, 404);
-        $this->seo->set($person->name, $person->t('bio'), $person->imageUrl('photo', 'large'));
-
-        return view('pages.person', [
-            'person' => $person->load('media'),
-            'books' => $person->books()->published()->with(['media', 'imprint'])->orderByDesc('published_on')->get(),
-        ]);
     }
 
     /** Hazır hukuki metinlerin yürürlük tarihi (metin değiştikçe güncellenir) */

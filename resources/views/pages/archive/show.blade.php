@@ -88,7 +88,7 @@
                         <dl class="ai-dl">
                             @if ($item->people->isNotEmpty())
                                 <div><dt>{{ __('site.archive_people') }}</dt><dd>
-                                    @foreach ($item->people as $p)<a href="{{ lroute('people.show', $p->slug) }}">{{ $p->name }}</a>@if (! $loop->last), @endif @endforeach
+                                    {{ $item->people->pluck('name')->join(', ') }}
                                 </dd></div>
                             @endif
                             @if ($item->source)

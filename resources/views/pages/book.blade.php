@@ -45,7 +45,7 @@
                     <p class="bd-by fade">
                         <span class="label">{{ __('site.book.authors') }}</span>
                         @foreach ($roles['author'] as $p)
-                            <a href="{{ lroute('people.show', $p->slug) }}">{{ $p->name }}</a>@if (! $loop->last), @endif
+                            <span>{{ $p->name }}@if (! $loop->last),@endif</span>
                         @endforeach
                     </p>
                 @endif
@@ -103,7 +103,7 @@
                     @foreach ($roleKeys as $role => $key)
                         @if ($roles->has($role))
                             <div><dt>{{ __('site.book.'.$key) }}</dt><dd>
-                                @foreach ($roles[$role] as $p)<a href="{{ lroute('people.show', $p->slug) }}">{{ $p->name }}</a>@if (! $loop->last), @endif @endforeach
+                                {{ $roles[$role]->pluck('name')->join(', ') }}
                             </dd></div>
                         @endif
                     @endforeach
