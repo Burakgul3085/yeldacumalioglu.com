@@ -72,6 +72,10 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([AccountWidget::class, ContentOverview::class, LatestMessages::class])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => Blade::render('<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"><style>.fi-simple-header-heading,.fi-header-heading{font-family:"Cormorant Garamond",serif;font-weight:500;letter-spacing:-.01em;font-size:2rem}</style>'))
+            // giriş / şifre sayfaları: 3D kitaplı sahne ve site atmosferinde form (yalnızca oturum açılmamışken)
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => auth()->check() ? '' : Blade::render("@vite(['resources/css/admin-login.css', 'resources/js/admin-login.js'])"))
+            ->renderHook(PanelsRenderHook::SIMPLE_LAYOUT_START, fn () => auth()->check() ? '' : view('filament.login-stage'))
+            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn () => view('filament.login-after'))
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
