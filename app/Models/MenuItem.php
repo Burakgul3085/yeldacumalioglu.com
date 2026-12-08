@@ -27,7 +27,6 @@ class MenuItem extends Model
         'home' => 'Ana sayfa',
         'about' => 'Hakkımda / Hikâye',
         'imprints.index' => 'Yayınevleri',
-        'books.index' => 'Kitaplar',
         'writings.index' => 'Kalemimden',
         'archive.index' => 'Arşiv',
         'press.index' => 'Basında',

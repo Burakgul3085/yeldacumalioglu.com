@@ -109,6 +109,11 @@ class ImprintResource extends Resource
             ->recordActions([EditAction::make(), DeleteAction::make()]);
     }
 
+    public static function getRelations(): array
+    {
+        return [RelationManagers\BooksRelationManager::class];
+    }
+
     public static function getPages(): array
     {
         return [

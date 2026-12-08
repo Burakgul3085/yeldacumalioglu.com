@@ -86,7 +86,11 @@
 .id-meta li + li::before { content: "·"; margin: 0 12px; color: var(--gold); }
 .id-excerpt { margin-top: 22px; max-width: 74ch; font-family: var(--serif); font-size: clamp(19px, 1.35vw, 22px); line-height: 1.6; color: var(--ink-soft); }
 .id-feature-text .btn { margin-top: 30px; }
-.id-grid-books { margin-top: clamp(50px, 6vw, 80px); }
+.book-grid.id-grid-books { margin-top: clamp(50px, 6vw, 80px); grid-template-columns: repeat(6, minmax(0, 1fr)); }
+/* 12 kitap her genişlikte tam satırlara bölünür: 6 · 4 · 3 · 2 sütun */
+@media (max-width: 1300px) { .book-grid.id-grid-books { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .book-grid.id-grid-books { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .book-grid.id-grid-books { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* boş raf: kesik çizgili sırtlar yerlerini bekler */
 .id-empty { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(30px, 5vw, 80px); align-items: end; }

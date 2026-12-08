@@ -35,7 +35,8 @@ foreach ($paths as $locale => $p) {
             Route::get($p['imprints'], [SiteController::class, 'imprints'])->name('imprints.index');
             Route::get($p['imprints'].'/{imprint:slug}', [SiteController::class, 'imprint'])->name('imprints.show');
 
-            Route::get($p['books'], [SiteController::class, 'books'])->name('books.index');
+            // Kitaplar kataloğu kaldırıldı: kitaplar yayınevlerinin sayfasında; eski adres yayınevlerine yönlenir
+            Route::get($p['books'], fn () => redirect(lroute('imprints.index'), 301));
             Route::get($p['books'].'/{book:slug}', [SiteController::class, 'book'])->name('books.show');
 
             Route::get($p['writings'], [SiteController::class, 'writings'])->name('writings.index');
@@ -49,8 +50,8 @@ foreach ($paths as $locale => $p) {
             Route::get($p['press'], [SiteController::class, 'press'])->name('press.index');
             Route::get($p['events'], [SiteController::class, 'events'])->name('events.index');
             Route::get($p['events'].'/{event:slug}', [SiteController::class, 'event'])->name('events.show');
-            // Yazarlar bölümü kaldırıldı (yazarlar yayınevi sitelerinde tanıtılıyor); eski adresler kitaplara yönlenir
-            Route::get($p['people'].'/{slug?}', fn () => redirect(lroute('books.index'), 301));
+            // Yazarlar bölümü kaldırıldı (yazarlar yayınevi sitelerinde tanıtılıyor); eski adresler yayınevlerine yönlenir
+            Route::get($p['people'].'/{slug?}', fn () => redirect(lroute('imprints.index'), 301));
 
             // Eski "Basın kiti" adresi: kısa biyografi artık Hikâye'nin başında
             Route::permanentRedirect($p['presskit'], ($locale === 'tr' ? '/' : '/en/').$p['about'].'#kisaca');

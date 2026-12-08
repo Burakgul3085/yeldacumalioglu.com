@@ -31,7 +31,7 @@
                     @if ($own)
                         <a class="label" href="{{ lroute('writings.index') }}">{{ __('site.writings') }}</a>
                     @else
-                        <a class="label" href="{{ lroute('books.index') }}">{{ __('site.books') }}</a>
+                        <a class="label" href="{{ lroute('imprints.index') }}">{{ __('site.imprints') }}</a>
                     @endif
                     @if ($book->imprint)
                         <span class="label">/</span><a class="label label-gold" href="{{ lroute('imprints.show', $book->imprint->slug) }}">{{ $book->imprint->name }}</a>

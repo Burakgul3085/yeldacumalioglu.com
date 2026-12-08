@@ -9,10 +9,9 @@
     $story = trim(strip_tags((string) $imprint->t('story'))) !== '' ? $imprint->t('story') : null;
     $site = $imprint->website ? preg_replace('~^(https?://)?(www\.)?~', '', rtrim($imprint->website, '/')) : null;
     $socials = collect($imprint->socials ?? [])->filter(fn ($s) => ! empty($s['url']));
-    $total = $books->total();
-    // raf: ilk sayfada ilk kitap vitrine çıkar, kalanlar ızgarada
-    $featured = $books->onFirstPage() ? $books->first() : null;
-    $rest = $featured ? $books->getCollection()->slice(1) : $books->getCollection();
+    // raf: vitrin kitabı yalnızca ilk sayfada; ızgarada sayfa başına 12 kitap
+    $featured = $books->onFirstPage() ? $featured : null;
+    $rest = $books->getCollection();
 @endphp
 
 @section('content')
@@ -87,7 +86,6 @@
                     <span class="label label-gold">{{ __('site.imprint_page.shelf_label') }}@if ($total) · {{ trans_choice('site.books_count', $total, ['count' => $total]) }}@endif</span>
                     <h2>{{ emphasis($total ? __('site.imprint_page.shelf_title') : __('site.imprint_page.empty_title')) }}</h2>
                 </div>
-                <a class="btn id-all" href="{{ lroute('books.index') }}">{{ __('site.imprint_page.all_books') }} <x-arrow /></a>
             </header>
 
             @if ($featured)

@@ -84,29 +84,27 @@ class SiteController extends Controller
         $pos = max(0, (int) $family->search(fn ($m) => $m->is($imprint)));
         $count = $family->count();
 
+        // raf: en öndeki kitap vitrine çıkar; kalanlar sayfa başına 12 kitap (ızgara her sayfada eksiksiz dolar)
+        $shelf = fn () => $imprint->books()->published()->with(['media', 'people'])
+            ->orderByDesc('is_featured')->orderByDesc('published_on')->orderByDesc('books.id');
+        $featured = $shelf()->first();
+        $books = $shelf()->when($featured, fn ($q) => $q->whereKeyNot($featured->getKey()))
+            ->paginate(12)->fragment('kitaplik');
+        // olmayan bir sayfa numarası boş raf göstermesin: son sayfaya gider
+        if ($books->currentPage() > $books->lastPage()) {
+            return redirect($books->url($books->lastPage()));
+        }
+
         return view('pages.imprint', [
             'imprint' => $imprint,
-            'books' => $imprint->books()->published()->with(['media', 'people'])
-                ->orderByDesc('is_featured')->orderByDesc('published_on')->paginate(24),
+            'featured' => $featured,
+            'books' => $books,
+            'total' => $books->total() + ($featured ? 1 : 0),
             'number' => $pos + 1,
             'prev' => $count > 1 ? $family[($pos - 1 + $count) % $count] : null,
             'next' => $count > 1 ? $family[($pos + 1) % $count] : null,
             'others' => $family->reject(fn ($m) => $m->is($imprint))->values(),
         ]);
-    }
-
-    public function books(Request $request)
-    {
-        $this->seo->set(__('site.books'));
-
-        $books = Book::published()->with(['media', 'people', 'imprint'])
-            ->when($request->filled('ev'), fn ($q) => $q->whereHas('imprint', fn ($i) => $i->where('slug', $request->string('ev'))))
-            ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w->where('title', 'like', '%'.$request->string('q').'%')
-                ->orWhereHas('people', fn ($p) => $p->where('name', 'like', '%'.$request->string('q').'%'))))
-            ->orderByDesc('is_featured')->orderByDesc('published_on')
-            ->paginate(24)->withQueryString();
-
-        return view('pages.books', ['books' => $books, 'imprints' => Imprint::active()->get()]);
     }
 
     public function book(Book $book)

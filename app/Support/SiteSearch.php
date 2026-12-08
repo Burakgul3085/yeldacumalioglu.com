@@ -32,8 +32,7 @@ class SiteSearch
     /** Sabit sayfalar: rota → [tr ve en eş anlamlılar] */
     protected const PAGES = [
         'about' => 'hikaye hakkinda hakkimda biyografi ozgecmis yelda cumalioglu kimdir story about biography bio',
-        'imprints.index' => 'yayinevleri yayinevi yayincilik markalar destek medya grubu imprints publishers publishing',
-        'books.index' => 'kitaplar kitap katalog yayinlar books catalogue catalog titles',
+        'imprints.index' => 'yayinevleri yayinevi yayincilik markalar destek medya grubu kitaplar kitap katalog yayinlar imprints publishers publishing books catalogue catalog titles',
         'writings.index' => 'kalemimden yazilar yazi makale kose deneme blog writings essays articles',
         'archive.index' => 'arsiv album albumler fotograf fotograflar galeri hatira archive album albums photos gallery',
         'press.index' => 'basinda basin roportaj haber haberler medya gazete dergi televizyon press media interview news',
@@ -46,7 +45,7 @@ class SiteSearch
 
     /** Sayfa adlarının sitedeki çeviri anahtarları */
     protected const PAGE_LABELS = [
-        'about' => 'about', 'imprints.index' => 'imprints', 'books.index' => 'books', 'writings.index' => 'writings',
+        'about' => 'about', 'imprints.index' => 'imprints', 'writings.index' => 'writings',
         'archive.index' => 'archive', 'press.index' => 'press', 'events.index' => 'events',
         'contact.index' => 'contact', 'home' => 'home', 'privacy' => 'privacy', 'cookies' => 'cookies',
     ];

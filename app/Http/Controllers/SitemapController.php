@@ -25,7 +25,7 @@ class SitemapController extends Controller
                 }
             };
 
-            foreach (['home', 'about', 'imprints.index', 'books.index', 'writings.index', 'archive.index', 'press.index', 'events.index', 'contact'] as $r) {
+            foreach (['home', 'about', 'imprints.index', 'writings.index', 'archive.index', 'press.index', 'events.index', 'contact'] as $r) {
                 $add($r);
             }
             Page::published()->where('template', '!=', 'home')->get()->each(fn ($p) => $add('page', $p->slug, $p->updated_at));

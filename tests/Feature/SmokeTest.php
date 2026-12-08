@@ -27,13 +27,15 @@ class SmokeTest extends TestCase
 
     public function test_public_pages_render(): void
     {
-        foreach (['/', '/en', '/hikaye', '/yayinevleri', '/kitaplar', '/kalemimden', '/arsiv', '/basinda', '/etkinlikler',
+        foreach (['/', '/en', '/hikaye', '/yayinevleri', '/kalemimden', '/arsiv', '/basinda', '/etkinlikler',
             '/iletisim', '/ara?q=destek', '/kvkk', '/cerez-politikasi', '/sitemap.xml', '/robots.txt',
-            '/en/story', '/en/imprints', '/en/books', '/en/archive'] as $url) {
+            '/en/story', '/en/imprints', '/en/archive'] as $url) {
             $this->get($url)->assertOk();
         }
-        $this->get('/yazarlar')->assertStatus(301)->assertRedirect('/kitaplar');
-        $this->get('/en/authors/ornek')->assertStatus(301)->assertRedirect('/en/books');
+        $this->get('/kitaplar')->assertStatus(301)->assertRedirect('/yayinevleri');
+        $this->get('/en/books')->assertStatus(301)->assertRedirect('/en/imprints');
+        $this->get('/yazarlar')->assertStatus(301)->assertRedirect('/yayinevleri');
+        $this->get('/en/authors/ornek')->assertStatus(301)->assertRedirect('/en/imprints');
         $this->get('/basin-kiti')->assertStatus(301)->assertRedirect('/hikaye#kisaca');
         $this->get('/en/press-kit')->assertStatus(301)->assertRedirect('/en/story#kisaca');
         $this->get('/hikaye')->assertSee('id="kisaca"', false);
@@ -96,6 +98,31 @@ class SmokeTest extends TestCase
         }
 
         $this->get('/')->assertOk();
+    }
+
+    public function test_imprint_books_tab_lists_books_and_prefills_new_book(): void
+    {
+        $admin = User::create(['name' => 'Test', 'email' => 'test2@example.test', 'password' => 'secret-pass', 'is_active' => true]);
+        $admin->assignRole('super-admin');
+        $this->actingAs($admin);
+
+        $imprint = \App\Models\Imprint::query()->whereHas('books')->firstOrFail();
+        $book = $imprint->books()->firstOrFail();
+
+        // yayınevi düzenleme sayfasındaki "Kitapları" sekmesi o yayınevinin kitaplarını listeler
+        \Livewire\Livewire::test(\App\Filament\Resources\Imprints\RelationManagers\BooksRelationManager::class, [
+            'ownerRecord' => $imprint,
+            'pageClass' => \App\Filament\Resources\Imprints\EditImprint::class,
+        ])->assertOk()->assertCanSeeTableRecords([$book]);
+
+        // "Yeni kitap ekle" ile açılan formda yayınevi seçili gelir
+        $this->get(\App\Filament\Resources\Books\BookResource::getUrl('create', ['yayinevi' => $imprint->getKey()]))->assertOk();
+        \Livewire\Livewire::withQueryParams(['yayinevi' => $imprint->getKey()])
+            ->test(\App\Filament\Resources\Books\CreateBook::class)
+            ->assertSchemaStateSet(['imprint_id' => $imprint->getKey()]);
+
+        // yayınevi sayfası: vitrin + sayfa başına 12 kitaplık raf
+        $this->get(lroute('imprints.show', $imprint->slug))->assertOk()->assertSee('id="kitaplik"', false);
     }
 
     /** @return class-string|null */

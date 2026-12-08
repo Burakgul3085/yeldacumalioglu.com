@@ -59,7 +59,10 @@ class BookResource extends Resource
                             TextInput::make('title')->label('Kitap adı')->required()->columnSpan(2),
                             TextInput::make('subtitle')->label('Alt başlık'),
                             TextInput::make('original_title')->label('Özgün adı (çeviriyse)'),
-                            Select::make('imprint_id')->label('Yayınevi')->relationship('imprint', 'name')->preload()->searchable(),
+                            Select::make('imprint_id')->label('Yayınevi')->relationship('imprint', 'name')->preload()->searchable()
+                                // yayınevinin "Kitapları" sekmesinden gelindiyse o yayınevi seçili gelir
+                                ->default(fn () => request()->integer('yayinevi') ?: null)
+                                ->helperText('Kitap, bu yayınevinin sayfasındaki rafta görünür.'),
                             TextInput::make('isbn')->label('ISBN'),
                             DatePicker::make('published_on')->label('Yayın tarihi'),
                             TextInput::make('edition')->label('Baskı')->placeholder('10. baskı'),
