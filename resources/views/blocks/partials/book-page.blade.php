@@ -57,4 +57,6 @@
     @endswitch
 
     <span class="hb-folio" aria-hidden="true">{{ $num }}</span>
+    {{-- çevrilirken beliren kıvrım ışığı ve kırışıklar; köşeye gelince kıvrılan kulak --}}
+    <i class="hb-crease" aria-hidden="true"></i><i class="hb-dog" aria-hidden="true"></i>
 </div>

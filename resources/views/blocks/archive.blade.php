@@ -24,6 +24,8 @@
 
             <div class="hb fade" data-book data-spreads="{{ count($leaves) + 1 }}">
                 <div class="hb-pages" data-book-pages>
+                    {{-- çevrilen yaprağın alttaki sayfaya düşen gölgesi --}}
+                    <i class="hb-cast" aria-hidden="true"></i>
                     {{-- sol: açılış sayfası --}}
                     <div class="hb-page hb-left hb-static">
                         @include('blocks.partials.book-page', ['p' => ['kind' => 'title'], 'num' => 1, 'side' => 'left'])

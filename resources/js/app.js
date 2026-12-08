@@ -1321,13 +1321,17 @@ document.querySelectorAll('[data-book]').forEach((book) => {
     const n = leaves.length;
     let cur = 0;
 
+    const cast = pages.querySelector('.hb-cast');
+    const anims = new Map(); // yaprak → { p, raf }
+    let zc = 0;
+
     const set = () => {
         leaves.forEach((l, i) => {
             const t = i < cur;
             l.classList.toggle('is-turned', t);
             l.classList.toggle('is-top', i === cur);
             l.classList.toggle('is-last', i === cur - 1);
-            l.style.zIndex = t ? i + 1 : n * 2 - i;
+            if (!anims.has(l)) l.style.zIndex = t ? i + 1 : n * 2 - i;
         });
         if (desk.matches) {
             count.textContent = `${cur + 1} / ${n + 1}`;
@@ -1335,19 +1339,82 @@ document.querySelectorAll('[data-book]').forEach((book) => {
             next.disabled = cur === n;
         }
     };
-    const lift = (l) => {
-        l.style.zIndex = n * 3;
-        const done = (e) => { if (e.propertyName !== 'transform') return; l.removeEventListener('transitionend', done); set(); };
-        l.addEventListener('transitionend', done);
-        if (calm.matches) set();
+
+    /* yaprağın bir anı: p = 0 (sağda düz) … 1 (solda düz), g = tutulan yükseklik (-1 üst … 1 alt).
+       Kâğıt kalktıkça (b) tutulan köşe öne geçer, hafifçe yukarı esner; kıvrım ışığı ve alttaki gölge b ile değişir. */
+    const paint = (leaf, p, g) => {
+        const b = Math.sin(Math.PI * Math.min(1, Math.max(0, p)));
+        leaf.style.transform = `rotateY(${(-180 * p).toFixed(2)}deg) rotateX(${(g * 2.4 * b).toFixed(2)}deg) skewY(${(-g * 1.5 * b).toFixed(2)}deg)`;
+        leaf.style.setProperty('--p', p.toFixed(4));
+        leaf.style.setProperty('--b', b.toFixed(4));
+        if (cast && cast.dataset.owner === leaf.dataset.idx) {
+            const c = Math.cos(Math.PI * p);
+            const k = 0.12 + 0.44 * b;
+            cast.style.transform = `translateX(${(c * pages.clientWidth / 2).toFixed(1)}px) scaleX(${(c >= 0 ? k : -k).toFixed(3)})`;
+            cast.style.opacity = (Math.min(1, b * 2.4) * (1 - 0.35 * b)).toFixed(3);
+        }
     };
-    const turn = (d) => {
+    const clear = (leaf) => {
+        leaf.style.transform = '';
+        leaf.style.removeProperty('--p');
+        leaf.style.removeProperty('--b');
+        leaf.classList.remove('is-drag');
+        if (cast && cast.dataset.owner === leaf.dataset.idx) cast.style.opacity = '0';
+    };
+    const raise = (leaf) => {
+        zc += 2;
+        leaf.style.zIndex = n * 3 + zc;
+        if (cast) { cast.dataset.owner = leaf.dataset.idx; cast.style.zIndex = n * 3 + zc - 1; }
+    };
+    const stop = (leaf) => {
+        const a = anims.get(leaf);
+        if (a) cancelAnimationFrame(a.raf);
+        return a;
+    };
+
+    /* yaprak p'den hedefe kendi ağırlığıyla iner; yere değince kâğıt bir kez hafifçe sekip oturur */
+    const fly = (leaf, to, g, v = 0) => {
+        const old = stop(leaf);
+        const from = old ? old.p : (to ? 0 : 1);
+        raise(leaf);
+        leaf.classList.add('is-drag');
+        leaf.classList.remove('is-peek');
+        const dist = Math.abs(to - from);
+        const dur = Math.max(320, (v ? 620 : 1050) * Math.pow(dist, 0.8));
+        const settle = 380;
+        const dir = to > from ? 1 : -1;
+        const a = { p: from, raf: 0 };
+        anims.set(leaf, a);
+        const t0 = performance.now();
+        const frame = (now) => {
+            const t = (now - t0) / dur;
+            if (t < 1) {
+                // tıklamada önce yavaş kalkar, sonra süzülür; bırakılan sürüklemede hızla devam eder
+                const e = v ? 1 - Math.pow(1 - t, 3) : (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) * 0.45 + (1 - Math.pow(1 - t, 3)) * 0.55;
+                a.p = from + (to - from) * e;
+            } else {
+                const s = (now - t0 - dur) / settle;
+                if (s >= 1) {
+                    anims.delete(leaf);
+                    clear(leaf);
+                    set();
+                    return;
+                }
+                a.p = to - dir * 0.022 * Math.sin(Math.PI * s) * (1 - s);
+            }
+            paint(leaf, a.p, g);
+            a.raf = requestAnimationFrame(frame);
+        };
+        a.raf = requestAnimationFrame(frame);
+    };
+    const turn = (d, g = 0.55) => {
         const i = d > 0 ? cur : cur - 1;
         if (i < 0 || i >= n) return;
         cur += d;
         set();
-        lift(leaves[i]);
+        if (!calm.matches) fly(leaves[i], d > 0 ? 1 : 0, g);
     };
+    leaves.forEach((l, i) => { l.dataset.idx = i; });
 
     /* dar ekran: sayfalar yatay kayar */
     const slideCount = () => {
@@ -1368,15 +1435,14 @@ document.querySelectorAll('[data-book]').forEach((book) => {
     prev.addEventListener('click', () => (desk.matches ? turn(-1) : pages.scrollBy({ left: -pages.clientWidth, behavior: calm.matches ? 'auto' : 'smooth' })));
     next.addEventListener('click', () => (desk.matches ? turn(1) : pages.scrollBy({ left: pages.clientWidth, behavior: calm.matches ? 'auto' : 'smooth' })));
 
-    /* sürükleyerek çevirme */
+    /* sürükleyerek çevirme: yaprak imleci izler; tutulan yükseklik kâğıdın esneyişini belirler */
     let st = null;
     let raf = 0;
     let suppress = false;
+    const grabY = (e, r) => Math.min(1, Math.max(-1, ((e.clientY - r.top) / r.height) * 2 - 1));
     const apply = () => {
         raf = 0;
-        if (!st) return;
-        st.leaf.style.transform = `rotateY(${-180 * st.p}deg)`;
-        st.leaf.style.setProperty('--p', st.p);
+        if (st) paint(st.leaf, st.p, st.g);
     };
     pages.addEventListener('pointerdown', (e) => {
         if (!desk.matches || e.button !== 0) return;
@@ -1384,25 +1450,31 @@ document.querySelectorAll('[data-book]').forEach((book) => {
         const fwd = e.clientX > r.left + r.width / 2;
         const i = fwd ? cur : cur - 1;
         if (i < 0 || i >= n) { st = null; return; }
-        st = { x: e.clientX, lx: e.clientX, lt: e.timeStamp, v: 0, w: r.width / 2, fwd, leaf: leaves[i], p: fwd ? 0 : 1, moved: false, id: e.pointerId };
+        const leaf = leaves[i];
+        const busy = anims.get(leaf);
+        st = { x: e.clientX, lx: e.clientX, lt: e.timeStamp, v: 0, w: r.width / 2, r, fwd, i, leaf, p0: busy ? busy.p : (fwd ? 0 : 1), p: 0, g: grabY(e, r), moved: false, id: e.pointerId };
+        st.p = st.p0;
     });
     pages.addEventListener('pointermove', (e) => {
-        if (!st || e.pointerId !== st.id) return;
+        if (!st) { peek(e); return; }
+        if (e.pointerId !== st.id) return;
         const dx = e.clientX - st.x;
         if (!st.moved) {
             if (Math.abs(dx) < 6) return;
             st.moved = true;
             try { pages.setPointerCapture(st.id); } catch {}
+            if (stop(st.leaf)) anims.delete(st.leaf);
+            raise(st.leaf);
             st.leaf.classList.add('is-drag');
-            st.leaf.style.zIndex = n * 3;
+            st.leaf.classList.remove('is-peek');
             book.classList.add('is-grabbing');
         }
         const dt = Math.max(1, e.timeStamp - st.lt);
         st.v = (e.clientX - st.lx) / dt;
         st.lx = e.clientX;
         st.lt = e.timeStamp;
-        const k = dx / (st.w * 1.05);
-        st.p = Math.min(1, Math.max(0, st.fwd ? -k : 1 - k));
+        st.p = Math.min(1, Math.max(0, st.p0 - dx / (st.w * 1.05)));
+        st.g += (grabY(e, st.r) - st.g) * 0.35;
         if (!raf) raf = requestAnimationFrame(apply);
     });
     const end = (e) => {
@@ -1410,24 +1482,42 @@ document.querySelectorAll('[data-book]').forEach((book) => {
         const s = st;
         st = null;
         if (!s.moved) {
-            if (e.type === 'pointerup' && !e.target.closest('a')) turn(s.fwd ? 1 : -1);
+            if (e.type === 'pointerup' && !e.target.closest('a')) turn(s.fwd ? 1 : -1, s.g);
             return;
         }
         suppress = true;
         setTimeout(() => { suppress = false; }, 0);
         book.classList.remove('is-grabbing');
         const go = s.fwd ? (s.p > 0.32 || s.v < -0.45) : (s.p < 0.68 || s.v > 0.45);
-        s.leaf.classList.remove('is-drag');
-        s.leaf.style.transform = '';
-        s.leaf.style.removeProperty('--p');
-        if (go) cur += s.fwd ? 1 : -1;
+        const turned = s.fwd ? go : !go;
+        cur = turned ? s.i + 1 : s.i;
         set();
-        lift(s.leaf);
+        if (calm.matches) { clear(s.leaf); set(); return; }
+        anims.set(s.leaf, { p: s.p, raf: 0 });
+        fly(s.leaf, turned ? 1 : 0, s.g, Math.abs(s.v) || 0.001);
     };
     pages.addEventListener('pointerup', end);
     pages.addEventListener('pointercancel', end);
     pages.addEventListener('click', (e) => { if (suppress) { e.preventDefault(); e.stopPropagation(); } }, true);
     pages.addEventListener('dragstart', (e) => e.preventDefault());
+
+    /* fare sayfanın alt dış köşesine gelince köşe kıvrılır: buradan tutulup çevrilebileceğini söyler */
+    let peeked = null;
+    const peek = (e) => {
+        if (!desk.matches || calm.matches || e.pointerType !== 'mouse') return;
+        const r = pages.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        const y = (e.clientY - r.top) / r.height;
+        let leaf = null;
+        if (y > 0.74 && x > 0.86) leaf = leaves[cur];
+        else if (y > 0.74 && x < 0.14) leaf = leaves[cur - 1];
+        if (leaf && anims.has(leaf)) leaf = null;
+        if (leaf === peeked) return;
+        peeked?.classList.remove('is-peek');
+        leaf?.classList.add('is-peek');
+        peeked = leaf || null;
+    };
+    pages.addEventListener('pointerleave', () => { peeked?.classList.remove('is-peek'); peeked = null; });
 
     /* ilk görünüşte yaprak bir kez hafifçe kalkar */
     const io = new IntersectionObserver((es) => {

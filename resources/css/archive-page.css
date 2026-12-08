@@ -627,6 +627,7 @@ a:hover > .alb .alb-cover, a:focus-visible > .alb .alb-cover { transform: rotate
    Fotoğraflar kendi oranında, kırpılmadan, sayfanın içine sığar.
    ========================================================================== */
 @property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --b { syntax: "<number>"; inherits: true; initial-value: 0; }
 
 .ha { position: relative; isolation: isolate; }
 /* masaya düşen sıcak lamba ışığı */
@@ -663,18 +664,18 @@ a:hover > .alb .alb-cover, a:focus-visible > .alb .alb-cover { transform: rotate
 .hb-static.hb-left { left: 0; }
 .hb-static.hb-right { left: 50%; }
 .hb-leaf { position: absolute; top: 0; left: 50%; width: 50%; height: 100%; transform-style: preserve-3d; transform-origin: 0 50%;
-    transition: transform .95s cubic-bezier(.3, .7, .2, 1), --p .95s cubic-bezier(.3, .7, .2, 1); }
+    transition: transform .95s cubic-bezier(.3, .7, .2, 1), --p .95s cubic-bezier(.3, .7, .2, 1), --b .6s ease; }
 .hb-leaf .hb-page { left: 0; width: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .hb-leaf .hb-back { transform: rotateY(180deg); }
 .hb-leaf.is-turned { transform: rotateY(-180deg); --p: 1; }
 .hb-leaf.is-drag { transition: none; }
 @media (hover: hover) and (min-width: 761px) {
-    .hb-leaf.is-top:not(.is-drag):hover { transform: rotateY(-5deg); --p: .03; transition-duration: .6s; }
-    .hb-leaf.is-last:not(.is-drag):hover { transform: rotateY(-175deg); --p: .97; transition-duration: .6s; }
+    .hb-leaf.is-top:not(.is-drag):hover { transform: rotateY(-5deg); --p: .03; --b: .1; transition-duration: .6s; }
+    .hb-leaf.is-last:not(.is-drag):hover { transform: rotateY(-175deg); --p: .97; --b: .1; transition-duration: .6s; }
 }
 /* kitap ilk göründüğünde sayfa bir kez hafifçe kalkıp iner: çevrilebildiğini söyler */
 .hb-leaf.is-tease { animation: hb-tease 1.5s cubic-bezier(.3, .7, .2, 1) .4s 1 both; }
-@keyframes hb-tease { 0% { transform: none; } 45% { transform: rotateY(-22deg); } 100% { transform: none; } }
+@keyframes hb-tease { 0% { transform: none; --b: 0; } 45% { transform: rotateY(-22deg); --b: .4; } 100% { transform: none; --b: 0; } }
 
 /* kâğıt: krem, ince lif dokusu; cilde doğru kavislenen ışık ve gölge */
 .hb-paper { position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -689,6 +690,32 @@ a:hover > .alb .alb-cover, a:focus-visible > .alb .alb-cover { transform: rotate
 .hb-leaf .hb-paper::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
 .hb-front .hb-paper::after { background: linear-gradient(90deg, rgba(40, 25, 10, .5), rgba(40, 25, 10, .12) 60%, rgba(40, 25, 10, .3)); opacity: calc(var(--p) * 1.6); }
 .hb-back .hb-paper::after { background: linear-gradient(270deg, rgba(40, 25, 10, .5), rgba(40, 25, 10, .12) 60%, rgba(40, 25, 10, .3)); opacity: calc((1 - var(--p)) * 1.6); }
+/* kıvrım: yaprak kalktıkça serbest kenarda silindir gibi bir ışık–gölge bandı ve kâğıdın esnemesiyle beliren ince kırışıklar.
+   Yalnızca opaklık değişir (--b = yaprağın bükülme miktarı); yaprak düz dururken görünmez. */
+.hb-crease, .hb-dog { position: absolute; pointer-events: none; }
+.hb-crease { inset: 0; z-index: 2; opacity: 0; }
+.hb-leaf .hb-crease { opacity: var(--b);
+    background:
+        linear-gradient(90deg, transparent 52%, rgba(255, 251, 240, .0) 64%, rgba(255, 251, 240, .42) 84%, rgba(255, 251, 240, .16) 91%, rgba(70, 44, 18, .3) 97.5%, rgba(70, 44, 18, .5) 100%),
+        linear-gradient(101deg, transparent 56%, rgba(255, 255, 255, .26) 57.1%, rgba(80, 52, 22, .16) 58.2%, transparent 60%),
+        linear-gradient(95deg, transparent 73%, rgba(255, 255, 255, .22) 74%, rgba(80, 52, 22, .13) 75%, transparent 76.8%),
+        linear-gradient(112deg, transparent 37%, rgba(255, 255, 255, .16) 38.2%, rgba(80, 52, 22, .1) 39.1%, transparent 41%),
+        linear-gradient(84deg, transparent 84%, rgba(255, 255, 255, .2) 84.8%, rgba(80, 52, 22, .12) 85.6%, transparent 87%); }
+.hb-leaf .hb-back .hb-crease { transform: scaleX(-1); }
+
+/* köşe kulağı: fare sayfanın alt dış köşesine gelince köşe hafifçe kıvrılır */
+.hb-dog { bottom: 0; z-index: 3; width: clamp(46px, 4.2vw, 62px); aspect-ratio: 1; transform: scale(0); opacity: 0;
+    transition: transform .55s cubic-bezier(.3, .7, .2, 1), opacity .3s ease; }
+.hb-right .hb-dog { right: 0; transform-origin: 100% 100%;
+    background: linear-gradient(135deg, #E9DEC6 0, #F6EFDF 30%, #FFFBF2 46%, rgba(90, 60, 25, .4) 49.6%, rgba(30, 18, 6, .55) 50.4%, rgba(30, 18, 6, .24) 60%, var(--edge-dark) 100%); }
+.hb-left .hb-dog { left: 0; transform-origin: 0 100%;
+    background: linear-gradient(225deg, #E9DEC6 0, #F6EFDF 30%, #FFFBF2 46%, rgba(90, 60, 25, .4) 49.6%, rgba(30, 18, 6, .55) 50.4%, rgba(30, 18, 6, .24) 60%, var(--edge-dark) 100%); }
+.hb-leaf.is-peek.is-top .hb-front .hb-dog, .hb-leaf.is-peek.is-last .hb-back .hb-dog { transform: none; opacity: 1; }
+.hb-leaf.is-drag .hb-dog { transition: none; transform: scale(0); opacity: 0; }
+
+/* çevrilen yaprağın alttaki sayfaya düşen gölgesi: konumu ve genişliği yaprakla birlikte değişir (yalnızca transform/opaklık) */
+.hb-cast { position: absolute; top: 0; left: 50%; width: 50%; height: 100%; pointer-events: none; opacity: 0; transform-origin: 0 50%;
+    background: linear-gradient(90deg, rgba(30, 18, 6, .42), rgba(30, 18, 6, .2) 22%, rgba(30, 18, 6, .06) 60%, transparent); }
 
 /* sayfa başlığı ve numarası */
 .hb-head { position: absolute; top: clamp(20px, 1.8vw, 26px); left: 0; right: 0; text-align: center; font-family: var(--sans); font-size: 9px; letter-spacing: .34em; text-transform: uppercase; color: var(--ink-soft-b); }
@@ -759,7 +786,7 @@ a:hover > .alb .alb-cover, a:focus-visible > .alb .alb-cover { transform: rotate
     .hb-page, .hb-leaf .hb-page { position: relative; left: auto; flex: 0 0 100%; width: 100%; height: 100%; scroll-snap-align: start; transform: none; backface-visibility: visible; }
     .hb-left .hb-paper, .hb-right .hb-paper { border-radius: 3px;
         background-image: var(--noise), linear-gradient(90deg, rgba(70, 45, 20, .22), rgba(70, 45, 20, .04) 6%, rgba(255, 255, 255, .16) 26%, rgba(255, 255, 255, 0) 60%, rgba(70, 45, 20, .1)); }
-    .hb-leaf .hb-paper::after { display: none; }
+    .hb-leaf .hb-paper::after, .hb-crease, .hb-dog, .hb-cast { display: none; }
     .hb-left .hb-folio, .hb-right .hb-folio { text-align: center; padding: 0; }
     .hb-mount img { max-height: calc(var(--ph) - 200px); }
     .ha-foot-line { flex-basis: 40px; }
