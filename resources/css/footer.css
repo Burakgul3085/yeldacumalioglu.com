@@ -78,3 +78,92 @@ footer.site-footer { border-top: 0; }
 .no-anim .motto .mw > span { transform: none; }
 .no-anim .motto .pen-line path { stroke-dashoffset: 0; }
 .no-anim .foot-signature img { -webkit-mask-position: 0 0; mask-position: 0 0; }
+
+/* ==========================================================================
+   Kolofon: açık kitabın iki sayfası. Solda ulaşın (bülten + doğrudan iletişim),
+   ortada kitap sırtı gibi tek yaldız çizgi, sağda içindekiler ve takip.
+   ========================================================================== */
+.fx { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: clamp(36px, 6vw, 110px); padding-top: clamp(56px, 6.5vw, 96px); }
+.fx-page { display: grid; align-content: start; gap: clamp(40px, 4.4vw, 60px); min-width: 0; }
+.fx-right { padding-top: 2px; }
+
+/* kitap sırtı: yukarı ve aşağı doğru kaybolan ince altın çizgi, ortasında ✦ */
+.fx-spine { position: relative; width: 1px; align-self: stretch; }
+.fx-spine::before { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(transparent, color-mix(in oklab, var(--gold) 55%, transparent) 18%, color-mix(in oklab, var(--gold) 55%, transparent) 82%, transparent); }
+.fx-spine::before { -webkit-mask-image: linear-gradient(#000 calc(50% - 16px), transparent calc(50% - 15px), transparent calc(50% + 15px), #000 calc(50% + 16px));
+            mask-image: linear-gradient(#000 calc(50% - 16px), transparent calc(50% - 15px), transparent calc(50% + 15px), #000 calc(50% + 16px)); }
+.fx-spine i { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font-style: normal; font-size: 11px; line-height: 1; color: var(--gold); }
+
+/* doğrudan iletişim: kutusuz, iki zarif satır */
+.fx-reach { display: grid; gap: 4px; font-style: normal; }
+.fx-line { margin-bottom: 10px; font-family: var(--serif); font-style: italic; font-size: clamp(22px, 1.8vw, 27px); line-height: 1.25; color: var(--ink-soft); }
+.fx-line em { color: var(--accent); }
+.fx-contact { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 16px; padding: 10px 0; width: max-content; max-width: 100%; }
+.fx-contact .social-icon { width: 40px; height: 40px; padding: 10px; border: 1px solid var(--rule); border-radius: 50%; color: var(--ink);
+    transition: border-color .4s, color .4s, background-color .4s, transform .6s var(--ease); }
+.fx-contact > span { display: grid; gap: 3px; min-width: 0; font-family: var(--serif); font-size: clamp(20px, 1.5vw, 24px); line-height: 1.15; overflow-wrap: anywhere;
+    background: linear-gradient(var(--gold), var(--gold)) 0 100% / 0 1px no-repeat; padding-bottom: 3px; transition: background-size .7s var(--ease), color .4s; }
+.fx-contact small { font-size: 9.5px; }
+.fx-contact:hover .social-icon, .fx-contact:focus-visible .social-icon { border-color: var(--gold); color: var(--gold); background: color-mix(in srgb, var(--gold) 9%, transparent); transform: rotate(-8deg); }
+.fx-contact:hover > span, .fx-contact:focus-visible > span { background-size: 100% 1px; color: var(--accent); }
+.fx-addr { margin-top: 8px; font-size: 13px; line-height: 1.55; color: var(--muted); transition: color .4s; }
+.fx-addr:hover { color: var(--gold); }
+
+/* içindekiler: kitabın içindekiler sayfası gibi Romen rakamlı iki sütun */
+.fx-toc ol { list-style: none; display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 4), auto); grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(24px, 3vw, 48px); margin-top: 22px; }
+.fx-toc a { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--rule);
+    font-family: var(--serif); font-size: clamp(20px, 1.5vw, 23px); line-height: 1.2; transition: color .4s; position: relative; }
+.fx-toc a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform .8s var(--ease-io); }
+.fx-toc a i { font-size: 13px; font-style: italic; letter-spacing: .04em; color: var(--gold); transition: transform .5s var(--ease); }
+.fx-toc a span { transition: transform .5s var(--ease); }
+.fx-toc a:hover, .fx-toc a:focus-visible { color: var(--accent); }
+.fx-toc a:hover::after, .fx-toc a:focus-visible::after { transform: scaleX(1); }
+.fx-toc a:hover span { transform: translateX(4px); }
+
+/* takip: tek satır */
+.fx-follow ul { list-style: none; display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 18px; }
+.fx-follow a { display: inline-flex; align-items: center; gap: 12px; font-family: var(--serif); font-size: 20px; transition: color .4s; }
+.fx-follow .social-icon { width: 38px; height: 38px; padding: 9px; border: 1px solid var(--rule); border-radius: 50%; color: var(--ink);
+    transition: border-color .4s, color .4s, background-color .4s, transform .6s var(--ease); }
+.fx-follow a:hover { color: var(--accent); }
+.fx-follow a:hover .social-icon { border-color: var(--gold); color: var(--gold); background: color-mix(in srgb, var(--gold) 8%, transparent); transform: rotate(-8deg); }
+
+/* yayınevleri: kutusuz; başlık iki yanı ince çizgili, ortalı */
+.foot-imprints > .label { display: flex; align-items: center; gap: 22px; justify-content: center; text-align: center; }
+.foot-imprints > .label::before, .foot-imprints > .label::after { content: ""; flex: 1; max-width: 260px; height: 1px;
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold) 45%, transparent)); }
+.foot-imprints > .label::after { background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 45%, transparent), transparent); }
+
+/* alt satır: tek ince çizgi */
+.site-footer .colo { margin-top: clamp(48px, 5vw, 70px); padding-top: 26px; border-top: 1px solid var(--rule); }
+
+/* tasarım ve yazılım imzası */
+.credit { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 26px; color: var(--muted); }
+.credit-role { font-size: 9.5px; letter-spacing: .3em; text-transform: uppercase; }
+.credit-role::after { content: ""; display: inline-block; width: 22px; height: 1px; margin-left: 14px; vertical-align: middle; background: color-mix(in oklab, var(--gold) 60%, transparent); }
+.credit-name { font-family: var(--serif); font-style: italic; font-size: 19px; color: var(--ink-soft);
+    background: linear-gradient(var(--gold), var(--gold)) 0 100% / 0 1px no-repeat; transition: background-size .6s var(--ease), color .4s; }
+.credit-name:hover, .credit-name:focus-visible { color: var(--ink); background-size: 100% 1px; }
+.credit-links { display: inline-flex; gap: 6px; }
+.credit-links a { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--rule); border-radius: 50%; color: var(--muted);
+    transition: border-color .4s, color .4s; }
+.credit-links .social-icon { width: 12px; height: 12px; }
+.credit-links a:hover, .credit-links a:focus-visible { border-color: var(--gold); color: var(--gold); }
+
+@media (max-width: 900px) {
+    .fx { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .fx-page { gap: 44px; }
+    .fx-right { padding-top: 0; }
+    /* tek sütunda sırt yatay bir ayraç olur */
+    .fx-spine { width: auto; height: 1px; margin: 52px 0; }
+    .fx-spine::before { background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--gold) 55%, transparent) 18%, color-mix(in oklab, var(--gold) 55%, transparent) 82%, transparent);
+        -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - 16px), transparent calc(50% - 15px), transparent calc(50% + 15px), #000 calc(50% + 16px));
+                mask-image: linear-gradient(90deg, #000 calc(50% - 16px), transparent calc(50% - 15px), transparent calc(50% + 15px), #000 calc(50% + 16px)); }
+}
+@media (max-width: 480px) {
+    .fx-toc a { grid-template-columns: 34px minmax(0, 1fr); font-size: 19px; }
+    .credit { flex-direction: column; gap: 10px; }
+    .credit-role::after { display: none; }
+}

@@ -4,6 +4,8 @@
     $phone = setting('contact.phone');
     $address = tr(setting('contact.address'));
     $email = setting('contact.email');
+    // siteyi tasarlayan ve geliştiren
+    $credit = ['name' => 'Burak Gül', 'email' => 'burakgul3085@gmail.com', 'linkedin' => 'https://www.linkedin.com/in/burakgul1006/'];
 @endphp
 <footer class="site-footer" id="bulten">
     <div class="wrap">
@@ -32,95 +34,87 @@
             </a>
         </div>
 
-        <div class="foot">
-            {{-- Bülten --}}
-            <div class="foot-news">
-                <span class="label">{{ __('site.newsletter.label') }}</span>
-                <h3>{{ emphasis(tr(setting('contact.newsletter_heading')) ?: __('site.newsletter.heading')) }}</h3>
-                @if (session('subscribed'))
-                    <p class="serif done">{{ __('site.newsletter.done') }}</p>
-                @else
-                    <form class="news-form" method="post" action="{{ lroute('newsletter.subscribe') }}">
-                        @csrf
-                        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-                        <div class="line">
-                            <label for="nl-email" class="visually-hidden">{{ __('site.form.email') }}</label>
-                            <input id="nl-email" type="email" name="email" required placeholder="{{ __('site.newsletter.placeholder') }}" value="{{ old('email') }}">
-                            <button type="submit">{{ __('site.newsletter.button') }} <x-arrow /></button>
-                        </div>
-                        <label class="check"><input type="checkbox" name="consent" value="1" required> <span>{{ __('site.newsletter.consent') }}</span></label>
-                        @error('email', 'newsletter') <p class="field"><span class="err">{{ $message }}</span></p> @enderror
-                    </form>
-                @endif
-            </div>
-
-            {{-- Keşfet: üst menü --}}
-            <nav class="foot-col" aria-label="{{ __('site.footer.explore') }}">
-                <span class="label">{{ __('site.footer.explore') }}</span>
-                <ul>
-                    @foreach ($headerMenu as $item)
-                        <li><a class="ulink" href="{{ $item->href() }}">{{ $item->t('label') }}</a></li>
-                    @endforeach
-                </ul>
-            </nav>
-
-            {{-- İletişim: alt menü + iletişim bilgileri --}}
-            <div class="foot-col">
-                <span class="label">{{ __('site.contact_col') }}</span>
-                <ul>
-                    @foreach ($footerMenu as $item)
-                        <li><a class="ulink" href="{{ $item->href() }}">{{ $item->t('label') }}</a></li>
-                    @endforeach
-                </ul>
-            </div>
-
-            {{-- Takip: sosyal medya --}}
-            <div class="foot-col">
-                <span class="label">{{ __('site.follow') }}</span>
-                <ul class="socials">
-                    @foreach ($socials as $s)
-                        @continue(empty($s['url']))
-                        <li>
-                            <a href="{{ $s['url'] }}" target="_blank" rel="noopener me">
-                                <x-social-icon :platform="$s['platform'] ?? 'web'" />
-                                <span class="s-text">
-                                    <span class="s-name">{{ ($s['label'] ?? null) ?: \Illuminate\Support\Str::headline($s['platform'] ?? 'web') }}</span>
-                                    <span class="s-handle">{{ ($s['handle'] ?? null) ?: social_handle($s['url']) }}</span>
-                                </span>
-                                <svg class="s-out" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 10L10 2M4 2h6v6"/></svg>
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-
-        {{-- Doğrudan ulaşım şeridi: sütunların altında, aynı ızgaraya hizalı --}}
-        @if ($email || $phone)
-            <address class="foot-reach">
-                <div class="fr-head">
-                    <span class="label label-gold">{{ __('site.footer.direct') }}</span>
-                    <p>{{ emphasis(__('site.footer.direct_line')) }}</p>
-                    @if ($address)
-                        <a class="fr-addr" href="{{ lroute('contact') }}#harita">{!! nl2br(e($address)) !!}</a>
+        {{-- Kolofon: açık kitabın iki sayfası — solda ulaşın (bülten + doğrudan iletişim), sağda içindekiler --}}
+        @php
+            // üst menü + alt menü tek içindekiler; iletişim en sona
+            $isContact = fn ($i) => $i->link_type === 'route' && $i->route_name === 'contact';
+            $tocItems = $headerMenu->reject($isContact)->concat($footerMenu)->concat($headerMenu->filter($isContact))->values();
+            $romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI'];
+            $socialLinks = collect($socials)->filter(fn ($s) => ! empty($s['url']))->values();
+        @endphp
+        <div class="fx">
+            <div class="fx-page fx-left">
+                <div class="foot-news">
+                    <span class="label">{{ __('site.newsletter.label') }}</span>
+                    <h3>{{ emphasis(tr(setting('contact.newsletter_heading')) ?: __('site.newsletter.heading')) }}</h3>
+                    @if (session('subscribed'))
+                        <p class="serif done">{{ __('site.newsletter.done') }}</p>
+                    @else
+                        <form class="news-form" method="post" action="{{ lroute('newsletter.subscribe') }}">
+                            @csrf
+                            <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+                            <div class="line">
+                                <label for="nl-email" class="visually-hidden">{{ __('site.form.email') }}</label>
+                                <input id="nl-email" type="email" name="email" required placeholder="{{ __('site.newsletter.placeholder') }}" value="{{ old('email') }}">
+                                <button type="submit">{{ __('site.newsletter.button') }} <x-arrow /></button>
+                            </div>
+                            <label class="check"><input type="checkbox" name="consent" value="1" required> <span>{{ __('site.newsletter.consent') }}</span></label>
+                            @error('email', 'newsletter') <p class="field"><span class="err">{{ $message }}</span></p> @enderror
+                        </form>
                     @endif
                 </div>
-                @if ($email)
-                    <a class="fr-item fr-mail" href="mailto:{{ $email }}">
-                        <x-social-icon platform="mail" />
-                        <span class="fr-text"><span class="label">{{ __('site.footer.mail') }}</span><span class="fr-val">{{ $email }}</span></span>
-                        <svg class="fr-out" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 10L10 2M4 2h6v6"/></svg>
-                    </a>
+
+                @if ($email || $phone)
+                    <address class="fx-reach">
+                        <p class="fx-line">{{ emphasis(__('site.footer.direct_line')) }}</p>
+                        @if ($email)
+                            <a class="fx-contact" href="mailto:{{ $email }}">
+                                <x-social-icon platform="mail" />
+                                <span><small class="label">{{ __('site.footer.mail') }}</small>{{ $email }}</span>
+                            </a>
+                        @endif
+                        @if ($phone)
+                            <a class="fx-contact" href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}">
+                                <x-social-icon platform="phone" />
+                                <span><small class="label">{{ __('site.footer.call') }}</small>{{ $phone }}</span>
+                            </a>
+                        @endif
+                        @if ($address)
+                            <a class="fx-addr" href="{{ lroute('contact') }}#harita">{!! nl2br(e($address)) !!}</a>
+                        @endif
+                    </address>
                 @endif
-                @if ($phone)
-                    <a class="fr-item fr-tel" href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}">
-                        <x-social-icon platform="phone" />
-                        <span class="fr-text"><span class="label">{{ __('site.footer.call') }}</span><span class="fr-val">{{ $phone }}</span></span>
-                        <svg class="fr-out" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 10L10 2M4 2h6v6"/></svg>
-                    </a>
+            </div>
+
+            <span class="fx-spine" aria-hidden="true"><i>✦</i></span>
+
+            <div class="fx-page fx-right">
+                <nav class="fx-toc" aria-label="{{ __('site.footer.toc') }}">
+                    <span class="label">{{ __('site.footer.toc') }}</span>
+                    <ol style="--rows: {{ max(1, (int) ceil($tocItems->count() / 2)) }}">
+                        @foreach ($tocItems as $item)
+                            <li><a href="{{ $item->href() }}" @if ($item->new_tab) target="_blank" rel="noopener" @endif><i>{{ $romans[$loop->index] ?? $loop->iteration }}</i><span>{{ $item->t('label') }}</span></a></li>
+                        @endforeach
+                    </ol>
+                </nav>
+
+                @if ($socialLinks->isNotEmpty())
+                    <div class="fx-follow">
+                        <span class="label">{{ __('site.follow') }}</span>
+                        <ul>
+                            @foreach ($socialLinks as $s)
+                                <li>
+                                    <a href="{{ $s['url'] }}" target="_blank" rel="noopener me" title="{{ ($s['handle'] ?? null) ?: social_handle($s['url']) }}">
+                                        <x-social-icon :platform="$s['platform'] ?? 'web'" />
+                                        <span>{{ ($s['label'] ?? null) ?: \Illuminate\Support\Str::headline($s['platform'] ?? 'web') }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
                 @endif
-            </address>
-        @endif
+            </div>
+        </div>
 
         {{-- Yayınevleri şeridi --}}
         @if (setting('footer.show_imprints', true) && $footerImprints->isNotEmpty())
@@ -155,5 +149,15 @@
             <x-monogram :text="setting('general.monogram', 'YC')" class="colo-mark" />
             <span class="colo-copy">© {{ now()->year }} {{ $siteName }} · {{ __('site.footer.rights') }}</span>
         </div>
+
+        {{-- Tasarım ve yazılım imzası --}}
+        <p class="credit">
+            <span class="credit-role">{{ __('site.footer.credit_role') }}</span>
+            <a class="credit-name" href="{{ $credit['linkedin'] }}" target="_blank" rel="noopener">{{ $credit['name'] }}</a>
+            <span class="credit-links">
+                <a href="{{ $credit['linkedin'] }}" target="_blank" rel="noopener" aria-label="{{ $credit['name'] }} · LinkedIn"><x-social-icon platform="linkedin" /></a>
+                <a href="mailto:{{ $credit['email'] }}" aria-label="{{ $credit['name'] }} · {{ __('site.footer.mail') }}"><x-social-icon platform="mail" /></a>
+            </span>
+        </p>
     </div>
 </footer>

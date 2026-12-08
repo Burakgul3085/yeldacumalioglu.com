@@ -349,6 +349,8 @@ return [
         'signature' => 'Signature of :name',
         'back_top' => 'Back to top',
         'explore' => 'Explore',
+        'toc' => 'Contents',
+        'credit_role' => 'Design & development',
         'imprints' => 'Destek Media Group imprints',
         'legal' => 'Legal',
         'rights' => 'All rights reserved',

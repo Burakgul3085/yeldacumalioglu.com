@@ -350,6 +350,8 @@ return [
         'signature' => ':name imzası',
         'back_top' => 'Başa dön',
         'explore' => 'Keşfet',
+        'toc' => 'İçindekiler',
+        'credit_role' => 'Tasarım ve yazılım',
         'imprints' => 'Destek Medya Grubu yayınevleri',
         'legal' => 'Yasal',
         'rights' => 'Tüm hakları saklıdır',
