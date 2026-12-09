@@ -60,7 +60,7 @@ class ItemsRelationManager extends RelationManager
             ->reorderable('archive_collection_item.sort')
             ->reorderRecordsTriggerAction(fn (Action $action, bool $isReordering) => $action
                 ->button()->label($isReordering ? 'Sıralamayı bitir' : 'Sırala'))
-            ->contentGrid(['default' => 2, 'md' => 3, 'xl' => 4, '2xl' => 5])
+            ->contentGrid(['default' => 1, 'sm' => 2, 'xl' => 3, '2xl' => 4])
             ->paginated([24, 48, 96, 'all'])->defaultPaginationPageOption(48)
             ->columns([
                 Stack::make([

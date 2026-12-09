@@ -65,3 +65,17 @@
 .yc-toc-ico { width: 1rem; height: 1rem; flex: none; }
 .yc-toc-badge { padding: .05rem .45rem; border-radius: 999px; background: #6E1A1F; color: #fff; font-size: .68rem; font-weight: 600; }
 .dark .yc-toc-badge { background: #A8343B; }
+
+/* ==========================================================================
+   Kart görünümlü tablolar (ör. albüm fotoğrafları): kart daralınca içerik taşmasın.
+   Filament'te kartın içi alt satıra geçmeyen bir düğme satırı (Kapak · Düzenle · Sil) taşır;
+   kart bu satırdan dar kalınca fotoğraf ve düğmeler kartın dışına, yandaki kartın altına itiliyordu.
+   ========================================================================== */
+.fi-ta-content-grid .fi-ta-record { min-width: 0; }
+.fi-ta-content-grid .fi-ta-record-content-ctn,
+.fi-ta-content-grid .fi-ta-record-content-ctn > div { min-width: 0; flex: 1 1 auto; }
+.fi-ta-content-grid .fi-ta-record .fi-ta-actions { flex-wrap: wrap; row-gap: .25rem; min-width: 0; }
+/* kart tıklanınca (düzenleme penceresi kapanınca) tarayıcının siyah odak çerçevesi kalıyordu:
+   fareyle tıklamada çerçeve yok, klavyeyle gezerken sitenin altın rengi */
+.fi-ta-content-grid .fi-ta-record-content:focus:not(:focus-visible) { outline: none; }
+.fi-ta-content-grid .fi-ta-record-content:focus-visible { outline: 2px solid #A8864A; outline-offset: 4px; border-radius: .5rem; }
