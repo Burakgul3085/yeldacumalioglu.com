@@ -88,6 +88,8 @@ class PageResource extends Resource
                 ToggleColumn::make('is_published')->label('Yayında'),
                 TextColumn::make('updated_at')->visibleFrom('md')->label('Güncellendi')->since()->sortable(),
             ])
+            // satıra tıklayınca düzenleme açılır ("Görüntüle" düğmesi siteyi yeni sekmede açar)
+            ->recordUrl(fn (Page $r) => static::getUrl('edit', ['record' => $r]))
             ->recordActions([
                 Action::make('view')->label('Görüntüle')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
                     ->url(fn (Page $r) => $r->template === 'home' ? url('/') : route('tr.page', $r->slug))->openUrlInNewTab(),

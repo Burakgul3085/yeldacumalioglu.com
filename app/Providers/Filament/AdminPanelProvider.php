@@ -8,6 +8,7 @@ use App\Filament\Widgets\LatestMessages;
 use App\Filament\Widgets\SiteContents;
 use App\Filament\Widgets\Welcome;
 use App\Models\Page;
+use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -26,6 +27,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -96,6 +98,18 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => auth()->check() ? '' : Blade::render("@vite(['resources/css/admin-login.css', 'resources/js/admin-login.js'])"))
             // oturum açıkken panel düzeltmeleri (koyu tema simgesi, açık zemin logo önizlemesi)
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => auth()->check() ? Blade::render("@vite('resources/css/admin.css')") : '')
+            // SPA koruması: panel dışına (siteye) giden bir geçiş sayfa yeniden yüklenerek yapılır. Aksi halde sitenin
+            // CSS'i panelin <head>'inde kalır ve geri dönünce panel bozuk görünür (yenileyince düzelirdi).
+            ->renderHook(PanelsRenderHook::BODY_END, fn () => new HtmlString('<script>(function () {
+                if (window.__ycSpaGuard) return; window.__ycSpaGuard = true;
+                var base = ' . json_encode('/' . trim(Filament::getCurrentPanel()?->getPath() ?? 'yonetim', '/')) . ';
+                var inPanel = function (u) { var p = u.pathname; return p === base || p.indexOf(base + "/") === 0 || p.indexOf("/livewire") === 0; };
+                document.addEventListener("alpine:navigate", function (e) {
+                    var u = e.detail && e.detail.url; if (!u || inPanel(u)) return;
+                    e.preventDefault();
+                    if (e.detail.history) window.location.reload(); else window.location.assign(u.href || String(u));
+                });
+            })();</script>'))
             ->renderHook(PanelsRenderHook::SIMPLE_LAYOUT_START, fn () => auth()->check() ? '' : view('filament.login-stage'))
             ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn () => view('filament.login-after'))
             ->middleware([

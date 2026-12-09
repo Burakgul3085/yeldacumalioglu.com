@@ -98,6 +98,8 @@ class ArchiveCollectionResource extends Resource
                     ->formatStateUsing(fn ($state) => ArchiveCollection::VISIBILITIES[$state] ?? $state)
                     ->color(fn ($state) => ['public' => 'success', 'unlisted' => 'warning', 'private' => 'danger'][$state] ?? 'gray'),
             ])
+            // satıra tıklayınca düzenleme açılır ("Görüntüle" düğmesi siteyi yeni sekmede açar)
+            ->recordUrl(fn (ArchiveCollection $r) => static::getUrl('edit', ['record' => $r]))
             ->recordActions([
                 Action::make('view')->label('')->tooltip('Sitede gör')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
                     ->url(fn (ArchiveCollection $r) => route('tr.archive.collection', array_filter(['collection' => $r->slug, 'k' => $r->visibility === 'unlisted' ? $r->share_token : null])))

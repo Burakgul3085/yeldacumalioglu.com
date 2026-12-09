@@ -97,6 +97,8 @@ class PostResource extends Resource
                 ToggleColumn::make('is_featured')->visibleFrom('md')->label('Öne çıkan'),
                 ToggleColumn::make('is_published')->label('Yayında'),
             ])
+            // satıra tıklayınca düzenleme açılır ("Görüntüle" düğmesi siteyi yeni sekmede açar)
+            ->recordUrl(fn (Post $r) => static::getUrl('edit', ['record' => $r]))
             ->recordActions([
                 Action::make('view')->label('Görüntüle')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
                     ->url(fn (Post $r) => route('tr.writings.show', $r->slug))->openUrlInNewTab(),
