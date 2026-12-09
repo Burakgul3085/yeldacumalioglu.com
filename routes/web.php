@@ -58,7 +58,7 @@ foreach ($paths as $locale => $p) {
 
             // Eski "Basın kiti" adresi: kısa biyografi artık Portre'nin başında
             Route::permanentRedirect($p['presskit'], ($locale === 'tr' ? '/' : '/en/').$p['about'].'#kisaca');
-            Route::get($p['search'], [SiteController::class, 'search'])->name('search');
+            Route::get($p['search'], [SiteController::class, 'search'])->middleware('throttle:60,1')->name('search');
             Route::get($p['search'].'/oneri', [SiteController::class, 'suggest'])->middleware('throttle:120,1')->name('search.suggest');
             Route::get($p['privacy'], [SiteController::class, 'legal'])->defaults('type', 'privacy')->name('privacy');
             Route::get($p['cookies'], [SiteController::class, 'legal'])->defaults('type', 'cookies')->name('cookies');

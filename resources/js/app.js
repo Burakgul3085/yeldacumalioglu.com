@@ -638,6 +638,8 @@ document.querySelectorAll('[data-lamp]').forEach((sec) => {
         cord.setAttribute('aria-pressed', String(on));
     });
     window.addEventListener('resize', schedule, { passive: true });
+    // toz zerreleri yalnızca bölüm ekrandayken uçuşur
+    if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => sec.classList.toggle('lamp-away', !en.isIntersecting)).observe(sec);
     document.fonts?.ready.then(schedule);
     if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(sec);
     sec.lampRelight();
@@ -678,7 +680,10 @@ document.querySelectorAll('[data-quotes]').forEach((box) => {
         render(n);
         if (!reduced) bq.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.2,.7,.1,1)' });
     };
-    const start = () => { if (items.length > 1 && !reduced) timer = setInterval(() => set((i + 1) % items.length), interval); };
+    // ekranda değilken ya da sekme arka plandayken söz değişmez (gereksiz yeniden çizim olmasın)
+    let inView = true;
+    if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { inView = en.isIntersecting; }).observe(box);
+    const start = () => { if (items.length > 1 && !reduced) timer = setInterval(() => { if (inView && !document.hidden) set((i + 1) % items.length); }, interval); };
     if (dots && items.length > 1) {
         items.forEach((q, n) => {
             const b = document.createElement('button');

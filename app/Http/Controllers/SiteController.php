@@ -90,6 +90,9 @@ class SiteController extends Controller
         $featured = $shelf()->first();
         $books = $shelf()->when($featured, fn ($q) => $q->whereKeyNot($featured->getKey()))
             ->paginate(12)->fragment('kitaplik');
+        // kitap kartları yayınevini yeniden sorgulamasın
+        $featured?->setRelation('imprint', $imprint);
+        $books->getCollection()->each->setRelation('imprint', $imprint);
         // olmayan bir sayfa numarası boş raf göstermesin: son sayfaya gider
         if ($books->currentPage() > $books->lastPage()) {
             return redirect($books->url($books->lastPage()));
@@ -130,23 +133,29 @@ class SiteController extends Controller
             (bool) $book->imprint_id => Book::published()->where('imprint_id', $book->imprint_id)->orderByDesc('published_on')->orderBy('id'),
             default => null,
         };
-        $siblings = $siblings ? $siblings->with(['media', 'people', 'imprint'])->get()->values() : collect();
-        $pos = $siblings->search(fn ($b) => $b->is($book));
-        $count = $siblings->count();
-        $prev = $next = null;
+        // önce yalnızca sıra (kimlikler) alınır; sayfada gösterilecek en çok 8 kitap tam yüklenir
+        $ids = $siblings ? $siblings->pluck('id')->values() : collect();
+        $pos = $ids->search($book->id);
+        $count = $ids->count();
+        $prevId = $nextId = null;
         if ($pos !== false && $count > 1) {
-            $next = $siblings[($pos + 1) % $count];
-            $prev = $count > 2 ? $siblings[($pos - 1 + $count) % $count] : null;
+            $nextId = $ids[($pos + 1) % $count];
+            $prevId = $count > 2 ? $ids[($pos - 1 + $count) % $count] : null;
         }
+        $relatedIds = $ids->reject(fn ($id) => in_array($id, [$book->id, $prevId, $nextId]))->take(6)->values();
+        $loaded = Book::query()->whereIn('id', $relatedIds->merge([$prevId, $nextId])->filter()->unique()->all())
+            ->with(['media', 'people', 'imprint'])->get()->keyBy('id');
+        $prev = $prevId ? $loaded->get($prevId) : null;
+        $next = $nextId ? $loaded->get($nextId) : null;
 
         return view('pages.book', [
             'book' => $book,
             'number' => $book->is_own && $pos !== false ? $pos + 1 : null,
             'prev' => $prev,
             'next' => $next,
-            'numbers' => $book->is_own ? $siblings->mapWithKeys(fn ($b, $i) => [$b->id => $i + 1]) : collect(),
+            'numbers' => $book->is_own ? $ids->mapWithKeys(fn ($id, $i) => [$id => $i + 1]) : collect(),
             // geçiş kartlarının kapsamadığı kitaplar rafta gösterilir
-            'related' => $siblings->reject(fn ($b) => $b->is($book) || $b->is($prev) || $b->is($next))->take(6)->values(),
+            'related' => $relatedIds->map(fn ($id) => $loaded->get($id))->filter()->values(),
         ]);
     }
 

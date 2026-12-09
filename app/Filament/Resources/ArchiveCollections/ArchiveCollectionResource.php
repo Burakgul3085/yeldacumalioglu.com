@@ -87,7 +87,7 @@ class ArchiveCollectionResource extends Resource
         return $table
             ->reorderable('sort')
             ->defaultSort('sort')
-            ->modifyQueryUsing(fn ($query) => $query->with(['media', 'coverItem.media'])
+            ->modifyQueryUsing(fn ($query) => $query->with(['media', 'coverItem.media', 'visibleItems' => fn ($q) => $q->with('media')->limit(12)])
                 ->withCount('items')->withMin('items as first_date', 'date')->withMax('items as last_date', 'date'))
             ->columns([
                 ViewColumn::make('cover')->label('')->view('filament.columns.album-cover'),

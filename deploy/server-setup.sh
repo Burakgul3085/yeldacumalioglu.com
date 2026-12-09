@@ -25,8 +25,35 @@ echo "▸ PHP ayarları (büyük arşiv yüklemeleri)"
 for ini in /etc/php/8.4/fpm/php.ini /etc/php/8.4/cli/php.ini; do
     sed -i 's/^upload_max_filesize.*/upload_max_filesize = 256M/; s/^post_max_size.*/post_max_size = 256M/; s/^memory_limit.*/memory_limit = 512M/; s/^max_execution_time.*/max_execution_time = 300/' "$ini"
 done
-sed -i 's/^;\?opcache.enable=.*/opcache.enable=1/' /etc/php/8.4/fpm/php.ini
+# OPcache: derlenmiş PHP bellekte tutulur (her istekte dosyalar yeniden derlenmez)
+cat > /etc/php/8.4/fpm/conf.d/99-yeldacumalioglu.ini <<'INI'
+opcache.enable=1
+opcache.memory_consumption=256
+opcache.interned_strings_buffer=32
+opcache.max_accelerated_files=30000
+opcache.validate_timestamps=1
+opcache.revalidate_freq=60
+realpath_cache_size=4096K
+realpath_cache_ttl=600
+INI
+# PHP-FPM işçi sayısı belleğe göre (her işçi ~100 MB hesabıyla; en az 8, en çok 40): aynı anda gelen
+# ziyaretçiler sıra beklemesin. Takılan bir istek 5 dakikada kesilir, işçiler 500 istekte bir tazelenir.
+MEM_MB=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
+CHILDREN=$(( MEM_MB / 100 )); [ "$CHILDREN" -lt 8 ] && CHILDREN=8; [ "$CHILDREN" -gt 40 ] && CHILDREN=40
+POOL=/etc/php/8.4/fpm/pool.d/www.conf
+sed -i -e "s/^pm = .*/pm = dynamic/" -e "s/^pm.max_children = .*/pm.max_children = ${CHILDREN}/" \
+    -e "s/^pm.start_servers = .*/pm.start_servers = 4/" -e "s/^pm.min_spare_servers = .*/pm.min_spare_servers = 2/" \
+    -e "s/^pm.max_spare_servers = .*/pm.max_spare_servers = 8/" -e "s/^;\?pm.max_requests = .*/pm.max_requests = 500/" \
+    -e "s/^;\?request_terminate_timeout = .*/request_terminate_timeout = 300/" "$POOL"
 systemctl restart php8.4-fpm
+
+echo "▸ MySQL belleği"
+# InnoDB tampon havuzu: belleğin ~%25'i (veriler diskten değil bellekten okunur)
+BUF_MB=$(( MEM_MB / 4 )); [ "$BUF_MB" -lt 256 ] && BUF_MB=256
+printf '[mysqld]
+innodb_buffer_pool_size = %sM
+' "$BUF_MB" > /etc/mysql/mysql.conf.d/zz-yeldacumalioglu.cnf
+systemctl restart mysql
 
 echo "▸ Güvenlik duvarı"
 ufw allow OpenSSH

@@ -47,6 +47,7 @@
 .lamp-dust i { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); border-radius: 50%;
     background: rgba(255, 236, 200, .9); box-shadow: 0 0 5px rgba(var(--lamp-c), .8); opacity: 0;
     animation: lamp-dust var(--d) linear var(--dl) infinite; will-change: transform, opacity; }
+.lamp-away .lamp-dust i, .lamp-off .lamp-dust i { animation-play-state: paused; }
 
 /* lamba gövdesi */
 .lamp { position: absolute; z-index: 3; bottom: 0; height: 94%; aspect-ratio: 3 / 8; left: var(--lamp-x, max(-24px, calc(50% - 560px - 250px))); }

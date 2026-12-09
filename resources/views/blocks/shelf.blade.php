@@ -1,8 +1,10 @@
 @php
     $imprints = \App\Models\Imprint::active()
         ->withCount(['books' => fn ($q) => $q->published()])
-        ->with(['media', 'books' => fn ($q) => $q->published()->with('media')->latest('published_on')])
-        ->get();
+        // rafta her yayınevinden yalnızca son 3 kitap gösterilir: hepsini yüklemeye gerek yok
+        ->with(['media', 'books' => fn ($q) => $q->published()->with('media')->latest('published_on')->latest('id')->limit(3)])
+        ->get()
+        ->each(fn ($m) => $m->books->each->setRelation('imprint', $m));
     $total = $imprints->count();
 @endphp
 @if ($imprints->isNotEmpty())

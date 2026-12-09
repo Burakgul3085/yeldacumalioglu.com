@@ -137,3 +137,28 @@ if (! function_exists('is_dark_color')) {
         return (0.299 * $r + 0.587 * $g + 0.114 * $b) < 150;
     }
 }
+
+if (! function_exists('request_memo')) {
+    /**
+     * Bir değeri istek boyunca bir kez hesaplar (aynı sayfada tekrar tekrar sorulan ayar/sorgu için).
+     * Uygulama kabına "scoped" bağlanır: her istekte, kuyruk işinde ve testte sıfırdan başlar.
+     */
+    function request_memo(string $key, Closure $resolve): mixed
+    {
+        $abstract = 'request-memo.'.$key;
+        $app = app();
+        if (! $app->bound($abstract)) {
+            $app->scoped($abstract, fn () => $resolve());
+        }
+
+        return $app->make($abstract);
+    }
+}
+
+if (! function_exists('request_memo_forget')) {
+    /** request_memo ile tutulan değeri bırakır; bir sonraki çağrıda yeniden hesaplanır */
+    function request_memo_forget(string $key): void
+    {
+        app()->forgetInstance('request-memo.'.$key);
+    }
+}

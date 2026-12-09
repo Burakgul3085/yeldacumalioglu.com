@@ -22,6 +22,8 @@ class ArchiveCollection extends Model implements HasMedia
 
     protected static function booted(): void
     {
+        static::saved(fn () => request_memo_forget('archive-public'));
+        static::deleted(fn () => request_memo_forget('archive-public'));
         // albüm silinince yalnızca bu albümde duran kayıtlar da (dosyalarıyla) silinir
         static::deleting(function (self $album) {
             $album->items()->withCount('collections')->get()
@@ -54,6 +56,17 @@ class ArchiveCollection extends Model implements HasMedia
             ->orderBy('archive_items.date')->orderBy('archive_items.id');
     }
 
+    /** Kapak için bakılacak ilk kayıtlar: önceden yüklendiyse onlar (liste sayfalarında albüm başına sorgu olmasın) */
+    protected function previewItems()
+    {
+        return match (true) {
+            $this->relationLoaded('preview') => $this->preview,
+            $this->relationLoaded('visibleItems') => $this->visibleItems,
+            $this->relationLoaded('items') => $this->items,
+            default => $this->visibleItems()->with('media')->limit(12)->get(),
+        };
+    }
+
     /** Kapak: seçilen fotoğraf → eski yüklenmiş kapak → albümün ilk fotoğrafı */
     public function coverUrl(string $conversion = 'large', ?string $token = null): ?string
     {
@@ -63,9 +76,8 @@ class ArchiveCollection extends Model implements HasMedia
         if ($url = $this->imageUrl('cover', $conversion)) {
             return $url;
         }
-        $items = $this->relationLoaded('items') ? $this->items : $this->visibleItems()->with('media')->limit(12)->get();
 
-        return $items->map(fn (ArchiveItem $i) => $i->previewUrl($conversion, $token))->filter()->first();
+        return $this->previewItems()->map(fn (ArchiveItem $i) => $i->previewUrl($conversion, $token))->filter()->first();
     }
 
     /** Kapak fotoğrafı ve oranı (fotoğraf kırpılmadan kendi oranında gösterilsin diye) */
@@ -74,9 +86,7 @@ class ArchiveCollection extends Model implements HasMedia
         if ($this->coverItem && ($url = $this->coverItem->previewUrl($conversion, $token))) {
             return ['src' => $url, 'ratio' => $this->coverItem->ratio()];
         }
-        $items = $this->relationLoaded('preview') ? $this->preview
-            : ($this->relationLoaded('items') ? $this->items : $this->visibleItems()->with('media')->limit(12)->get());
-        $first = $items->first(fn (ArchiveItem $i) => $i->previewUrl($conversion, $token));
+        $first = $this->previewItems()->first(fn (ArchiveItem $i) => $i->previewUrl($conversion, $token));
         if (! $this->coverItem && ($url = $this->imageUrl('cover', $conversion))) {
             $m = $this->getFirstMedia('cover');
             $w = (int) ($m?->getCustomProperty('width') ?? 0);
@@ -99,8 +109,9 @@ class ArchiveCollection extends Model implements HasMedia
     /** Arşivde ziyaretçinin görebileceği en az bir albüm (ve içinde en az bir kayıt) var mı? */
     public static function hasPublicContent(): bool
     {
-        return static::public()
-            ->whereHas('items', fn ($q) => $q->where('archive_items.visibility', 'public'))->exists();
+        // menü, arama katmanı ve sayfa aynı istekte birkaç kez sorar: bir kez hesaplanır
+        return request_memo('archive-public', fn () => static::public()
+            ->whereHas('items', fn ($q) => $q->where('archive_items.visibility', 'public'))->exists());
     }
 
     /** Ziyaretçi için albüm sayfası adresi (gizli bağlantılı albümde anahtarla) */

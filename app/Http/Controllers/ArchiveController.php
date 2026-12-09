@@ -7,6 +7,8 @@ use App\Models\ArchiveItem;
 use App\Support\Seo;
 use Illuminate\Http\Request;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class ArchiveController extends Controller
 {
@@ -25,12 +27,13 @@ class ArchiveController extends Controller
 
         $visible = fn ($q) => $q->when(! auth()->check(), fn ($w) => $w->where('archive_items.visibility', 'public'));
 
-        $albums = $this->albums()->with(['media', 'coverItem.media'])
+        // her albümün ilk 5 kaydı tek sorguda (albüm başına ayrı sorgu yok)
+        $albums = $this->albums()->with(['media', 'coverItem.media', 'visibleItems' => fn ($q) => $q->with('media')->limit(5)])
             ->withCount(['items' => $visible])
             ->withMin(['items as first_date' => $visible], 'date')->withMax(['items as last_date' => $visible], 'date')
             ->orderBy('sort')->orderBy('id')->get()
             ->filter(fn (ArchiveCollection $a) => $a->items_count > 0)->values()
-            ->each(fn (ArchiveCollection $a) => $a->setRelation('preview', $a->visibleItems()->with('media')->limit(5)->get()));
+            ->each(fn (ArchiveCollection $a) => $a->setRelation('preview', $a->visibleItems));
 
         // girişteki fotoğraf: "ana sayfada öne çıkar" denen bir fotoğraf; yoksa ilk albümden, kapağı olmayan
         // bir fotoğraf (aşağıda albüm kapağı olarak tekrar görünmesin)
@@ -141,10 +144,40 @@ class ArchiveController extends Controller
         $open = $item->isOnSite();
         $headers = ['Cache-Control' => $open ? 'public, max-age=604800' : 'private, no-store'];
 
-        if ($request->boolean('download')) {
-            return response()->download($path, $media->file_name, $headers);
+        $response = $request->boolean('download')
+            ? response()->download($path, $media->file_name, $headers)
+            : response()->file($path, $headers + ['X-Robots-Tag' => $open ? 'all' : 'noindex']);
+
+        // tarayıcı dosyayı zaten aldıysa (If-Modified-Since) yeniden gönderilmez: 304, gövdesiz
+        if ($open && $response->isNotModified($request)) {
+            return $response;
         }
 
-        return response()->file($path, $headers + ['X-Robots-Tag' => $open ? 'all' : 'noindex']);
+        return $this->viaServer($request, $response, $path) ?? $response;
+    }
+
+    /**
+     * Canlıda dosyayı nginx gönderir (X-Accel-Redirect; deploy/nginx.conf): izin yukarıda denetlendi, büyük
+     * video/PDF akarken PHP işçisi meşgul kalmaz, kaldığı yerden sürdürmeyi (Range) nginx üstlenir.
+     * Sunucu YC_ACCEL_ROOT bildirmiyorsa (yerel geliştirme, başka sunucu) null döner: dosya PHP'den akar.
+     */
+    protected function viaServer(Request $request, BinaryFileResponse $file, string $path): ?Response
+    {
+        $root = rtrim(str_replace('\\', '/', (string) $request->server('YC_ACCEL_ROOT')), '/').'/';
+        $real = str_replace('\\', '/', (string) realpath($path));
+        if ($root === '/' || $real === '' || ! str_starts_with($real, $root)) {
+            return null;
+        }
+        $uri = '/_korumali/'.implode('/', array_map('rawurlencode', explode('/', substr($real, strlen($root)))));
+
+        // dosya türü burada açıkça verilir (yoksa nginx'e text/html gider)
+        $response = new Response('', 200, ['X-Accel-Redirect' => $uri, 'Content-Type' => $file->getFile()->getMimeType() ?: 'application/octet-stream']);
+        foreach (['Content-Disposition', 'Cache-Control', 'Last-Modified', 'X-Robots-Tag'] as $h) {
+            if ($file->headers->has($h)) {
+                $response->headers->set($h, $file->headers->get($h));
+            }
+        }
+
+        return $response;
     }
 }

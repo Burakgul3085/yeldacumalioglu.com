@@ -59,7 +59,8 @@ class ContactController extends Controller
 
         $to = ($topic['email'] ?? null) ?: setting('contact.notify_email');
         if ($to) {
-            rescue(fn () => Mail::to($to)->send(new NewContactMessage($message)), report: true);
+            // e-posta yanıt gönderildikten sonra yollanır: posta sunucusu yavaşsa ziyaretçi beklemez
+            \Illuminate\Support\defer(fn () => rescue(fn () => Mail::to($to)->send(new NewContactMessage($message)), report: true));
         }
 
         return redirect()->to(lroute('contact').'#form')->with('sent', true);

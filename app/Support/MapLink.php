@@ -154,16 +154,23 @@ class MapLink
     protected static function resolve(string $url): ?string
     {
         $key = 'maplink:'.md5($url);
-        if ($hit = Cache::get($key)) {
-            return $hit;
+        $hit = Cache::get($key);
+        if ($hit !== null) {
+            return $hit !== '' ? $hit : null;   // '' = yakın zamanda çözülemedi, tekrar denenmez
         }
+        // çözülemezse 6 saat yeniden denenmez: Google yanıt vermediğinde iletişim sayfası her ziyarette beklemesin
+        $fail = function () use ($key) {
+            Cache::put($key, '', now()->addHours(6));
+
+            return null;
+        };
 
         try {
-            $res = Http::timeout(8)->withHeaders(['User-Agent' => 'Mozilla/5.0 (compatible; site-map-preview)'])
+            $res = Http::connectTimeout(3)->timeout(5)->withHeaders(['User-Agent' => 'Mozilla/5.0 (compatible; site-map-preview)'])
                 ->withOptions(['allow_redirects' => ['max' => 6, 'track_redirects' => true]])->get($url);
             $final = (string) $res->effectiveUri();
         } catch (Throwable) {
-            return null;
+            return $fail();
         }
 
         // AB'de rıza sayfasına yönlenirse asıl adres "continue" parametresindedir
@@ -172,7 +179,7 @@ class MapLink
             $final = (string) ($q['continue'] ?? '');
         }
         if (! Str::contains($final, '/maps')) {
-            return null;
+            return $fail();
         }
 
         Cache::forever($key, $final);

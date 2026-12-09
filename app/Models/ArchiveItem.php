@@ -68,6 +68,8 @@ class ArchiveItem extends Model implements HasMedia
 
     protected static function booted(): void
     {
+        static::saved(fn () => request_memo_forget('archive-public'));
+        static::deleted(fn () => request_memo_forget('archive-public'));
         // video bağlantısı girilmişse kayıt bir videodur
         static::saving(function (self $item) {
             if (filled($item->embed_url)) {

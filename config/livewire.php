@@ -12,7 +12,9 @@ use App\Support\Uploads;
  */
 return [
     'temporary_file_upload' => [
-        'disk' => env('LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK'),
+        // geçici yüklemeler dışarıdan erişilemeyen yerel diskte durur (varsayılan "public" diskiydi:
+        // yarıda kalan yüklemeler /storage/livewire-tmp/… adresinden açılabiliyordu)
+        'disk' => env('LIVEWIRE_TEMPORARY_FILE_UPLOAD_DISK', 'local'),
         'rules' => ['required', 'file', 'max:'.Uploads::MAX_KB],
         'directory' => null,
         'middleware' => null,
