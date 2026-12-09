@@ -114,7 +114,15 @@ class PanelRulesTest extends TestCase
     {
         $this->assertStringContainsString('DB_DUMP_BINARY_PATH', Backups::failureReason("'\"mysqldump\"' is not recognized as an internal or external command"));
         $this->assertStringContainsString('DB_DUMP_BINARY_PATH', Backups::failureReason('sh: 1: mysqldump: not found'));
+        $this->assertStringContainsString('MySQL', Backups::failureReason("mysqldump: Got error: 2004: Can't create TCP/IP socket (10106)"));
         $this->assertStringContainsString('laravel.log', Backups::failureReason('something odd'));
+
+        // web isteğinde $_SERVER'da olmayan sistem değişkenleri yedek sürecine aktarılır
+        $path = $_SERVER['PATH'] ?? null;
+        unset($_SERVER['PATH']);
+        Backups::exposeSystemEnvironment();
+        $this->assertSame(getenv('PATH'), $_SERVER['PATH']);
+        $_SERVER['PATH'] = $path ?? $_SERVER['PATH'];
     }
 
     public function test_backup_buttons_work(): void

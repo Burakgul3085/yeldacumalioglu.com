@@ -55,6 +55,7 @@ class Backups extends Page
             Action::make('run')->label('Veritabanını şimdi yedekle')->icon('heroicon-o-play')
                 ->requiresConfirmation()
                 ->action(function () {
+                    static::exposeSystemEnvironment();
                     $code = Artisan::call('backup:run', ['--only-db' => true, '--disable-notifications' => true]);
                     if ($code === 0) {
                         Notification::make()->title('Yedek alındı')->success()->send();
@@ -70,11 +71,30 @@ class Backups extends Page
         ];
     }
 
+    /**
+     * Web isteğinde mysqldump'ın sistem değişkenlerini görmesini sağlar.
+     *
+     * Alt süreç (Symfony Process) yalnızca hem ortamda hem $_SERVER'da olan değişkenleri
+     * aktarır; web isteğinde $_SERVER'da yalnızca .env değerleri bulunur. Windows'ta
+     * SystemRoot eksik kalınca mysqldump ağ bağlantısı kuramaz (hata 10106).
+     * Komut satırında (gece yedeği) $_SERVER zaten tüm ortamı içerir.
+     */
+    public static function exposeSystemEnvironment(): void
+    {
+        foreach (['SystemRoot', 'windir', 'SystemDrive', 'PATH', 'PATHEXT', 'COMSPEC', 'TEMP', 'TMP'] as $name) {
+            $value = getenv($name);
+            if ($value !== false && ! array_key_exists($name, $_SERVER)) {
+                $_SERVER[$name] = $value;
+            }
+        }
+    }
+
     /** Yedek hatasının Türkçe, anlaşılır açıklaması (ayrıntı laravel.log'a yazılır). */
     public static function failureReason(string $output): string
     {
         return match (true) {
             str_contains($output, 'mysqldump') && preg_match('/not recognized|not found|No such file/i', $output) === 1 => 'Veritabanı yedekleme programı (mysqldump) bulunamadı. .env dosyasında DB_DUMP_BINARY_PATH ile bulunduğu klasörü belirtin.',
+            preg_match("/Can't (connect|create TCP)/i", $output) === 1 => 'Yedekleme programı veritabanı sunucusuna bağlanamadı; MySQL\'in çalıştığını kontrol edin.',
             preg_match('/Access denied/i', $output) === 1 => 'Veritabanına bağlanma izni reddedildi; .env dosyasındaki veritabanı kullanıcı bilgilerini kontrol edin.',
             preg_match('/disk|space|Permission denied/i', $output) === 1 => 'Yedek dosyası yazılamadı: diskte yer ya da klasör izni sorunu var.',
             default => 'Beklenmeyen bir hata oluştu; ayrıntı sistem günlüğüne (storage/logs/laravel.log) yazıldı.',
