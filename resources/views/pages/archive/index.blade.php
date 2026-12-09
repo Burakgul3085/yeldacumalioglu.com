@@ -14,8 +14,8 @@
         <div class="wrap ar-hero-grid">
             <div class="ar-intro">
                 <div class="crumb fade"><a class="label" href="{{ lroute('home') }}">{{ $siteName }}</a><span class="label">/</span><span class="label label-gold">{{ __('site.archive') }}</span></div>
-                <h1 class="ar-reveal fade"><span class="ar-curtain">{{ emphasis(__('site.archive_page.title')) }}</span></h1>
-                <p class="ar-lede fade">{{ __('site.archive_page.lede') }}</p>
+                <h1 class="ar-reveal fade"><span class="ar-curtain">{{ emphasis(page_text('archive', 'title')) }}</span></h1>
+                <p class="ar-lede fade">{{ page_text('archive', 'lede') }}</p>
                 @if ($albums->isNotEmpty())
                     <dl class="ar-stats fade">
                         <div><dt class="label">{{ __('site.archive_page.albums') }}</dt><dd data-count="{{ $albums->count() }}">{{ $albums->count() }}</dd></div>

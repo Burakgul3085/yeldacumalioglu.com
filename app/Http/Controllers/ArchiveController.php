@@ -23,7 +23,7 @@ class ArchiveController extends Controller
     /** Arşiv: başlık, kapak fotoğrafı ve albümlerin "içindekiler"i */
     public function index()
     {
-        $this->seo->set(__('site.archive'), __('site.archive_page.lede'));
+        $this->seo->set(__('site.archive'), page_text('archive', 'lede'));
 
         $visible = fn ($q) => $q->when(! auth()->check(), fn ($w) => $w->where('archive_items.visibility', 'public'));
 
@@ -74,7 +74,7 @@ class ArchiveController extends Controller
         $dates = $collection->visibleItems()->whereNotNull('archive_items.date')->where('archive_items.date_precision', '!=', 'unknown')->pluck('archive_items.date');
         $cover = $collection->coverUrl('large', $token);
 
-        $this->seo->set($collection->t('title'), strip_tags((string) $collection->t('description')) ?: __('site.archive_page.lede'),
+        $this->seo->set($collection->t('title'), strip_tags((string) $collection->t('description')) ?: page_text('archive', 'lede'),
             $collection->visibility === 'public' ? $cover : null);
         $this->seo->noindex = $collection->visibility !== 'public';
 

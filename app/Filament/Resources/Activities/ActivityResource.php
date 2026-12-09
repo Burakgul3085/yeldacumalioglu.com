@@ -33,7 +33,7 @@ class ActivityResource extends Resource
 
     protected static ?string $pluralModelLabel = 'İşlem günlüğü';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 10;
 
     /** İçerik türü Türkçe: "Book" yerine "Kitap". Listede olmayan tür, sınıf adıyla görünür. */
     public const TYPE_LABELS = [

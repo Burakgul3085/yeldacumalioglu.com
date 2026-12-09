@@ -26,13 +26,13 @@ class RedirectResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-arrow-uturn-right';
 
-    protected static string|\UnitEnum|null $navigationGroup = Nav::SITE;
+    protected static string|\UnitEnum|null $navigationGroup = Nav::SYSTEM;
 
     protected static ?string $modelLabel = 'yönlendirme';
 
     protected static ?string $pluralModelLabel = 'Yönlendirmeler';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 8;
 
     public static function form(Schema $schema): Schema
     {

@@ -40,7 +40,7 @@
         @case('note')
             <div class="hb-note">
                 <span class="hb-orn" aria-hidden="true"><i></i>✦<i></i></span>
-                <p>{{ __('site.archive_page.lede') }}</p>
+                <p>{{ page_text('archive', 'lede') }}</p>
                 <span class="hb-orn" aria-hidden="true"><i></i>✦<i></i></span>
             </div>
             @break

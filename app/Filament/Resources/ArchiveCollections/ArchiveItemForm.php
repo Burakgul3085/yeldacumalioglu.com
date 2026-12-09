@@ -59,7 +59,8 @@ class ArchiveItemForm
             Section::make('Ayrıntılar (isteğe bağlı)')->collapsed()->compact()->schema([
                 Grid::make(2)->schema([
                     TextInput::make('embed_url')->label('Video bağlantısı (YouTube / Vimeo)')->url()->columnSpanFull(),
-                    Select::make('people')->label('Fotoğraftaki kişiler')->relationship('people', 'name')->multiple()->preload()->searchable(),
+                    Select::make('people')->label('Fotoğraftaki kişiler')->relationship('people', 'name')->multiple()->preload()->searchable()
+                        ->createOptionForm([TextInput::make('name')->label('Ad soyad')->required()->maxLength(120)]),
                     Select::make('tags')->label('Etiketler')->relationship('tags', 'slug', fn ($query) => $query->where('type', 'archive'))
                         ->getOptionLabelFromRecordUsing(fn (Tag $t) => $t->t('name'))->multiple()->preload()
                         ->createOptionForm([TextInput::make('name.tr')->label('Etiket')->required(), TextInput::make('name.en')->label('İngilizcesi')])

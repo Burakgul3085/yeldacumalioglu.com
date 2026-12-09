@@ -33,7 +33,7 @@
                             @if ($outlets->isNotEmpty())<i>{{ __('site.press_page.ear_outlets', ['count' => $outlets->count()]) }}</i>@endif
                         </div>
                     @endif
-                    <h1>{{ emphasis(__('site.press_page.title')) }}</h1>
+                    <h1>{{ emphasis(page_text('press', 'title')) }}</h1>
                     @if ($total)
                         <div class="pr-ear pr-ear-r">
                             <span class="label">{{ __('site.press_page.span') }}</span>
@@ -43,7 +43,7 @@
                     @endif
                 </div>
 
-                <p class="pr-lede"><span>{{ __('site.press_page.lede') }}</span></p>
+                <p class="pr-lede"><span>{{ page_text('press', 'lede') }}</span></p>
 
                 @if ($outlets->isNotEmpty())
                     <div class="pr-band">

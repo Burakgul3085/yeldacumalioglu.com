@@ -2,6 +2,8 @@
 
 use App\Models\Setting;
 use App\Support\Locale;
+use App\Support\PageTexts;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
 
 if (! function_exists('tr')) {
@@ -84,7 +86,7 @@ if (! function_exists('roman')) {
 if (! function_exists('storage_url')) {
     function storage_url(?string $path): ?string
     {
-        return $path ? \Illuminate\Support\Facades\Storage::disk('public')->url($path) : null;
+        return $path ? Storage::disk('public')->url($path) : null;
     }
 }
 
@@ -160,5 +162,13 @@ if (! function_exists('request_memo_forget')) {
     function request_memo_forget(string $key): void
     {
         app()->forgetInstance('request-memo.'.$key);
+    }
+}
+
+if (! function_exists('page_text')) {
+    /** Bölüm sayfasının başlığı / giriş cümlesi (panelden değiştirilebilir; bkz. App\Support\PageTexts). */
+    function page_text(string $section, string $field, array $replace = []): string
+    {
+        return PageTexts::get($section, $field, $replace);
     }
 }

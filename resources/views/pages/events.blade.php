@@ -26,8 +26,8 @@
             <div class="evx-hero-grid">
                 <div class="evx-intro">
                     <span class="evx-kicker fade"><i aria-hidden="true"></i>{{ __('site.evx_kicker') }}<i aria-hidden="true"></i></span>
-                    <h1 class="evx-h1 fade">{{ emphasis(__('site.evx_title')) }}</h1>
-                    <p class="evx-lede fade">{{ __('site.evx_lede') }}</p>
+                    <h1 class="evx-h1 fade">{{ emphasis(page_text('events', 'title')) }}</h1>
+                    <p class="evx-lede fade">{{ page_text('events', 'lede') }}</p>
                     <dl class="evx-stats fade">
                         @foreach ($stats as $s)
                             <div><dt>{{ $s['l'] }}</dt><dd>{{ $s['n'] }}</dd></div>

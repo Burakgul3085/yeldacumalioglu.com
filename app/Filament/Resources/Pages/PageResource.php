@@ -55,7 +55,9 @@ class PageResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Sayfalar';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?string $navigationLabel = 'Ek sayfalar';
+
+    protected static ?int $navigationSort = 4;
 
     public static function form(Schema $schema): Schema
     {

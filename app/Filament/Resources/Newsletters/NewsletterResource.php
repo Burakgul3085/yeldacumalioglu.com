@@ -150,7 +150,7 @@ class NewsletterResource extends Resource
     {
         return '<div style="border-left:3px solid #8a5a00;background:rgba(168,134,74,.12);padding:12px 16px;border-radius:6px;font-size:14px">'
             .'<b style="color:#8a5a00">Site e-postası henüz çalışmıyor.</b> Taslak yazabilirsiniz; göndermek için önce '
-            .'Site ayarları → E-posta (Gmail) bölümünden adresinizi ve uygulama şifrenizi girip deneme maili gönderin.</div>';
+            .'Sistem › E-posta (Gmail) ekranından adresinizi ve uygulama şifrenizi girip deneme maili gönderin.</div>';
     }
 
     public static function audienceSummary(?string $audience, array $ids): string
@@ -178,7 +178,7 @@ class NewsletterResource extends Resource
                     $record->refresh();
                 }
                 if (! MailSettings::isConfigured()) {
-                    Notification::make()->danger()->persistent()->title('Site e-postası ayarlanmamış')->body('Site ayarları → E-posta (Gmail) bölümünü doldurun.')->send();
+                    Notification::make()->danger()->persistent()->title('Site e-postası ayarlanmamış')->body('Sistem › E-posta (Gmail) ekranını doldurun.')->send();
                     $action->halt();
                 }
                 try {
@@ -208,7 +208,7 @@ class NewsletterResource extends Resource
                 }
                 if (! MailSettings::isVerified()) {
                     Notification::make()->danger()->persistent()->title('Site e-postası çalışmıyor')
-                        ->body('Önce Site ayarları → E-posta (Gmail) bölümünden deneme maili başarıyla gönderilmeli.')->send();
+                        ->body('Önce Sistem › E-posta (Gmail) ekranından deneme maili başarıyla gönderilmeli.')->send();
                     $action->halt();
                 }
                 if (! $record->audienceQuery()->exists()) {

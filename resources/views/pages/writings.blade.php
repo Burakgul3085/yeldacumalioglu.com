@@ -17,8 +17,8 @@
         <div class="wrap kw-hero-grid">
             <div class="kw-intro">
                 <div class="crumb fade"><a class="label" href="{{ lroute('home') }}">{{ $siteName }}</a><span class="label">/</span><span class="label label-gold">{{ __('site.writings') }}</span></div>
-                <h1 class="fade">{{ emphasis(__('site.writings_page.title')) }}</h1>
-                <p class="kw-lede fade">{{ __('site.writings_page.lede') }}</p>
+                <h1 class="fade">{{ emphasis(page_text('writings', 'title')) }}</h1>
+                <p class="kw-lede fade">{{ page_text('writings', 'lede') }}</p>
 
                 @if ($ownBooks->isNotEmpty())
                     <dl class="kw-stats fade">

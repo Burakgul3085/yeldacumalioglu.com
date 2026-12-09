@@ -161,7 +161,7 @@ class SiteController extends Controller
 
     public function writings()
     {
-        $this->seo->set(__('site.writings'));
+        $this->seo->set(__('site.writings'), page_text('writings', 'lede'));
 
         return view('pages.writings', [
             'ownBooks' => Book::published()->where('is_own', true)->with(['media', 'imprint', 'people'])->orderBy('published_on')->get(),
@@ -191,7 +191,7 @@ class SiteController extends Controller
 
     public function press(Request $request)
     {
-        $this->seo->set(__('site.press'));
+        $this->seo->set(__('site.press'), page_text('press', 'lede'));
 
         // tür süzgeci (?tur=interview): yalnızca sitede bulunan türler gösterilir
         $counts = PressItem::published()->selectRaw('type, count(*) as c')->groupBy('type')->pluck('c', 'type');
@@ -220,7 +220,7 @@ class SiteController extends Controller
 
     public function events()
     {
-        $this->seo->set(__('site.events'));
+        $this->seo->set(__('site.events'), page_text('events', 'lede'));
 
         $upcoming = Event::published()->upcoming()->get();
         $past = Event::published()->past()->with('media')->paginate(12);

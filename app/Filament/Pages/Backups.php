@@ -23,7 +23,7 @@ class Backups extends Page
 
     protected static ?string $title = 'Yedekler';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 9;
 
     protected static ?string $slug = 'yedekler';
 

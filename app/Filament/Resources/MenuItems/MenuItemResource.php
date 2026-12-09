@@ -38,7 +38,9 @@ class MenuItemResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Menüler';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?string $navigationLabel = 'Menü sırası';
+
+    protected static ?int $navigationSort = 3;
 
     public static function form(Schema $schema): Schema
     {

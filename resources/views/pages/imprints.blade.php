@@ -32,8 +32,8 @@
         <div class="wrap ih-grid">
             <div class="ih-intro">
                 <div class="crumb fade"><a class="label" href="{{ lroute('home') }}">{{ $siteName }}</a><span class="label">/</span><span class="label label-gold">{{ __('site.imprints') }}</span></div>
-                <h1 class="fade">{{ emphasis(__('site.imprints_page.title')) }}</h1>
-                <p class="ih-lede fade">{{ __('site.imprints_page.lede', ['count' => $houses->count()]) }}</p>
+                <h1 class="fade">{{ emphasis(page_text('imprints', 'title')) }}</h1>
+                <p class="ih-lede fade">{{ page_text('imprints', 'lede', ['count' => $houses->count()]) }}</p>
 
                 @if ($houses->isNotEmpty())
                     <dl class="ih-stats fade">

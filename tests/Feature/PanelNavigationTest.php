@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Pages\Settings;
+use App\Filament\Pages\Sections\AboutSection;
+use App\Filament\Pages\Sections\ArchiveSection;
+use App\Filament\Pages\Sections\ContactSection;
 use App\Filament\Resources\Books\ListBooks;
 use App\Filament\Resources\Pages\EditPage;
 use App\Filament\Support\SiteMap;
@@ -71,9 +73,9 @@ class PanelNavigationTest extends TestCase
             $this->assertSame($item->t('label'), $numbered[$i]['title']);
         }
 
-        $this->get('/yonetim')->assertOk()->assertSee('İçindekiler')->assertSee('Portre metinleri')->assertSee('Sitede gör');
-        $this->get(Settings::tabUrl(Settings::TAB_PORTRE))->assertOk();
-        $this->get(Settings::tabUrl(Settings::TAB_CONTACT))->assertOk();
+        $this->get('/yonetim')->assertOk()->assertSee('İçindekiler')->assertSee('Portre sayfası')->assertSee('Kalemimden sayfası')->assertSee('İletişim sayfası')->assertSee('Sitede gör');
+        $this->get(AboutSection::getUrl())->assertOk();
+        $this->get(ContactSection::getUrl())->assertOk();
     }
 
     public function test_cards_only_offer_screens_the_user_can_open(): void
@@ -82,7 +84,7 @@ class PanelNavigationTest extends TestCase
 
         $cards = SiteMap::cards();
         $this->assertSame(['archive.index'], array_column($cards, 'key'));
-        $this->get('/yonetim')->assertOk()->assertSee('Albümler')->assertDontSee('Portre metinleri');
+        $this->get('/yonetim')->assertOk()->assertSee('Albümler')->assertDontSee('Portre sayfası')->assertDontSee(ArchiveSection::getUrl());
     }
 
     public function test_list_pages_explain_where_records_appear(): void

@@ -21,6 +21,7 @@ use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Navigation\NavigationItem;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
@@ -54,6 +55,35 @@ class BookResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
+    /** "Kendi kitapları" süzgecinin adresi: Kalemimden menüsündeki kısayol bu listeyi açar. */
+    public static function ownBooksUrl(): string
+    {
+        return static::getUrl('index', ['filters' => ['is_own' => ['value' => 1]]]);
+    }
+
+    protected static function isShowingOwnBooks(): bool
+    {
+        return request()->routeIs(static::getRouteBaseName().'.index') && (string) request()->input('filters.is_own.value') === '1';
+    }
+
+    /**
+     * Kitaplar Yayınevleri altında; "kendi kitabı" işaretlileri Kalemimden sayfasında da göründüğü için
+     * aynı liste süzülmüş hâliyle Kalemimden altında da açılır.
+     */
+    public static function getNavigationItems(): array
+    {
+        return [
+            ...array_map(
+                fn (NavigationItem $item) => $item->isActiveWhen(fn () => request()->routeIs(static::getNavigationItemActiveRoutePattern()) && ! static::isShowingOwnBooks()),
+                parent::getNavigationItems(),
+            ),
+            NavigationItem::make('Kendi kitapları')
+                ->group(Nav::WRITINGS)->sort(2)->icon('heroicon-o-bookmark')
+                ->url(fn () => static::ownBooksUrl())
+                ->isActiveWhen(fn () => static::isShowingOwnBooks()),
+        ];
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -82,8 +112,13 @@ class BookResource extends Resource
                         Repeater::make('contributors')->relationship()->hiddenLabel()->orderColumn('sort')
                             ->schema([
                                 Select::make('person_id')->label('Kişi')->options(fn () => Person::query()->orderBy('name')->pluck('name', 'id'))->searchable()->required()
-                                    ->createOptionForm([TextInput::make('name')->label('Ad soyad')->required()])
-                                    ->createOptionUsing(fn (array $data) => Person::create($data)->id),
+                                    // kişiler ayrı bir listede yönetilmez: yeni kişi (+) ve ad düzeltme (kalem) burada
+                                    ->createOptionForm([TextInput::make('name')->label('Ad soyad')->required()->maxLength(120)])
+                                    ->createOptionUsing(fn (array $data) => Person::create($data)->id)
+                                    ->editOptionForm([TextInput::make('name')->label('Ad soyad')->required()->maxLength(120)
+                                        ->helperText('Ad, bu kişinin geçtiği bütün kitaplarda ve fotoğraflarda değişir.')])
+                                    ->fillEditOptionActionFormUsing(fn ($state) => ['name' => Person::find($state)?->name])
+                                    ->updateOptionUsing(fn (array $data, $state) => Person::find($state)?->update(['name' => $data['name']])),
                                 Select::make('role')->label('Rol')->options(Person::ROLES)->default('author')->required(),
                             ])->columns(2)->defaultItems(1)->addActionLabel('Kişi ekle'),
                     ]),

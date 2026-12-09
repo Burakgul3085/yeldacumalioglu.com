@@ -202,6 +202,6 @@ class LoginCodeTest extends TestCase
         $editor->assignRole('editor');
         $this->actingAs($editor);
         $this->assertFalse(Settings::canManageMail());
-        Livewire::test(Settings::class)->call('saveMail', true)->assertForbidden();
+        Livewire::test(Settings::class)->assertForbidden();
     }
 }

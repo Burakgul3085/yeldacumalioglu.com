@@ -27,11 +27,14 @@ class PersonResource extends Resource
 
     protected static ?string $modelLabel = 'kişi';
 
-    protected static ?string $pluralModelLabel = 'Kişiler';
+    protected static ?string $pluralModelLabel = 'Yazar ve çevirmenler';
 
     protected static ?string $recordTitleAttribute = 'name';
 
     protected static ?int $navigationSort = 3;
+
+    /** Menüde yok: kişiler kitap ve fotoğraf formlarının içinden eklenir, adları oradan düzeltilir. */
+    protected static bool $shouldRegisterNavigation = false;
 
     public static function form(Schema $schema): Schema
     {

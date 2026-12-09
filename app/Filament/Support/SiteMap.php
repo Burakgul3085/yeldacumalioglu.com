@@ -2,7 +2,13 @@
 
 namespace App\Filament\Support;
 
-use App\Filament\Pages\Settings;
+use App\Filament\Pages\Sections\AboutSection;
+use App\Filament\Pages\Sections\ArchiveSection;
+use App\Filament\Pages\Sections\ContactSection;
+use App\Filament\Pages\Sections\EventsSection;
+use App\Filament\Pages\Sections\ImprintsSection;
+use App\Filament\Pages\Sections\PressSection;
+use App\Filament\Pages\Sections\WritingsSection;
 use App\Filament\Resources\ArchiveCollections\ArchiveCollectionResource;
 use App\Filament\Resources\Books\BookResource;
 use App\Filament\Resources\Events\EventResource;
@@ -131,32 +137,36 @@ final class SiteMap
                 self::link('Blokları düzenle', fn () => PageResource::getUrl('edit', ['record' => $home]), 'heroicon-o-squares-2x2', PageResource::class),
             ] : [],
             'about' => [
-                self::link('Portre metinleri', fn () => Settings::tabUrl(Settings::TAB_PORTRE), 'heroicon-o-book-open', Settings::class),
+                self::link('Portre sayfası', fn () => AboutSection::getUrl(), 'heroicon-o-document-text', AboutSection::class),
                 self::link('Zaman tüneli', fn () => TimelineEntryResource::getUrl(), 'heroicon-o-clock', TimelineEntryResource::class),
                 self::link('Sözler', fn () => QuoteResource::getUrl(), 'heroicon-o-chat-bubble-bottom-center-text', QuoteResource::class),
             ],
             'imprints.index' => [
+                self::link('Yayınevleri sayfası', fn () => ImprintsSection::getUrl(), 'heroicon-o-document-text', ImprintsSection::class),
                 self::link('Yayınevleri', fn () => ImprintResource::getUrl(), 'heroicon-o-building-library', ImprintResource::class),
                 self::link('Kitaplar', fn () => BookResource::getUrl(), 'heroicon-o-book-open', BookResource::class),
-                self::link('Kişiler', fn () => PersonResource::getUrl(), 'heroicon-o-user-group', PersonResource::class),
             ],
             'writings.index' => [
+                self::link('Kalemimden sayfası', fn () => WritingsSection::getUrl(), 'heroicon-o-document-text', WritingsSection::class),
                 self::link('Yazılar', fn () => PostResource::getUrl(), 'heroicon-o-pencil-square', PostResource::class),
-                self::link('Kendi kitapları', fn () => BookResource::getUrl('index', ['filters' => ['is_own' => ['value' => 1]]]), 'heroicon-o-book-open', BookResource::class),
+                self::link('Kendi kitapları', fn () => BookResource::ownBooksUrl(), 'heroicon-o-bookmark', BookResource::class),
             ],
             'archive.index' => [
+                self::link('Arşiv sayfası', fn () => ArchiveSection::getUrl(), 'heroicon-o-document-text', ArchiveSection::class),
                 self::link('Albümler', fn () => ArchiveCollectionResource::getUrl(), 'heroicon-o-photo', ArchiveCollectionResource::class),
             ],
             'press.index' => [
+                self::link('Basında sayfası', fn () => PressSection::getUrl(), 'heroicon-o-document-text', PressSection::class),
                 self::link('Basın kayıtları', fn () => PressItemResource::getUrl(), 'heroicon-o-newspaper', PressItemResource::class),
             ],
             'events.index' => [
+                self::link('Etkinlikler sayfası', fn () => EventsSection::getUrl(), 'heroicon-o-document-text', EventsSection::class),
                 self::link('Etkinlikler', fn () => EventResource::getUrl(), 'heroicon-o-calendar-days', EventResource::class),
             ],
             'contact' => [
+                self::link('İletişim sayfası', fn () => ContactSection::getUrl(), 'heroicon-o-document-text', ContactSection::class),
                 self::link('Gelen mesajlar', fn () => MessageResource::getUrl(), 'heroicon-o-inbox', MessageResource::class,
                     ($n = Message::unread()->count()) ? "{$n} yeni" : null),
-                self::link('İletişim bilgileri', fn () => Settings::tabUrl(Settings::TAB_CONTACT), 'heroicon-o-envelope', Settings::class),
                 self::link('Bülten aboneleri', fn () => SubscriberResource::getUrl(), 'heroicon-o-envelope-open', SubscriberResource::class),
                 self::link('Bülten gönderimleri', fn () => NewsletterResource::getUrl(), 'heroicon-o-paper-airplane', NewsletterResource::class),
             ],
@@ -170,9 +180,9 @@ final class SiteMap
         [$hint, $meta] = match ($route) {
             'home' => ['Kapak, bölümler ve sıraları. Her blok sitede bir bölümdür; gizleyebilir, sürükleyip sıralayabilirsiniz.',
                 count(Page::homePage()?->blocks ?? []).' blok'],
-            'about' => ['Biyografi ve kısa bilgiler “Portre metinleri”nden; dönemler ve sözler kendi listelerinden gelir.',
+            'about' => ['Sayfanın metinleri, fotoğrafı ve ana sayfadaki bölümleri “Portre sayfası”ndan; dönemler ve sözler kendi listelerinden gelir.',
                 TimelineEntry::active()->count().' dönem · '.Quote::active()->count().' söz'],
-            'imprints.index' => ['Yayınevleri, kitapları ve künyedeki kişiler. Kitap eklemek için önce yayınevini seçin.',
+            'imprints.index' => ['Yayınevleri ve kitapları. Kitabın yazar ve çevirmenleri kitabın kendi formundan eklenir.',
                 Imprint::active()->count().' yayınevi · '.Book::count().' kitap'],
             'writings.index' => ['Yazılar ile “kendi kitabı” işaretli kitaplar bu sayfada birlikte görünür.',
                 Post::published()->count().' yazı yayında · '.Book::where('is_own', true)->count().' kendi kitabı'],

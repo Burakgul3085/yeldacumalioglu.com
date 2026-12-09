@@ -2,6 +2,7 @@
 
 namespace App\Filament\Support;
 
+use App\Filament\Pages\Sections\SectionPage;
 use App\Models\Quote;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Builder\Block;
@@ -9,11 +10,14 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Html;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Illuminate\Support\HtmlString;
 
 /**
  * Sayfa oluşturucu blokları. Her blok ön yüzde resources/views/blocks/{tip}.blade.php ile çizilir.
@@ -50,6 +54,22 @@ class PageBlocks
             ->columnSpanFull();
     }
 
+    /**
+     * Ana sayfa düzenleyicisinde bölüm bloklarının başındaki not: aynı ayarlar bölümün kendi
+     * "… sayfası" ekranında da (orada bölümün başlığı, menüdeki adı ve listeleriyle birlikte) durur.
+     */
+    protected static function managedIn(string $type): Html
+    {
+        return Html::make(function () use ($type) {
+            $page = SectionPage::forHomeBlock($type);
+            if (! $page || ! $page::canAccess()) {
+                return null;
+            }
+
+            return new HtmlString('<p style="margin:0;font-size:13px;color:#6b6257">Bu bölüm, sitedeki sayfasıyla birlikte <a href="'.e($page::getUrl()).'" wire:navigate style="color:#6E1A1F;font-weight:600;text-decoration:underline">'.e($page::getNavigationLabel()).'</a> ekranından da düzenlenebilir.</p>');
+        })->columnSpanFull();
+    }
+
     /** Her bloğun en altındaki ortak ayarlar */
     protected static function common(bool $numbered = true): Section
     {
@@ -62,14 +82,14 @@ class PageBlocks
         ]);
     }
 
-    protected static function heading(string $default = ''): \Filament\Schemas\Components\Tabs
+    protected static function heading(string $default = ''): Tabs
     {
         return Localized::tabs(fn (string $l) => [
             TextInput::make("heading.{$l}")->label('Bölüm başlığı')->helperText('Vurgulanacak kelimeyi *yıldız* içine alın: Kitapların doğduğu *evler*'),
         ], 'heading');
     }
 
-    protected static function button(): \Filament\Schemas\Components\Tabs
+    protected static function button(): Tabs
     {
         return Localized::tabs(fn (string $l) => [
             TextInput::make("button.{$l}")->label('Bağlantı yazısı')->helperText('Boş bırakılırsa bağlantı gösterilmez.'),
@@ -154,26 +174,44 @@ class PageBlocks
 
     public static function shelf(): Block
     {
-        return Block::make('shelf')->label('Kitap rafı (yayınevleri)')->icon('heroicon-o-book-open')->schema([
+        return Block::make('shelf')->label('Kitap rafı (yayınevleri)')->icon('heroicon-o-book-open')->schema([static::managedIn('shelf'), ...static::shelfFields()]);
+    }
+
+    /** Bloğun alanları: ana sayfa düzenleyicisinde ve bölümün kendi sayfa ekranında aynısı kullanılır. */
+    public static function shelfFields(): array
+    {
+        return [
             static::heading(),
             static::button(),
             static::common(),
-        ]);
+        ];
     }
 
     public static function timeline(): Block
     {
-        return Block::make('timeline')->label('Portre / zaman tüneli')->icon('heroicon-o-clock')->schema([
+        return Block::make('timeline')->label('Portre / zaman tüneli')->icon('heroicon-o-clock')->schema([static::managedIn('timeline'), ...static::timelineFields()]);
+    }
+
+    /** Bloğun alanları: ana sayfa düzenleyicisinde ve bölümün kendi sayfa ekranında aynısı kullanılır. */
+    public static function timelineFields(): array
+    {
+        return [
             static::heading(),
             TextInput::make('limit')->label('Gösterilecek bölüm sayısı')->numeric()->default(5),
             static::button(),
             static::common(),
-        ]);
+        ];
     }
 
     public static function quotes(): Block
     {
-        return Block::make('quotes')->label('Büyük alıntı (dönen sözler)')->icon('heroicon-o-chat-bubble-bottom-center-text')->schema([
+        return Block::make('quotes')->label('Büyük alıntı (dönen sözler)')->icon('heroicon-o-chat-bubble-bottom-center-text')->schema([static::managedIn('quotes'), ...static::quotesFields()]);
+    }
+
+    /** Bloğun alanları: ana sayfa düzenleyicisinde ve bölümün kendi sayfa ekranında aynısı kullanılır. */
+    public static function quotesFields(): array
+    {
+        return [
             Select::make('quote_ids')->label('Sözler')->multiple()->helperText('Boş bırakılırsa tüm aktif sözler döner.')
                 ->options(fn () => Quote::query()->orderBy('sort')->get()->mapWithKeys(fn ($q) => [$q->id => str($q->t('text'))->limit(80)])),
             TextInput::make('interval')->label('Geçiş süresi (saniye)')->numeric()->default(7),
@@ -182,18 +220,24 @@ class PageBlocks
                 Select::make('lamp_side')->label('Abajurun yeri')->options(['left' => 'Solda', 'right' => 'Sağda'])->default('left'),
             ]),
             static::common(false),
-        ]);
+        ];
     }
 
     public static function writings(): Block
     {
-        return Block::make('writings')->label('Kalemimden (kitaplar + yazılar)')->icon('heroicon-o-pencil')->schema([
+        return Block::make('writings')->label('Kalemimden (kitaplar + yazılar)')->icon('heroicon-o-pencil')->schema([static::managedIn('writings'), ...static::writingsFields()]);
+    }
+
+    /** Bloğun alanları: ana sayfa düzenleyicisinde ve bölümün kendi sayfa ekranında aynısı kullanılır. */
+    public static function writingsFields(): array
+    {
+        return [
             static::heading(),
             Grid::make(2)->schema([
                 Toggle::make('show_books')->label('Kendi kitaplarını göster')->default(true),
                 TextInput::make('posts')->label('Gösterilecek yazı sayısı')->numeric()->default(3),
             ]),
-            Section::make('Yazarın notu ve imza')->description('Yazı yokken kitapların altında görünür. İmza: Ayarlar → Görseller → İmza.')->compact()->collapsed()->schema([
+            Section::make('Yazarın notu ve imza')->description('Yazı yokken kitapların altında görünür. İmza: Site geneli › Site kimliği.')->compact()->collapsed()->schema([
                 Toggle::make('signature')->label('İmzayı göster')->default(true),
                 Localized::tabs(fn (string $l) => [
                     Textarea::make("note.{$l}")->label('Not (isteğe bağlı)')->rows(3)->helperText('Kısa bir cümle ya da paragraf. Vurgu için *yıldız* kullanın.'),
@@ -202,37 +246,55 @@ class PageBlocks
             ]),
             static::button(),
             static::common(),
-        ]);
+        ];
     }
 
     public static function archive(): Block
     {
-        return Block::make('archive')->label('Arşivden')->icon('heroicon-o-archive-box')->schema([
+        return Block::make('archive')->label('Arşivden')->icon('heroicon-o-archive-box')->schema([static::managedIn('archive'), ...static::archiveFields()]);
+    }
+
+    /** Bloğun alanları: ana sayfa düzenleyicisinde ve bölümün kendi sayfa ekranında aynısı kullanılır. */
+    public static function archiveFields(): array
+    {
+        return [
             static::heading(),
             TextInput::make('limit')->label('Öğe sayısı')->numeric()->default(3),
             static::button(),
             static::common(),
-        ]);
+        ];
     }
 
     public static function press(): Block
     {
-        return Block::make('press')->label('Basında')->icon('heroicon-o-newspaper')->schema([
+        return Block::make('press')->label('Basında')->icon('heroicon-o-newspaper')->schema([static::managedIn('press'), ...static::pressFields()]);
+    }
+
+    /** Bloğun alanları: ana sayfa düzenleyicisinde ve bölümün kendi sayfa ekranında aynısı kullanılır. */
+    public static function pressFields(): array
+    {
+        return [
             static::heading(),
             TextInput::make('limit')->label('Öğe sayısı')->numeric()->default(4),
             static::button(),
             static::common(),
-        ]);
+        ];
     }
 
     public static function events(): Block
     {
-        return Block::make('events')->label('Etkinlikler')->icon('heroicon-o-calendar-days')->schema([
+        return Block::make('events')->label('Etkinlikler')->icon('heroicon-o-calendar-days')->schema([static::managedIn('events'), ...static::eventsFields()]);
+    }
+
+    /** Bloğun alanları: ana sayfa düzenleyicisinde ve bölümün kendi sayfa ekranında aynısı kullanılır. */
+    public static function eventsFields(): array
+    {
+        return [
             static::heading(),
             TextInput::make('limit')->label('Öğe sayısı')->numeric()->default(3),
             static::button(),
             static::common(),
-        ]);
+        ];
     }
 
     public static function people(): Block

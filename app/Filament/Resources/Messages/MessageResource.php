@@ -142,7 +142,7 @@ class MessageResource extends Resource
             ->action(function (Message $record, array $data, Action $action) {
                 if (! MailSettings::isConfigured()) {
                     Notification::make()->danger()->persistent()->title('Site e-postası ayarlanmamış')
-                        ->body('Yanıt gönderebilmek için Site ayarları → E-posta (Gmail) bölümünü doldurun.')->send();
+                        ->body('Yanıt gönderebilmek için Sistem › E-posta (Gmail) ekranını doldurun.')->send();
                     $action->halt();
                 }
 
