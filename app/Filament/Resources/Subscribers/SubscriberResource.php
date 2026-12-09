@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources\Subscribers;
 
+use App\Filament\Resources\Newsletters\NewsletterResource;
 use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
 use App\Models\Subscriber;
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -13,10 +15,10 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Collection;
 
 class SubscriberResource extends Resource
 {
@@ -49,6 +51,8 @@ class SubscriberResource extends Resource
         return $table
             ->defaultSort('created_at', 'desc')
             ->headerActions([
+                Action::make('writeAll')->label('Tüm abonelere e-posta yaz')->icon('heroicon-o-paper-airplane')
+                    ->url(fn () => NewsletterResource::getUrl('create')),
                 Action::make('export')->label('CSV indir')->icon('heroicon-o-arrow-down-tray')->color('gray')
                     ->action(function () {
                         $rows = Subscriber::active()->orderBy('created_at')->get(['email', 'locale', 'created_at']);
@@ -67,12 +71,38 @@ class SubscriberResource extends Resource
             ->columns([
                 TextColumn::make('email')->label('E-posta')->searchable()->copyable(),
                 TextColumn::make('locale')->visibleFrom('md')->label('Dil')->badge(),
-                IconColumn::make('unsubscribed_at')->label('Aktif')->boolean()->getStateUsing(fn ($record) => $record->unsubscribed_at === null),
+                TextColumn::make('status')->label('Durum')->badge()
+                    ->getStateUsing(fn (Subscriber $record) => $record->status())
+                    ->formatStateUsing(fn ($state) => ['active' => 'Aktif', 'pending' => 'Onay bekliyor', 'left' => 'Ayrıldı'][$state])
+                    ->color(fn ($state) => ['active' => 'success', 'pending' => 'warning', 'left' => 'gray'][$state])
+                    ->tooltip(fn (Subscriber $record) => match ($record->status()) {
+                        'pending' => 'E-postasındaki onay bağlantısına henüz tıklamadı; bülten gönderilmez.',
+                        'left' => 'Ayrıldı: '.$record->unsubscribed_at->format('d.m.Y H:i'),
+                        default => $record->confirmed_at ? 'Onay: '.$record->confirmed_at->format('d.m.Y H:i') : null,
+                    }),
                 TextColumn::make('created_at')->visibleFrom('md')->label('Kayıt')->dateTime('d.m.Y H:i')->sortable(),
             ])
-            ->filters([TernaryFilter::make('unsubscribed_at')->label('Abonelik')->nullable()->trueLabel('Ayrılanlar')->falseLabel('Aktifler')])
+            ->filters([
+                SelectFilter::make('state')->label('Durum')
+                    ->options(['active' => 'Aktif', 'pending' => 'Onay bekliyor', 'left' => 'Ayrıldı'])
+                    ->query(fn ($query, array $data) => match ($data['value'] ?? null) {
+                        'active' => $query->active(),
+                        'pending' => $query->pending(),
+                        'left' => $query->whereNotNull('unsubscribed_at'),
+                        default => $query,
+                    }),
+            ])
             ->recordActions([DeleteAction::make()])
-            ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()])]);
+            ->toolbarActions([
+                BulkAction::make('write')->label('Seçililere e-posta yaz')->icon('heroicon-o-paper-airplane')
+                    ->deselectRecordsAfterCompletion()
+                    ->action(function (Collection $records, BulkAction $action) {
+                        // yalnızca aktif (onaylı, ayrılmamış) seçilenler alıcı olur
+                        $ids = $records->filter(fn (Subscriber $s) => $s->status() === 'active')->modelKeys();
+                        $action->redirect(NewsletterResource::getUrl('create', ['aboneler' => implode(',', $ids) ?: '0']));
+                    }),
+                BulkActionGroup::make([DeleteBulkAction::make()]),
+            ]);
     }
 
     public static function getPages(): array

@@ -49,7 +49,7 @@
                     <span class="label">{{ __('site.newsletter.label') }}</span>
                     <h3>{{ emphasis(tr(setting('contact.newsletter_heading')) ?: __('site.newsletter.heading')) }}</h3>
                     @if (session('subscribed'))
-                        <p class="serif done">{{ __('site.newsletter.done') }}</p>
+                        <p class="serif done">{{ session('subscribed') === 'pending' ? __('site.newsletter.pending') : __('site.newsletter.done') }}</p>
                     @else
                         <form class="news-form" method="post" action="{{ lroute('newsletter.subscribe') }}">
                             @csrf

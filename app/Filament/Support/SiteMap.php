@@ -8,6 +8,7 @@ use App\Filament\Resources\Books\BookResource;
 use App\Filament\Resources\Events\EventResource;
 use App\Filament\Resources\Imprints\ImprintResource;
 use App\Filament\Resources\Messages\MessageResource;
+use App\Filament\Resources\Newsletters\NewsletterResource;
 use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Resources\People\PersonResource;
 use App\Filament\Resources\Posts\PostResource;
@@ -118,7 +119,8 @@ final class SiteMap
         PressItemResource::class => ['Basında sayfasındaki haber, röportaj ve yayınlar.', 'press.index'],
         EventResource::class => ['Etkinlikler sayfası; yaklaşan etkinlikler ana sayfada da duyurulur.', 'events.index'],
         MessageResource::class => ['İletişim sayfasındaki formdan gelen mesajlar.', 'contact'],
-        SubscriberResource::class => ['Alt bilgideki bülten formundan kayıt olanlar.', 'home', 'bulten'],
+        SubscriberResource::class => ['Alt bilgideki bülten formundan kayıt olanlar. E-postasındaki bağlantıyla onaylayanlar aktif olur.', 'home', 'bulten'],
+        NewsletterResource::class => ['Abonelere giden toplu e-postalar: yazın, kendinize deneme gönderin, sonra herkese ya da seçtiklerinize gönderin.', 'home', 'bulten'],
         PageResource::class => ['Ana sayfanın blokları ve menüye eklenebilen ek sayfalar.', 'home'],
     ];
 
@@ -156,6 +158,7 @@ final class SiteMap
                     ($n = Message::unread()->count()) ? "{$n} yeni" : null),
                 self::link('İletişim bilgileri', fn () => Settings::tabUrl(Settings::TAB_CONTACT), 'heroicon-o-envelope', Settings::class),
                 self::link('Bülten aboneleri', fn () => SubscriberResource::getUrl(), 'heroicon-o-envelope-open', SubscriberResource::class),
+                self::link('Bülten gönderimleri', fn () => NewsletterResource::getUrl(), 'heroicon-o-paper-airplane', NewsletterResource::class),
             ],
             default => [],
         };

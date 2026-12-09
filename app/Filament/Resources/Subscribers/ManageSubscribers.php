@@ -14,6 +14,8 @@ class ManageSubscribers extends ManageRecords
 
     protected function getHeaderActions(): array
     {
-        return [...$this->siteGuideActions(), CreateAction::make()];
+        return [...$this->siteGuideActions(), CreateAction::make()->label('Abone ekle')
+            // panelden eklenen kişinin onayı alınmış sayılır
+            ->mutateDataUsing(fn (array $data) => [...$data, 'email' => mb_strtolower($data['email']), 'confirmed_at' => now()])];
     }
 }

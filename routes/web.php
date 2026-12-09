@@ -66,7 +66,9 @@ foreach ($paths as $locale => $p) {
             Route::get($p['contact'], [ContactController::class, 'show'])->name('contact');
             Route::post($p['contact'], [ContactController::class, 'send'])->middleware('throttle:contact')->name('contact.send');
             Route::post($p['newsletter'], [ContactController::class, 'subscribe'])->middleware('throttle:contact')->name('newsletter.subscribe');
+            Route::get($p['newsletter'].'/onay/{token}', [ContactController::class, 'confirm'])->middleware('throttle:30,1')->name('newsletter.confirm');
             Route::get($p['newsletter'].'/ayril/{token}', [ContactController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
+            Route::post($p['newsletter'].'/ayril/{token}', [ContactController::class, 'unsubscribeConfirm'])->middleware('throttle:30,1')->name('newsletter.unsubscribe.confirm');
 
         });
 }
