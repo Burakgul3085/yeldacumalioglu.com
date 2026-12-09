@@ -102,7 +102,7 @@ class AdminPanelProvider extends PanelProvider
             // CSS'i panelin <head>'inde kalır ve geri dönünce panel bozuk görünür (yenileyince düzelirdi).
             ->renderHook(PanelsRenderHook::BODY_END, fn () => new HtmlString('<script>(function () {
                 if (window.__ycSpaGuard) return; window.__ycSpaGuard = true;
-                var base = ' . json_encode('/' . trim(Filament::getCurrentPanel()?->getPath() ?? 'yonetim', '/')) . ';
+                var base = '.json_encode('/'.trim(Filament::getCurrentPanel()?->getPath() ?? 'yonetim', '/')).';
                 var inPanel = function (u) { var p = u.pathname; return p === base || p.indexOf(base + "/") === 0 || p.indexOf("/livewire") === 0; };
                 document.addEventListener("alpine:navigate", function (e) {
                     var u = e.detail && e.detail.url; if (!u || inPanel(u)) return;
