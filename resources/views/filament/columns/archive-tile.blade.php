@@ -9,29 +9,35 @@
     };
     $isCover = isset($coverId) && $coverId === $record->id;
 @endphp
-<div style="position:relative;width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#f1ece2;display:grid;place-items:center;margin-bottom:4px">
+{{--
+    Fotoğraf kırpılmaz ve arkasında dolgu yoktur: kendi oranında, 210 px yüksekliğindeki alana sığacak kadar
+    küçülür (dikey fotoğraf boydan, yatay fotoğraf enine sığar). Kartlar eşit boyda kalsın diye alan sabittir.
+    Etiketler (Kapak, Sitede gizli, dosya sayısı) fotoğrafın kendi köşelerine oturur.
+--}}
+<div style="height:210px;display:flex;align-items:center;justify-content:center;margin-bottom:4px">
     @if ($src)
-        {{-- fotoğraf kırpılmadan tamamı görünür; kalan boşluğu aynı fotoğrafın bulanık, soluk hâli doldurur --}}
-        <img src="{{ $src }}" alt="" aria-hidden="true" loading="lazy" style="position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);object-fit:cover;filter:blur(14px) saturate(.9);opacity:.55">
-        <img src="{{ $src }}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
+    <div style="position:relative;max-width:100%">
+        <img src="{{ $src }}" alt="" loading="lazy" style="display:block;width:auto;height:auto;max-width:100%;max-height:210px;border-radius:8px;box-shadow:0 1px 4px rgba(30,20,10,.16)">
     @else
+    <div style="position:relative;width:100%;height:100%;border-radius:10px;background:#f1ece2;display:grid;place-items:center">
         <x-filament::icon :icon="$icon" style="width:34px;height:34px;color:#a8864a" />
     @endif
 
-    <div style="position:absolute;left:8px;top:8px;display:flex;gap:6px">
-        @if ($isCover)
-            <span style="background:#a8864a;color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px">Kapak</span>
+        <div style="position:absolute;left:8px;top:8px;display:flex;gap:6px">
+            @if ($isCover)
+                <span style="background:#a8864a;color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px">Kapak</span>
+            @endif
+            @if ($record->visibility === 'private')
+                <span style="background:rgba(20,18,16,.78);color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px">Sitede gizli</span>
+            @endif
+        </div>
+        @if ($src && in_array($record->type, ['video', 'audio', 'document'], true))
+            <span style="position:absolute;right:8px;bottom:8px;background:rgba(20,18,16,.72);border-radius:999px;padding:5px;display:grid">
+                <x-filament::icon :icon="$icon" style="width:16px;height:16px;color:#fff" />
+            </span>
         @endif
-        @if ($record->visibility === 'private')
-            <span style="background:rgba(20,18,16,.78);color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px">Sitede gizli</span>
+        @if ($files->count() > 1)
+            <span style="position:absolute;right:8px;top:8px;background:rgba(20,18,16,.72);color:#fff;font-size:11px;padding:1px 7px;border-radius:999px">{{ $files->count() }} dosya</span>
         @endif
     </div>
-    @if ($src && in_array($record->type, ['video', 'audio', 'document'], true))
-        <span style="position:absolute;right:8px;bottom:8px;background:rgba(20,18,16,.72);border-radius:999px;padding:5px;display:grid">
-            <x-filament::icon :icon="$icon" style="width:16px;height:16px;color:#fff" />
-        </span>
-    @endif
-    @if ($files->count() > 1)
-        <span style="position:absolute;right:8px;top:8px;background:rgba(20,18,16,.72);color:#fff;font-size:11px;padding:1px 7px;border-radius:999px">{{ $files->count() }} dosya</span>
-    @endif
 </div>
