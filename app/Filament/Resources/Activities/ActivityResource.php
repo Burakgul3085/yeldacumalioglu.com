@@ -4,6 +4,9 @@ namespace App\Filament\Resources\Activities;
 
 use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\KeyValueEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -83,7 +86,9 @@ class ActivityResource extends Resource
                 TextColumn::make('subject_id')->visibleFrom('md')->label('No'),
             ])
             ->filters([SelectFilter::make('event')->label('İşlem')->options(['created' => 'Oluşturma', 'updated' => 'Güncelleme', 'deleted' => 'Silme'])])
-            ->recordActions([ViewAction::make()]);
+            ->recordActions([ViewAction::make(), DeleteAction::make()])
+            // seçilen kayıtlar toplu silinir (satır başındaki kutular / başlıktaki "tümünü seç")
+            ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()])]);
     }
 
     public static function getPages(): array

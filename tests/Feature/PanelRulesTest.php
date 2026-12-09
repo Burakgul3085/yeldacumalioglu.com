@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\Backups;
+use App\Filament\Resources\Activities\ManageActivities;
 use App\Filament\Resources\ArchiveCollections\ArchiveCollectionResource;
 use App\Filament\Resources\Books\BookResource;
 use App\Filament\Resources\Books\CreateBook;
@@ -13,6 +14,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
 /**
@@ -82,6 +84,37 @@ class PanelRulesTest extends TestCase
             ->fillForm(['title' => 'Kendi kitabı', 'is_own' => true, 'imprint_id' => null, 'contributors' => []])
             ->call('create')
             ->assertHasNoFormErrors();
+    }
+
+    public function test_activity_log_can_be_bulk_deleted_and_pruned(): void
+    {
+        $this->actingAs($this->admin);
+        foreach (range(1, 4) as $i) {
+            activity()->event('updated')->log("kayıt {$i}");
+        }
+        Activity::query()->whereIn('description', ['kayıt 1', 'kayıt 2'])->update(['created_at' => now()->subDays(200)]);
+        $total = Activity::count();
+
+        // seçilenleri toplu silme
+        $picked = Activity::query()->where('description', 'kayıt 3')->get();
+        Livewire::test(ManageActivities::class)->callTableBulkAction('delete', $picked);
+        $this->assertSame($total - 1, Activity::count());
+
+        // 6 aydan eski kayıtları temizleme: yenilere dokunmaz
+        Livewire::test(ManageActivities::class)->callAction('prune', data: ['days' => 180])->assertHasNoActionErrors();
+        $this->assertSame(0, Activity::query()->whereIn('description', ['kayıt 1', 'kayıt 2'])->count());
+        $this->assertSame(1, Activity::query()->where('description', 'kayıt 4')->count());
+
+        // tümünü temizleme
+        Livewire::test(ManageActivities::class)->callAction('prune', data: ['days' => 0]);
+        $this->assertSame(0, Activity::count());
+    }
+
+    public function test_backup_failure_is_explained_in_turkish(): void
+    {
+        $this->assertStringContainsString('DB_DUMP_BINARY_PATH', Backups::failureReason("'\"mysqldump\"' is not recognized as an internal or external command"));
+        $this->assertStringContainsString('DB_DUMP_BINARY_PATH', Backups::failureReason('sh: 1: mysqldump: not found'));
+        $this->assertStringContainsString('laravel.log', Backups::failureReason('something odd'));
     }
 
     public function test_backup_buttons_work(): void

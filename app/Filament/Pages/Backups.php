@@ -6,7 +6,9 @@ use App\Filament\Support\Nav;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Number;
 
@@ -42,7 +44,7 @@ class Backups extends Page
                 'path' => $f,
                 'name' => basename($f),
                 'size' => Number::fileSize($disk->size($f)),
-                'date' => \Illuminate\Support\Carbon::createFromTimestamp($disk->lastModified($f))->timezone(config('app.timezone')),
+                'date' => Carbon::createFromTimestamp($disk->lastModified($f))->timezone(config('app.timezone')),
             ])
             ->sortByDesc('date')->values()->all();
     }
@@ -54,11 +56,29 @@ class Backups extends Page
                 ->requiresConfirmation()
                 ->action(function () {
                     $code = Artisan::call('backup:run', ['--only-db' => true, '--disable-notifications' => true]);
-                    $code === 0
-                        ? Notification::make()->title('Yedek alındı')->success()->send()
-                        : Notification::make()->title('Yedek alınamadı')->body(Artisan::output())->danger()->send();
+                    if ($code === 0) {
+                        Notification::make()->title('Yedek alındı')->success()->send();
+
+                        return;
+                    }
+                    // teknik çıktı günlüğe; kullanıcıya anlaşılır neden
+                    $output = Artisan::output();
+                    Log::error('Panelden yedek alınamadı', ['output' => $output]);
+                    Notification::make()->title('Yedek alınamadı')->danger()->persistent()
+                        ->body(static::failureReason($output))->send();
                 }),
         ];
+    }
+
+    /** Yedek hatasının Türkçe, anlaşılır açıklaması (ayrıntı laravel.log'a yazılır). */
+    public static function failureReason(string $output): string
+    {
+        return match (true) {
+            str_contains($output, 'mysqldump') && preg_match('/not recognized|not found|No such file/i', $output) === 1 => 'Veritabanı yedekleme programı (mysqldump) bulunamadı. .env dosyasında DB_DUMP_BINARY_PATH ile bulunduğu klasörü belirtin.',
+            preg_match('/Access denied/i', $output) === 1 => 'Veritabanına bağlanma izni reddedildi; .env dosyasındaki veritabanı kullanıcı bilgilerini kontrol edin.',
+            preg_match('/disk|space|Permission denied/i', $output) === 1 => 'Yedek dosyası yazılamadı: diskte yer ya da klasör izni sorunu var.',
+            default => 'Beklenmeyen bir hata oluştu; ayrıntı sistem günlüğüne (storage/logs/laravel.log) yazıldı.',
+        };
     }
 
     public function download(string $path)

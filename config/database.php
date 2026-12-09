@@ -62,6 +62,8 @@ return [
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
+            // yedekler için mysqldump: sistem yolunda değilse klasörü .env'de DB_DUMP_BINARY_PATH ile verilir
+            'dump' => array_filter(['dump_binary_path' => env('DB_DUMP_BINARY_PATH')]),
         ],
 
         'mariadb' => [
