@@ -153,3 +153,109 @@
     .yc-top, .yc-bottom, .fi-simple-layout:has(> .yc-stage) .fi-simple-main { animation: none; }
     .yc-portrait { transition: none; }
 }
+
+/* ==========================================================================
+   Kod adımı (e-posta doğrulaması): adım göstergesi, zarf, 6 kutu, geri sayım.
+   Hepsi bir kez oynar; yalnızca transform ve opacity canlandırılır.
+   ========================================================================== */
+.fi-simple-layout:has(> .yc-stage) .fi-simple-header-heading em { font-style: italic; color: var(--yc-wine); }
+
+/* adım göstergesi: Şifre ✓ ——— 2 E-posta kodu */
+.yc-code-intro { margin-top: -4px; }
+.yc-steps { display: flex; align-items: center; gap: 12px; margin: 0 0 26px; padding: 0; list-style: none; font-size: 10.5px; font-weight: 500;
+    letter-spacing: .2em; text-transform: uppercase; color: var(--yc-muted); animation: yc-rise .8s var(--yc-ease) both; }
+.yc-steps li { display: flex; align-items: center; gap: 9px; }
+.yc-step-dot { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--yc-rule);
+    font-family: var(--yc-serif); font-size: 13px; letter-spacing: 0; }
+.yc-step-dot svg { width: 11px; height: 11px; }
+.yc-steps .is-done .yc-step-dot { border-color: #A8864A; color: #A8864A; }
+.yc-steps .is-current { color: var(--yc-text); }
+.yc-steps .is-current .yc-step-dot { border-color: var(--yc-text); background: var(--yc-text); color: var(--yc-paper); }
+.yc-step-line { flex: 1 1 auto; max-width: 70px; height: 1px; background: var(--yc-rule); overflow: hidden; }
+.yc-step-line i { display: block; height: 100%; background: #A8864A; transform-origin: left; animation: yc-line .9s var(--yc-ease) .35s both; }
+@keyframes yc-line { from { transform: scaleX(0); } }
+
+/* zarf + açıklama */
+.yc-mail { display: grid; grid-template-columns: 64px 1fr; gap: 18px; align-items: center; margin: 0 0 30px; animation: yc-rise .9s var(--yc-ease) .12s both; }
+.yc-envelope { width: 64px; height: auto; overflow: visible; color: #A8864A; }
+.yc-envelope path, .yc-envelope rect, .yc-envelope circle { stroke: currentColor; stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
+.yc-env-back { fill: var(--yc-paper); }
+.yc-env-letter rect { fill: #FBF8F2; }
+.dark .yc-env-letter rect { fill: #1B1E27; }
+.yc-env-letter path { stroke-opacity: .55; }
+.yc-env-letter { transform-box: view-box; animation: yc-letter 1.1s var(--yc-ease) .45s both; }
+@keyframes yc-letter { from { transform: translateY(17px); opacity: 0; } }
+.yc-env-front { fill: var(--yc-paper); }
+.yc-env-fold { stroke-opacity: .5; }
+.yc-env-seal { transform-box: fill-box; transform-origin: center; animation: yc-seal .55s cubic-bezier(.3, 1.5, .5, 1) 1.25s both; }
+.yc-env-seal circle { fill: var(--yc-wine); stroke: none; }
+.yc-env-seal text { fill: #F3EEE4; font-family: var(--yc-serif); font-style: italic; font-size: 8px; }
+@keyframes yc-seal { from { transform: scale(1.9); opacity: 0; } }
+.yc-mail-text { margin: 0; font-size: 14px; line-height: 1.6; color: var(--yc-text); }
+.yc-mail-text b { font-weight: 600; word-break: break-all; }
+.yc-mail-text span { display: block; margin-top: 4px; font-size: 12.5px; color: var(--yc-muted); }
+
+/* 6 kutu */
+.fi-simple-layout:has(> .yc-stage) #multiFactorChallengeForm .fi-fo-field-label-content { font-size: 10.5px; }
+.fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-ctn { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+.fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-digit { width: 100%; height: 68px; padding: 0; border: 0; border-bottom: 1px solid var(--yc-rule); border-radius: 0;
+    background: rgba(255, 255, 255, .45); box-shadow: none; --tw-ring-shadow: 0 0 #0000; outline: none; text-align: center; caret-color: #A8864A;
+    font-family: var(--yc-serif); font-size: 36px; line-height: 1; font-variant-numeric: lining-nums; color: var(--yc-text);
+    transition: transform .45s var(--yc-ease), scale .4s cubic-bezier(.3, 1.6, .5, 1), color 0s; animation: yc-rise .7s var(--yc-ease) backwards; }
+.dark .fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-digit { background: rgba(255, 255, 255, .04); }
+.fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-digit:nth-child(2) { animation-delay: .05s; }
+.fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-digit:nth-child(3) { animation-delay: .1s; }
+.fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-digit:nth-child(4) { animation-delay: .15s; }
+.fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-digit:nth-child(5) { animation-delay: .2s; }
+.fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-digit:nth-child(6) { animation-delay: .25s; }
+.fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-digit:focus { transform: translateY(-3px); border-bottom: 2px solid #A8864A; background: #FBF8F2; }
+.dark .fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-digit:focus { background: rgba(255, 255, 255, .08); }
+.fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-digit.is-filled { border-bottom-color: var(--yc-text); }
+/* rakam yazılınca kutu küçülüp yerine oturur (JS sınıfı ekleyip hemen kaldırır; geri dönüş geçişle) */
+.fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-digit.is-pop { scale: .8; transition: none; }
+.fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-digit[aria-invalid="true"] { border-bottom-color: #B4443F; }
+.fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-ctn.is-shake { animation: yc-shake .5s cubic-bezier(.36, .07, .19, .97); }
+@keyframes yc-shake { 15%, 85% { transform: translateX(-3px); } 30%, 70% { transform: translateX(6px); } 45%, 55% { transform: translateX(-8px); } 50% { transform: translateX(8px); } }
+
+/* kod gönderilirken: kutular soldan sağa altına döner ve hafifçe kalkar */
+.fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-ctn.is-checking .fi-one-time-code-input-digit { transform: translateY(-4px); color: #A8864A; border-bottom-color: #A8864A; }
+.fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-ctn.is-checking .fi-one-time-code-input-digit:nth-child(2) { transition-delay: .06s; }
+.fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-ctn.is-checking .fi-one-time-code-input-digit:nth-child(3) { transition-delay: .12s; }
+.fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-ctn.is-checking .fi-one-time-code-input-digit:nth-child(4) { transition-delay: .18s; }
+.fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-ctn.is-checking .fi-one-time-code-input-digit:nth-child(5) { transition-delay: .24s; }
+.fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-ctn.is-checking .fi-one-time-code-input-digit:nth-child(6) { transition-delay: .3s; }
+
+/* "yeni kod gönder" bağlantısı ve bekleme süresi */
+.fi-simple-layout:has(> .yc-stage) #multiFactorChallengeForm .fi-ac-link-action { margin-top: 6px; font-size: 12.5px; color: var(--yc-muted); }
+.fi-simple-layout:has(> .yc-stage) #multiFactorChallengeForm .fi-ac-link-action:hover { color: #A8864A; }
+.fi-simple-layout:has(> .yc-stage) #multiFactorChallengeForm .fi-ac-link-action[data-wait] { pointer-events: none; opacity: .55; }
+.fi-simple-layout:has(> .yc-stage) #multiFactorChallengeForm .fi-ac-link-action[data-wait]::after { content: "(" attr(data-wait) ")"; font-variant-numeric: tabular-nums; }
+.fi-simple-layout:has(> .yc-stage) #multiFactorChallengeForm .fi-ac-link-action.is-ready { color: var(--yc-wine); }
+.fi-simple-layout:has(> .yc-stage) #multiFactorChallengeForm .fi-fo-field-wrp-error-message { color: #B4443F; font-size: 13px; }
+
+/* alt bölüm: geri sayım, 30 gün, farklı hesap */
+.yc-code-outro { display: grid; gap: 9px; margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--yc-rule); animation: yc-rise .9s var(--yc-ease) .3s both; }
+.yc-code-meta { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 13px; color: var(--yc-muted); }
+.yc-code-meta svg { flex: none; width: 15px; height: 15px; color: #A8864A; }
+.yc-code-meta b { color: var(--yc-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.yc-timer.is-low b { color: var(--yc-wine); }
+.yc-timer.is-expired, .yc-timer.is-expired b { color: var(--yc-wine); }
+.yc-back { display: inline-flex; align-items: center; gap: 8px; justify-self: start; margin-top: 6px; padding: 0; border: 0; background: none; cursor: pointer;
+    font-size: 12.5px; color: var(--yc-muted); transition: color .3s; }
+.yc-back:hover { color: #A8864A; }
+.yc-back svg { transition: transform .4s var(--yc-ease); }
+.yc-back:hover svg { transform: translateX(-4px); }
+
+@media (max-width: 420px) {
+    .fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-ctn { gap: 6px; }
+    .fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-digit { height: 58px; font-size: 30px; }
+    .yc-mail { grid-template-columns: 48px 1fr; gap: 14px; }
+    .yc-envelope { width: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .yc-steps, .yc-step-line i, .yc-mail, .yc-env-letter, .yc-env-seal, .yc-code-outro,
+    .fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-digit,
+    .fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-ctn.is-shake { animation: none !important; }
+    .fi-simple-layout:has(> .yc-stage) .fi-one-time-code-input-digit { transition: none; }
+}

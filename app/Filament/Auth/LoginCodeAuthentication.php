@@ -18,6 +18,8 @@ class LoginCodeAuthentication extends EmailAuthentication
 {
     public const EXPIRY_MINUTES = 10;
 
+    public const SENT_AT_KEY = 'yc_login_code_sent_at';
+
     public static function make(): static
     {
         return parent::make()
@@ -39,7 +41,13 @@ class LoginCodeAuthentication extends EmailAuthentication
     {
         MailSettings::apply();
         try {
-            return parent::sendCode($user);
+            $sent = parent::sendCode($user);
+            if ($sent) {
+                // kod ekranındaki geri sayım ve "yeni kod" bekleme süresi buna göre hesaplanır
+                session()->put(self::SENT_AT_KEY, time());
+            }
+
+            return $sent;
         } catch (Throwable $e) {
             report($e);
             Notification::make()->danger()->persistent()

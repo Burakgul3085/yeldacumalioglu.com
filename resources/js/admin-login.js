@@ -387,3 +387,117 @@ document.addEventListener('submit', (e) => {
 initStage();
 document.addEventListener('DOMContentLoaded', initStage);
 document.addEventListener('livewire:navigated', initStage);
+
+/*
+ * Kod adımı (e-posta doğrulaması):
+ *  - geri sayım: kodun geçerlilik süresi ve "yeni kod gönder" bekleme süresi (saniyede bir metin günceller)
+ *  - rakam yazılınca kutu küçülüp yerine oturur; 6 rakam tamamlanıp gönderilirken kutular altına döner
+ *  - kod yanlışsa kutular sallanır, temizlenir, ilk kutuya dönülür
+ * Livewire her güncellemede kendi HTML'ini geri yazdığı için eklenen işaretler her seferinde yeniden uygulanır.
+ */
+const codeState = { busy: false, offset: null, nowAttr: null };
+
+const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+function codeForm() {
+    return document.getElementById('multiFactorChallengeForm');
+}
+
+function tickCode() {
+    const box = document.querySelector('[data-yc-code-timer]');
+    if (!box) return;
+    // sunucu saati ile tarayıcı saati farkı (yalnızca sunucu yeni değer gönderince yeniden hesaplanır)
+    if (box.dataset.now !== codeState.nowAttr) {
+        codeState.nowAttr = box.dataset.now;
+        codeState.offset = Number(box.dataset.now) - Date.now() / 1000;
+    }
+    const now = Date.now() / 1000 + (codeState.offset || 0);
+    const left = Math.max(0, Math.round(Number(box.dataset.expires) - now));
+    const wait = Math.max(0, Math.ceil(Number(box.dataset.resend) - now));
+
+    const timer = box.querySelector('.yc-timer');
+    const text = box.querySelector('[data-yc-timer-text]');
+    if (timer && text) {
+        if (left > 0) {
+            const b = text.querySelector('[data-yc-left]');
+            if (b) { if (b.textContent !== fmt(left)) b.textContent = fmt(left); }
+            else text.innerHTML = `Kodun geçerlilik süresi: <b data-yc-left>${fmt(left)}</b>`;
+        } else if (text.textContent !== 'Kodun süresi doldu; yukarıdan yeni kod isteyin.') {
+            text.textContent = 'Kodun süresi doldu; yukarıdan yeni kod isteyin.';
+        }
+        timer.classList.toggle('is-low', left > 0 && left <= 60);
+        timer.classList.toggle('is-expired', left === 0);
+    }
+
+    const resend = codeForm()?.querySelector('.fi-ac-link-action');
+    if (resend) {
+        if (wait > 0) { if (resend.dataset.wait !== fmt(wait)) resend.dataset.wait = fmt(wait); }
+        else if (resend.dataset.wait) delete resend.dataset.wait;
+        resend.classList.toggle('is-ready', left === 0);
+    }
+}
+
+function decorateDigits() {
+    codeForm()?.querySelectorAll('.fi-one-time-code-input-digit').forEach((d) => d.classList.toggle('is-filled', d.value !== ''));
+}
+
+function onBusyChange(busy) {
+    const ctn = codeForm()?.querySelector('.fi-one-time-code-input-ctn');
+    if (!ctn) return;
+    if (busy) {
+        const digits = [...ctn.querySelectorAll('.fi-one-time-code-input-digit')];
+        if (digits.length && digits.every((d) => d.value !== '')) ctn.classList.add('is-checking');
+        return;
+    }
+    ctn.classList.remove('is-checking');
+    decorateDigits();
+    // yanıt geldi ve sayfa değişmedi: hata varsa salla, temizle, baştan yazdır
+    if (codeForm()?.querySelector('[data-validation-error]')) {
+        if (!reduce) {
+            ctn.classList.remove('is-shake');
+            void ctn.offsetWidth;
+            ctn.classList.add('is-shake');
+            ctn.addEventListener('animationend', () => ctn.classList.remove('is-shake'), { once: true });
+        }
+        setTimeout(() => {
+            const data = window.Alpine && window.Alpine.$data(ctn);
+            if (data && typeof data.distribute === 'function') {
+                data.distribute('');
+                data.commit();
+                data.focusInput ? data.focusInput(0) : ctn.querySelector('input')?.focus();
+            }
+            decorateDigits();
+        }, reduce ? 0 : 450);
+    }
+}
+
+document.addEventListener('input', (e) => {
+    const d = e.target;
+    if (!(d instanceof HTMLInputElement) || !d.classList.contains('fi-one-time-code-input-digit')) return;
+    // yapıştırınca tüm kutular dolar: hepsi sırayla oturur
+    const digits = [...d.parentElement.querySelectorAll('.fi-one-time-code-input-digit')];
+    requestAnimationFrame(() => {
+        digits.forEach((x) => {
+            const filled = x.value !== '';
+            if (filled && !x.classList.contains('is-filled') && !reduce) {
+                x.classList.add('is-pop');
+                void x.offsetWidth;
+                x.classList.remove('is-pop');
+            }
+            x.classList.toggle('is-filled', filled);
+        });
+    });
+}, true);
+
+// gönder düğmesinin "meşgul" durumu: kod kontrol ediliyor / yanıt geldi
+new MutationObserver(() => {
+    const btn = codeForm()?.querySelector('button[type="submit"]');
+    const busy = btn ? btn.getAttribute('aria-busy') === 'true' : false;
+    if (busy !== codeState.busy) {
+        codeState.busy = busy;
+        onBusyChange(busy);
+    }
+    tickCode();
+}).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-busy', 'data-now'] });
+
+setInterval(tickCode, 1000);

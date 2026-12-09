@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Auth\Login;
+use App\Filament\Auth\LoginCodeAuthentication;
 use App\Filament\Pages\Settings;
 use App\Models\User;
 use App\Notifications\LoginCode;
@@ -96,6 +97,32 @@ class LoginCodeTest extends TestCase
         $queued = collect(app('cookie')->getQueuedCookies())->firstWhere(fn ($c) => $c->getName() === TrustedDevice::COOKIE);
         $this->assertNotNull($queued);
         $this->assertEqualsWithDelta(now()->addDays(30)->getTimestamp(), $queued->getExpiresTime(), 120);
+    }
+
+    public function test_code_step_shows_where_the_code_went_and_can_go_back(): void
+    {
+        Notification::fake();
+        $this->admin();
+        $this->verifyMail();
+
+        $page = $this->login()
+            ->assertSee('kontrol</em> edin', false)
+            ->assertSee('y•••••ci@example.test')
+            ->assertSee('Giriş adımları')
+            ->assertSee('Kodun geçerlilik süresi')
+            ->assertSee('30 gün')
+            ->assertSee('Farklı hesapla giriş yap')
+            ->assertSee('Doğrulama kodu');
+
+        // geri sayım, kodun gönderildiği andan hesaplanır
+        $sentAt = session(LoginCodeAuthentication::SENT_AT_KEY);
+        $this->assertEqualsWithDelta(time(), $sentAt, 5);
+        $page->assertSee('data-expires="'.($sentAt + 600).'"', false);
+
+        $page->call('backToCredentials')
+            ->assertSee('Oturum Aç')
+            ->assertDontSee('Farklı hesapla giriş yap');
+        $this->assertGuest();
     }
 
     public function test_trusted_browser_skips_the_code_until_the_password_changes(): void
