@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Messages;
 
+use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
 use App\Models\Message;
 use Filament\Actions\Action;
@@ -27,7 +28,7 @@ class MessageResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-inbox';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'İletişim';
+    protected static string|\UnitEnum|null $navigationGroup = Nav::CONTACT;
 
     protected static ?string $modelLabel = 'mesaj';
 

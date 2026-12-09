@@ -13,7 +13,7 @@ use App\Models\Quote;
 use App\Models\Setting;
 use App\Models\TimelineEntry;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Araştırmadan derlenen başlangıç içeriği (docs/01-ARASTIRMA-VE-KURGU.md).
@@ -48,7 +48,7 @@ class ContentSeeder extends Seeder
         return [
             'bio' => [
                 'tr' => "Yelda Cumalıoğlu, Hacettepe Üniversitesi İktisat Bölümü'nün ardından yaklaşık on beş yıl Dışişleri, TİKA ve AB Genel Sekreterliği'nde görev yaptı. 2005'te ilk romanı Yüzünü Güneşe Çevirenler'i yayımladı; bir yıl sonra Destek Yayınları'nı kurdu ve yayınevinin ilk kitabı ilk ayında on bir baskı yaptı. On yılda yaklaşık yedi yüz kitap yayımlayan Destek, çok satan listelerine pek çok yeni isim kazandırdı. Bugün Karakarga'dan Nox'a yedi markadan oluşan Destek ailesinin kurucusudur.",
-                'en' => "Yelda Cumalıoğlu studied economics at Hacettepe University and spent some fifteen years in public service at the Ministry of Foreign Affairs, TİKA and the Secretariat General for EU Affairs. In 2005 came a first novel, Yüzünü Güneşe Çevirenler; a year later, Destek Yayınları, whose very first book went through eleven printings in its first month. Within a decade Destek had published some seven hundred books and brought many new names to the bestseller lists. Today Cumalıoğlu is the founder of the Destek family of seven imprints, from Karakarga to Nox.",
+                'en' => 'Yelda Cumalıoğlu studied economics at Hacettepe University and spent some fifteen years in public service at the Ministry of Foreign Affairs, TİKA and the Secretariat General for EU Affairs. In 2005 came a first novel, Yüzünü Güneşe Çevirenler; a year later, Destek Yayınları, whose very first book went through eleven printings in its first month. Within a decade Destek had published some seven hundred books and brought many new names to the bestseller lists. Today Cumalıoğlu is the founder of the Destek family of seven imprints, from Karakarga to Nox.',
             ],
             'facts' => [
                 ['label' => ['tr' => 'Eğitim', 'en' => 'Education'], 'value' => ['tr' => 'Hacettepe Üniversitesi, İktisat', 'en' => 'Hacettepe University, Economics']],
@@ -68,7 +68,7 @@ class ContentSeeder extends Seeder
             'en_enabled' => true,
         ]);
         // Geçici imza (panelden "Görseller › İmza" ile değiştirilebilir)
-        \Illuminate\Support\Facades\Storage::disk('public')->put('site/signature.svg', file_get_contents(database_path('seeders/assets/signature.svg')));
+        Storage::disk('public')->put('site/signature.svg', file_get_contents(database_path('seeders/assets/signature.svg')));
         Setting::put('media', ['presskit' => [], 'signature' => 'site/signature.svg']);
         Setting::put('about', self::aboutBrief());
         Setting::put('contact', [
@@ -308,8 +308,8 @@ class ContentSeeder extends Seeder
         foreach ($header as $route => [$tr, $en]) {
             MenuItem::create(['location' => 'header', 'label' => ['tr' => $tr, 'en' => $en], 'link_type' => 'route', 'route_name' => $route, 'sort' => $i++]);
         }
-        $footer = ['contact' => ['Basın ve röportaj', 'Press & interviews'],
-            'events.index' => ['Etkinlikler', 'Events']];
+        // basın talepleri alt bilgideki "Basın iletişimi" bağlantısıyla forma gelir; içindekilerde ayrı satır değildir
+        $footer = ['events.index' => ['Etkinlikler', 'Events']];
         $i = 0;
         foreach ($footer as $route => [$tr, $en]) {
             MenuItem::create(['location' => 'footer', 'label' => ['tr' => $tr, 'en' => $en], 'link_type' => 'route', 'route_name' => $route, 'sort' => $i++]);

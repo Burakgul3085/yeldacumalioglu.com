@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\MenuItems;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
 use App\Models\MenuItem;
 use App\Models\Page;
@@ -31,20 +32,21 @@ class MenuItemResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-bars-3';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Site';
+    protected static string|\UnitEnum|null $navigationGroup = Nav::SITE;
 
     protected static ?string $modelLabel = 'menü öğesi';
 
     protected static ?string $pluralModelLabel = 'Menüler';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 1;
 
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
             Localized::text('label', 'Görünen ad', required: true),
             Grid::make(3)->schema([
-                Select::make('location')->label('Konum')->options(MenuItem::LOCATIONS)->default('header')->required(),
+                Select::make('location')->label('Konum')->options(MenuItem::LOCATIONS)->default('header')->required()
+                    ->helperText('Üst menü sayfanın başında görünür. Alt menü bağlantıları alt bilgideki İçindekiler’e eklenir; listede zaten olan bir sayfaya giden bağlantı tekrar gösterilmez.'),
                 Select::make('parent_id')->label('Üst öğe')->relationship('parent', 'id', fn ($query) => $query->whereNull('parent_id'))
                     ->getOptionLabelFromRecordUsing(fn (MenuItem $r) => $r->t('label')),
                 Select::make('link_type')->label('Bağlantı türü')->options(['route' => 'Site bölümü', 'page' => 'Oluşturulan sayfa', 'url' => 'Dış adres'])->default('route')->live()->required(),

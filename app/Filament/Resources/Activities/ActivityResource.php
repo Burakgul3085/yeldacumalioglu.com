@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Activities;
 
+use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\KeyValueEntry;
@@ -23,13 +24,13 @@ class ActivityResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-finger-print';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Sistem';
+    protected static string|\UnitEnum|null $navigationGroup = Nav::SYSTEM;
 
     protected static ?string $modelLabel = 'işlem';
 
     protected static ?string $pluralModelLabel = 'İşlem günlüğü';
 
-    protected static ?int $navigationSort = 9;
+    protected static ?int $navigationSort = 4;
 
     /** İçerik türü Türkçe: "Book" yerine "Kitap". Listede olmayan tür, sınıf adıyla görünür. */
     public const TYPE_LABELS = [

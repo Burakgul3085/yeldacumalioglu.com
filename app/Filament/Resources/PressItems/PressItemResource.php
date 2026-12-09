@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\PressItems;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
 use App\Models\PressItem;
 use Filament\Actions\DeleteAction;
@@ -31,7 +32,9 @@ class PressItemResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-newspaper';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Kamusal';
+    protected static ?string $navigationLabel = 'Basın kayıtları';
+
+    protected static string|\UnitEnum|null $navigationGroup = Nav::PRESS;
 
     protected static ?string $modelLabel = 'basın kaydı';
 

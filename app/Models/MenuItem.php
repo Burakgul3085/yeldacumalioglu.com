@@ -18,7 +18,7 @@ class MenuItem extends Model
 
     public const LOCATIONS = [
         'header' => 'Üst menü',
-        'footer' => 'Alt menü (iletişim sütunu)',
+        'footer' => 'Alt menü (İçindekiler’e eklenir)',
         'social' => 'Sosyal medya',
     ];
 
@@ -78,6 +78,25 @@ class MenuItem extends Model
             ->where('location', $location)->whereNull('parent_id')->where('is_active', true)
             ->orderBy('sort')->get()));
     }
+
+    /**
+     * Sitenin "İçindekiler"i: üst menü + alt menü tek liste, iletişim en sonda.
+     * Aynı sayfaya giden ikinci bağlantı tekrar edilmez (üst menüdeki önceliklidir).
+     * Site alt bilgisi ve panel ana sayfası aynı listeyi kullanır; numaralar ikisinde de aynıdır.
+     */
+    public static function toc()
+    {
+        $header = static::tree('header');
+        $isContact = fn (self $i) => $i->link_type === 'route' && $i->route_name === 'contact';
+        $headerHrefs = $header->map(fn (self $i) => $i->href());
+
+        return $header->reject($isContact)
+            ->concat(static::tree('footer')->reject(fn (self $i) => $headerHrefs->contains($i->href())))
+            ->concat($header->filter($isContact))
+            ->unique(fn (self $i) => $i->href())->values();
+    }
+
+    public const ROMANS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI'];
 
     /** Arşivde yayımlanmış albüm yokken "Arşiv" bağlantısı menüde gösterilmez. */
     protected static function withoutEmptySections($items)

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Redirects;
 
+use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
 use App\Models\Redirect;
 use Filament\Actions\DeleteAction;
@@ -25,7 +26,7 @@ class RedirectResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-arrow-uturn-right';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Sistem';
+    protected static string|\UnitEnum|null $navigationGroup = Nav::SITE;
 
     protected static ?string $modelLabel = 'yönlendirme';
 

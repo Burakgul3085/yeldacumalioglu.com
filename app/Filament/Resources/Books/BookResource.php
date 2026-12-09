@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Books;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
 use App\Models\Book;
 use App\Models\Person;
@@ -43,7 +44,7 @@ class BookResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-book-open';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Yayıncılık';
+    protected static string|\UnitEnum|null $navigationGroup = Nav::IMPRINTS;
 
     protected static ?string $modelLabel = 'kitap';
 

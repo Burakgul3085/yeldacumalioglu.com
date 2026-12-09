@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Pages;
 
+use App\Models\Page;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
@@ -11,6 +12,7 @@ class EditPage extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [DeleteAction::make()];
+        // ana sayfa kaydı silinemez: silinirse sitenin ana sayfası boş kalırdı
+        return [DeleteAction::make()->hidden(fn () => $this->getRecord()->is(Page::homePage()))];
     }
 }

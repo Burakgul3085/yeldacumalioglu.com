@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Posts;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
 use App\Models\Post;
 use App\Models\Tag;
@@ -36,7 +37,9 @@ class PostResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-pencil-square';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Kalemimden';
+    protected static string|\UnitEnum|null $navigationGroup = Nav::WRITINGS;
+
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $modelLabel = 'yazı';
 

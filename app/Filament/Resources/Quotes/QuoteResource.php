@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Quotes;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
 use App\Models\Quote;
 use Filament\Actions\DeleteAction;
@@ -27,13 +28,13 @@ class QuoteResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-chat-bubble-bottom-center-text';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Kamusal';
+    protected static string|\UnitEnum|null $navigationGroup = Nav::PORTRE;
 
     protected static ?string $modelLabel = 'söz';
 
     protected static ?string $pluralModelLabel = 'Sözler';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 3;
 
     public static function form(Schema $schema): Schema
     {

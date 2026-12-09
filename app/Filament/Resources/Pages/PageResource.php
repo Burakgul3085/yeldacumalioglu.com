@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Pages;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\Nav;
 use App\Filament\Support\PageBlocks;
 use App\Filament\Support\PanelResource;
 use App\Models\Page;
@@ -14,6 +15,7 @@ use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Navigation\NavigationItem;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
@@ -26,19 +28,34 @@ class PageResource extends Resource
 {
     use PanelResource;
 
+    /** Ana sayfanın düzenleme ekranı mı? (menüde o zaman yalnızca "Ana sayfa" seçili görünür) */
+    public static function isEditingHome(): bool
+    {
+        return request()->routeIs(static::getRouteBaseName().'.edit')
+            && (string) request()->route('record') === (string) Page::homePage()?->getRouteKey();
+    }
+
+    public static function getNavigationItems(): array
+    {
+        return array_map(
+            fn (NavigationItem $item) => $item->isActiveWhen(fn () => request()->routeIs(static::getNavigationItemActiveRoutePattern()) && ! static::isEditingHome()),
+            parent::getNavigationItems(),
+        );
+    }
+
     protected static ?string $model = Page::class;
 
     protected static ?string $slug = 'sayfalar';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-duplicate';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Site';
+    protected static string|\UnitEnum|null $navigationGroup = Nav::SITE;
 
     protected static ?string $modelLabel = 'sayfa';
 
     protected static ?string $pluralModelLabel = 'Sayfalar';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
 
     public static function form(Schema $schema): Schema
     {
@@ -76,7 +93,8 @@ class PageResource extends Resource
                     ->url(fn (Page $r) => $r->template === 'home' ? url('/') : route('tr.page', $r->slug))->openUrlInNewTab(),
                 EditAction::make(),
                 ReplicateAction::make()->label('Kopyala')->beforeReplicaSaved(fn (Page $replica) => [$replica->slug = null, $replica->is_published = false]),
-                DeleteAction::make(),
+                // ana sayfa kaydı silinemez: silinirse sitenin ana sayfası boş kalırdı
+                DeleteAction::make()->hidden(fn (Page $r) => $r->is(Page::homePage())),
             ]);
     }
 

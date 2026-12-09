@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\TimelineEntries;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
 use App\Models\TimelineEntry;
 use Filament\Actions\DeleteAction;
@@ -33,13 +34,15 @@ class TimelineEntryResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clock';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Kamusal';
+    protected static string|\UnitEnum|null $navigationGroup = Nav::PORTRE;
 
     protected static ?string $modelLabel = 'zaman tüneli bölümü';
 
     protected static ?string $pluralModelLabel = 'Portre / zaman tüneli';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $navigationLabel = 'Zaman tüneli';
 
     public static function form(Schema $schema): Schema
     {

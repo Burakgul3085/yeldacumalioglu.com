@@ -36,10 +36,11 @@
 
         {{-- Kolofon: açık kitabın iki sayfası — solda ulaşın (bülten + doğrudan iletişim), sağda içindekiler --}}
         @php
-            // üst menü + alt menü tek içindekiler; iletişim en sona
-            $isContact = fn ($i) => $i->link_type === 'route' && $i->route_name === 'contact';
-            $tocItems = $headerMenu->reject($isContact)->concat($footerMenu)->concat($headerMenu->filter($isContact))->values();
-            $romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI'];
+            // üst menü + alt menü tek içindekiler; iletişim en sona, tekrar yok (panel ana sayfası da aynı listeyi kullanır)
+            $tocItems = \App\Models\MenuItem::toc();
+            // basın talepleri: iletişim formu "Basın" konusu seçili açılır
+            $pressTopic = collect(setting("contact.topics", []))->firstWhere("key", "basin");
+            $romans = \App\Models\MenuItem::ROMANS;
             $socialLinks = collect($socials)->filter(fn ($s) => ! empty($s['url']))->values();
         @endphp
         <div class="fx">
@@ -64,7 +65,7 @@
                     @endif
                 </div>
 
-                @if ($email || $phone)
+                @if ($email || $phone || $pressTopic)
                     <address class="fx-reach">
                         <p class="fx-line">{{ emphasis(__('site.footer.direct_line')) }}</p>
                         @if ($email)
@@ -77,6 +78,12 @@
                             <a class="fx-contact" href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}">
                                 <x-social-icon platform="phone" />
                                 <span><small class="label">{{ __('site.footer.call') }}</small>{{ $phone }}</span>
+                            </a>
+                        @endif
+                        @if ($pressTopic)
+                            <a class="fx-contact" href="{{ lroute('contact') }}?konu=basin#form">
+                                <x-social-icon platform="press" />
+                                <span><small class="label">{{ __('site.footer.press') }}</small>{{ tr($pressTopic['label']) }}</span>
                             </a>
                         @endif
                         @if ($address)

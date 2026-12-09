@@ -23,6 +23,9 @@
         @case('spotify')
             <circle cx="12" cy="12" r="9"/><path d="M7.5 9.6c3-.9 6.5-.6 9 .9M8 12.6c2.5-.7 5.3-.4 7.3.8M8.6 15.4c2-.5 3.9-.3 5.5.6"/>
             @break
+        @case('press')
+            <rect x="3.5" y="4.5" width="14" height="15" rx="1.5"/><path d="M17.5 8.5h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2h-13M7 8.5h7M7 12h7M7 15.5h4"/>
+            @break
         @case('mail')
             <rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.6 6.4l8.4 6.4 8.4-6.4"/>
             @break

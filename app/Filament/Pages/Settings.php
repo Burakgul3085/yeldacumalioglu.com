@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\Nav;
 use App\Models\Setting;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
@@ -13,6 +14,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Navigation\NavigationItem;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
@@ -35,15 +37,20 @@ class Settings extends Page
 {
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cog-6-tooth';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Sistem';
+    protected static string|\UnitEnum|null $navigationGroup = Nav::SITE;
 
     protected static ?string $navigationLabel = 'Site ayarları';
 
     protected static ?string $title = 'Site ayarları';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $slug = 'ayarlar';
+
+    /** Sekme adresleri (?tab=…): ilgili site bölümünün menü grubundan doğrudan açılır. */
+    public const TAB_PORTRE = 'portre::data::tab';
+
+    public const TAB_CONTACT = 'iletisim::data::tab';
 
     public const GROUPS = ['general', 'media', 'about', 'contact', 'social', 'footer', 'seo', 'appearance', 'legal'];
 
@@ -260,5 +267,36 @@ class Settings extends Page
     public static function canAccess(): bool
     {
         return (bool) auth()->user()?->hasAnyRole(['super-admin', 'editor']);
+    }
+
+    /** Belirli bir sekmeyi açan adres. */
+    public static function tabUrl(string $tab): string
+    {
+        return static::getUrl(['tab' => $tab]);
+    }
+
+    /**
+     * Ayarlar tek sayfada kalır; ama Portre ve İletişim metinleri kendi site bölümlerinin
+     * menü grubundan da açılır (kimse onları "Site ayarları" içinde aramaz).
+     */
+    public static function getNavigationItems(): array
+    {
+        $here = fn (): bool => request()->routeIs(static::getNavigationItemActiveRoutePattern());
+        $tab = fn (): ?string => request()->query('tab');
+
+        return [
+            ...array_map(
+                fn (NavigationItem $item) => $item->isActiveWhen(fn () => $here() && ! in_array($tab(), [self::TAB_PORTRE, self::TAB_CONTACT], true)),
+                parent::getNavigationItems(),
+            ),
+            NavigationItem::make('Portre metinleri')
+                ->group(Nav::PORTRE)->sort(1)->icon('heroicon-o-book-open')
+                ->url(fn () => static::tabUrl(self::TAB_PORTRE))
+                ->isActiveWhen(fn () => $here() && $tab() === self::TAB_PORTRE),
+            NavigationItem::make('İletişim bilgileri')
+                ->group(Nav::CONTACT)->sort(3)->icon('heroicon-o-envelope')
+                ->url(fn () => static::tabUrl(self::TAB_CONTACT))
+                ->isActiveWhen(fn () => $here() && $tab() === self::TAB_CONTACT),
+        ];
     }
 }

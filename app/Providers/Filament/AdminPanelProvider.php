@@ -2,9 +2,12 @@
 
 namespace App\Providers\Filament;
 
-use App\Filament\Widgets\ContentOverview;
+use App\Filament\Resources\Pages\PageResource;
+use App\Filament\Support\Nav;
 use App\Filament\Widgets\LatestMessages;
+use App\Filament\Widgets\SiteContents;
 use App\Filament\Widgets\Welcome;
+use App\Models\Page;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -65,26 +68,29 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications(false)
             ->unsavedChangesAlerts()
             ->spa()
-            ->navigationGroups([
-                NavigationGroup::make('Site'),
-                NavigationGroup::make('Yayıncılık'),
-                NavigationGroup::make('Kalemimden'),
-                NavigationGroup::make('Arşiv'),
-                NavigationGroup::make('Kamusal'),
-                NavigationGroup::make('İletişim'),
-                NavigationGroup::make('Sistem')->collapsed(),
-            ])
+            // menü sitenin içindekiler sırasını izler (bkz. Nav); sistem araçları en altta, kapalı
+            ->navigationGroups(array_map(
+                fn (string $group) => NavigationGroup::make($group)->collapsed($group === Nav::SYSTEM),
+                Nav::ORDER,
+            ))
             ->navigationItems([
                 NavigationItem::make('Siteyi görüntüle')
                     ->url(fn () => url('/'), shouldOpenInNewTab: true)
                     ->icon('heroicon-o-globe-alt')
                     ->sort(-1),
+                // ana sayfanın blokları: en sık düzenlenen sayfa tek tıkla açılır
+                NavigationItem::make('Ana sayfa')
+                    ->icon('heroicon-o-squares-2x2')
+                    ->url(fn () => ($home = Page::homePage()) ? PageResource::getUrl('edit', ['record' => $home]) : PageResource::getUrl())
+                    ->isActiveWhen(fn () => PageResource::isEditingHome())
+                    ->visible(fn () => PageResource::canAccess())
+                    ->sort(0),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([Dashboard::class])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([Welcome::class, ContentOverview::class, LatestMessages::class])
+            ->widgets([Welcome::class, SiteContents::class, LatestMessages::class])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => Blade::render('<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"><style>.fi-simple-header-heading,.fi-header-heading{font-family:"Cormorant Garamond",serif;font-weight:500;letter-spacing:-.01em;font-size:2rem}</style>'))
             // giriş / şifre sayfaları: altın noktalardan portreli sahne ve site atmosferinde form (yalnızca oturum açılmamışken)
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => auth()->check() ? '' : Blade::render("@vite(['resources/css/admin-login.css', 'resources/js/admin-login.js'])"))

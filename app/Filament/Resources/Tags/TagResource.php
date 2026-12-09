@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Tags;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
 use App\Models\Tag;
 use Filament\Actions\DeleteAction;
@@ -25,13 +26,13 @@ class TagResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-tag';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Sistem';
+    protected static string|\UnitEnum|null $navigationGroup = Nav::SYSTEM;
 
     protected static ?string $modelLabel = 'etiket';
 
     protected static ?string $pluralModelLabel = 'Türler ve etiketler';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 2;
 
     public static function form(Schema $schema): Schema
     {

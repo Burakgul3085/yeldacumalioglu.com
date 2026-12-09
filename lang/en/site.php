@@ -343,6 +343,7 @@ return [
         'direct' => 'Direct',
         'mail' => 'Email',
         'call' => 'Phone',
+        'press' => 'Press contact',
         'visit' => 'Address',
         'motto' => 'The *open* notebook of a life spent among books.',
         'seal' => 'EX LIBRIS · :name · ISTANBUL · ',

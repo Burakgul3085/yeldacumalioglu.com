@@ -11,3 +11,57 @@
 .yc-upload-light .filepond--item-panel { background: #F3EEE4; }
 .yc-upload-light .filepond--file-info,
 .yc-upload-light .filepond--file-status { color: #17130F; }
+
+/* liste sayfalarındaki yol gösterici cümle: başlığın altında sakin, okunur bir satır */
+.fi-header-subheading { max-width: 70ch; font-size: .9rem; line-height: 1.55; }
+
+/* ==========================================================================
+   Panel ana sayfası: İçindekiler — sitenin alt bilgisindeki içindekilerin panel karşılığı.
+   Krem kâğıt, altın Roma rakamları, serif başlıklar; hareket yalnızca hover'da renk/transform.
+   ========================================================================== */
+.yc-toc { --toc-gold: #A8864A; --toc-ink: #1E1813; --toc-soft: #6B6157; --toc-rule: rgba(60, 40, 20, .12); --toc-card: #FFFDF8; --toc-chip: #F6F1E7;
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+.dark .yc-toc { --toc-gold: #C9A76A; --toc-ink: #EFE9DE; --toc-soft: #A79E92; --toc-rule: rgba(255, 255, 255, .09); --toc-card: rgba(255, 255, 255, .035); --toc-chip: rgba(255, 255, 255, .05); }
+
+.yc-toc-head { display: grid; gap: .45rem; margin: .25rem 0 1.25rem; }
+.yc-toc-kicker { font-size: .68rem; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: var(--toc-gold); }
+.yc-toc-title { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; font-size: clamp(1.45rem, 2.2vw, 1.9rem); line-height: 1.15; color: var(--toc-ink); letter-spacing: -.01em; }
+.yc-toc-title em { font-style: italic; color: var(--toc-gold); }
+.yc-toc-lede { max-width: 62ch; font-size: .875rem; line-height: 1.55; color: var(--toc-soft); }
+
+.yc-toc-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; list-style: none; margin: 0; padding: 0; }
+/* son satır eksik kalırsa son kart satırı doldurur: kart sayısı menüyle değişse de boşluk kalmaz */
+@media (min-width: 768px) and (max-width: 1279px) {
+    .yc-toc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .yc-toc-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (min-width: 1280px) {
+    .yc-toc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .yc-toc-card:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+    .yc-toc-card:last-child:nth-child(3n + 2) { grid-column: span 2; }
+}
+
+.yc-toc-card { display: flex; flex-direction: column; gap: .8rem; padding: 1.15rem 1.2rem 1.2rem; border-radius: .9rem; background: var(--toc-card);
+    border: 1px solid var(--toc-rule); box-shadow: 0 1px 2px rgba(40, 25, 10, .04); transition: border-color .3s ease, box-shadow .3s ease; }
+.yc-toc-card:hover { border-color: color-mix(in srgb, var(--toc-gold) 45%, transparent); box-shadow: 0 10px 28px -18px rgba(60, 40, 15, .45); }
+.dark .yc-toc-card:hover { box-shadow: 0 10px 28px -18px rgba(0, 0, 0, .8); }
+
+.yc-toc-top { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto; align-items: start; gap: .6rem; padding-bottom: .75rem; border-bottom: 1px solid var(--toc-rule); }
+.yc-toc-num { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 1.15rem; line-height: 1.6; color: var(--toc-gold); }
+.yc-toc-name { min-width: 0; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; font-size: 1.45rem; line-height: 1.15; color: var(--toc-ink); }
+.yc-toc-meta { grid-column: 2 / -1; margin-top: -.45rem; display: flex; flex-wrap: wrap; column-gap: .45rem; font-size: .75rem; color: var(--toc-soft); }
+.yc-toc-meta > span { white-space: nowrap; }
+.yc-toc-meta > span + span::before { content: "·"; margin-right: .45rem; }
+.yc-toc-site { display: inline-flex; align-items: center; gap: .3rem; margin-top: .3rem; font-size: .75rem; font-weight: 500; color: var(--toc-soft); white-space: nowrap; transition: color .2s ease; }
+.yc-toc-site:hover, .yc-toc-site:focus-visible { color: var(--toc-gold); }
+
+.yc-toc-hint { flex: 1 1 auto; font-size: .84rem; line-height: 1.55; color: var(--toc-soft); }
+
+.yc-toc-links { display: flex; flex-wrap: wrap; gap: .45rem; list-style: none; margin: 0; padding: 0; }
+.yc-toc-link { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .75rem; border-radius: 999px; background: var(--toc-chip); border: 1px solid var(--toc-rule);
+    font-size: .8rem; font-weight: 500; color: var(--toc-ink); transition: border-color .2s ease, color .2s ease, transform .2s ease; }
+.yc-toc-link:hover, .yc-toc-link:focus-visible { border-color: var(--toc-gold); color: var(--toc-gold); transform: translateY(-1px); }
+.yc-toc-link:focus-visible, .yc-toc-site:focus-visible { outline: 2px solid var(--toc-gold); outline-offset: 2px; }
+.yc-toc-ico { width: 1rem; height: 1rem; flex: none; }
+.yc-toc-badge { padding: .05rem .45rem; border-radius: 999px; background: #6E1A1F; color: #fff; font-size: .68rem; font-weight: 600; }
+.dark .yc-toc-badge { background: #A8343B; }

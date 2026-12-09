@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Imprints;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
 use App\Models\Imprint;
 use Filament\Actions\DeleteAction;
@@ -34,7 +35,7 @@ class ImprintResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-building-library';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Yayıncılık';
+    protected static string|\UnitEnum|null $navigationGroup = Nav::IMPRINTS;
 
     protected static ?string $modelLabel = 'yayınevi';
 

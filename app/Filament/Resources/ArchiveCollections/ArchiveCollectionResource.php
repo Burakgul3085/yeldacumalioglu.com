@@ -4,6 +4,7 @@ namespace App\Filament\Resources\ArchiveCollections;
 
 use App\Filament\Resources\ArchiveCollections\RelationManagers\ItemsRelationManager;
 use App\Filament\Support\Localized;
+use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
 use App\Models\ArchiveCollection;
 use Filament\Actions\Action;
@@ -31,7 +32,7 @@ class ArchiveCollectionResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-photo';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Arşiv';
+    protected static string|\UnitEnum|null $navigationGroup = Nav::ARCHIVE;
 
     protected static ?string $navigationLabel = 'Albümler';
 

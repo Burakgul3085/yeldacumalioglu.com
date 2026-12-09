@@ -17,7 +17,11 @@ class ContactController extends Controller
     {
         $this->seo->set(__('site.contact'), tr(setting('contact.intro')));
 
-        return view('pages.contact', ['topics' => collect(setting('contact.topics', []))]);
+        $topics = collect(setting('contact.topics', []));
+        // ?konu=basin gibi bir bağlantıyla gelindiyse o konu seçili açılır
+        $preset = $topics->firstWhere('key', request()->query('konu'))['key'] ?? null;
+
+        return view('pages.contact', ['topics' => $topics, 'presetTopic' => $preset]);
     }
 
     public function send(Request $request)

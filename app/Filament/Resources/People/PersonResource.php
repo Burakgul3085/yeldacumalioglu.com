@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\People;
 
+use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
 use App\Models\Person;
 use Filament\Actions\DeleteAction;
@@ -22,7 +23,7 @@ class PersonResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Yayıncılık';
+    protected static string|\UnitEnum|null $navigationGroup = Nav::IMPRINTS;
 
     protected static ?string $modelLabel = 'kişi';
 

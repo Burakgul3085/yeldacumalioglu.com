@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Events;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
 use App\Models\Event;
 use Filament\Actions\DeleteAction;
@@ -30,13 +31,13 @@ class EventResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Kamusal';
+    protected static string|\UnitEnum|null $navigationGroup = Nav::EVENTS;
 
     protected static ?string $modelLabel = 'etkinlik';
 
     protected static ?string $pluralModelLabel = 'Etkinlikler';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 1;
 
     public static function form(Schema $schema): Schema
     {

@@ -138,7 +138,7 @@
                                 <legend class="label">{{ __('site.form.topic') }}</legend>
                                 <div>
                                     @foreach ($topics as $t)
-                                        <label><input type="radio" name="topic" value="{{ $t['key'] }}" @checked(old('topic', $topics->first()['key']) === $t['key'])><span>{{ tr($t['label']) }}</span></label>
+                                        <label><input type="radio" name="topic" value="{{ $t['key'] }}" @checked(old('topic', $presetTopic ?? $topics->first()['key']) === $t['key'])><span>{{ tr($t['label']) }}</span></label>
                                     @endforeach
                                 </div>
                             </fieldset>

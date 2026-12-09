@@ -344,6 +344,7 @@ return [
         'direct' => 'Doğrudan',
         'mail' => 'E-posta',
         'call' => 'Telefon',
+        'press' => 'Basın iletişimi',
         'visit' => 'Adres',
         'motto' => 'Kitaplarla geçen bir ömrün *açık* defteri.',
         'seal' => ':name KİTAPLIĞINDAN · İSTANBUL · ',

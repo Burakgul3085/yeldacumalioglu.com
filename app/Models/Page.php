@@ -45,4 +45,10 @@ class Page extends Model
     {
         return static::query()->where('template', 'home')->published()->orderBy('sort')->first();
     }
+
+    /** Panel için ana sayfa kaydı (yayında olmasa da); istek başına bir kez sorgulanır. */
+    public static function homePage(): ?self
+    {
+        return once(fn () => static::query()->where('template', 'home')->orderByDesc('is_published')->orderBy('sort')->first());
+    }
 }

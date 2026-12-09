@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users;
 
+use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
 use App\Models\User;
 use Filament\Actions\DeleteAction;
@@ -28,13 +29,13 @@ class UserResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-users';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Sistem';
+    protected static string|\UnitEnum|null $navigationGroup = Nav::SYSTEM;
 
     protected static ?string $modelLabel = 'kullanıcı';
 
     protected static ?string $pluralModelLabel = 'Kullanıcılar';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 1;
 
     public static function canAccess(): bool
     {
