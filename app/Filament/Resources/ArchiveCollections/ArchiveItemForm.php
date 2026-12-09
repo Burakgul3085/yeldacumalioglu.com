@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ArchiveCollections;
 use App\Filament\Support\Localized;
 use App\Models\ArchiveItem;
 use App\Models\Tag;
+use App\Support\Uploads;
 use Closure;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -25,7 +26,10 @@ class ArchiveItemForm
         return [
             SpatieMediaLibraryFileUpload::make('files')->label('Dosya')->collection('files')
                 ->multiple()->reorderable()->openable()->downloadable()->previewable()
-                ->visibility('private')->maxSize(204800)
+                ->visibility('private')
+                // tür bazlı sınır: fotoğraf 30, PDF/ses 100, video 150 MB
+                ->acceptedFileTypes(Uploads::ARCHIVE_TYPES)->maxSize(Uploads::MAX_KB)->rule(Uploads::perTypeRule())
+                ->hint(Uploads::archiveHint())
                 ->helperText('Fotoğraf, PDF, ses ya da video. Bir kayda birden fazla dosya eklenebilir (ör. mektubun iki yüzü); ilk dosya galeride görünür.'),
 
             Localized::tabs(fn (string $l, bool $d) => [

@@ -23,3 +23,18 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Panel yükleme sınırları: Apache'nin PHP modülüyle çalışan sunucular için
+# (PHP-FPM kullanan sunucularda aynı ayarları public/.user.ini verir)
+<IfModule mod_php.c>
+    php_value upload_max_filesize 160M
+    php_value post_max_size 170M
+    php_value max_input_time 300
+    php_value max_execution_time 300
+    php_value memory_limit 512M
+</IfModule>
+
+# ayar dosyası dışarıdan okunamasın
+<Files ".user.ini">
+    Require all denied
+</Files>

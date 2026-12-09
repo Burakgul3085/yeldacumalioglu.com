@@ -99,7 +99,7 @@ class PageBlocks
                     FileUpload::make('image')->label('Fotoğraf')->required()
                         ->image()->imageEditor()->imageEditorAspectRatioOptions([null, '4:5', '3:4', '2:3', '1:1'])
                         ->imageResizeMode('contain')->imageResizeTargetWidth('2400')->imageResizeTargetHeight('2400')->imageResizeUpscale(false)
-                        ->maxSize(20480)->disk('public')->directory('pages'),
+                        ->disk('public')->directory('pages'),
                     Grid::make(3)->schema([
                         TextInput::make('caption.tr')->label('Açıklama (TR)')->placeholder('Destek Yayınları ofisi, İstanbul')->maxLength(70),
                         TextInput::make('caption.en')->label('Açıklama (EN)')->placeholder('Destek Publishing, Istanbul')->maxLength(70),

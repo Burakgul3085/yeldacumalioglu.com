@@ -6,6 +6,7 @@ use App\Filament\Resources\ArchiveCollections\ArchiveItemForm;
 use App\Models\ArchiveCollection;
 use App\Models\ArchiveItem;
 use App\Services\ArchiveImporter;
+use App\Support\Uploads;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -80,12 +81,26 @@ class ItemsRelationManager extends RelationManager
                     ->modalSubmitActionLabel('Albüme ekle')
                     ->schema([
                         FileUpload::make('files')->hiddenLabel()->multiple()->disk('local')->directory('bulk-upload')
-                            ->maxSize(204800)->maxFiles(200)->panelLayout('grid')->required()
-                            ->acceptedFileTypes(['image/*', 'application/pdf', 'video/*', 'audio/*']),
+                            ->maxFiles(200)->panelLayout('grid')->required()
+                            // tür bazlı sınır: fotoğraf 30, PDF/ses 100, video 150 MB
+                            ->acceptedFileTypes(Uploads::ARCHIVE_TYPES)->maxSize(Uploads::MAX_KB)->rule(Uploads::perTypeRule())
+                            // özgün dosya adları korunur (indirilen PDF "a8Fk2….pdf" değil "mektup.pdf" olur)
+                            ->storeFileNamesIn('names')
+                            ->hint(null)
+                            ->helperText(Uploads::archiveHint().' · tek seferde en fazla 200 dosya'),
                     ])
                     ->action(function (array $data) {
-                        $count = app(ArchiveImporter::class)->importUploaded($data['files'], $this->album());
-                        Notification::make()->title("{$count} kayıt albüme eklendi")->success()->send();
+                        $result = app(ArchiveImporter::class)->importUploaded($data['files'], $this->album(), $data['names'] ?? []);
+                        $count = $result['count'];
+                        if ($result['failed'] === []) {
+                            Notification::make()->title("{$count} kayıt albüme eklendi")->success()->send();
+
+                            return;
+                        }
+                        // bir dosyanın hatası diğerlerini durdurmaz; eklenemeyenler adıyla bildirilir
+                        Notification::make()->title("{$count} kayıt eklendi, ".count($result['failed']).' dosya eklenemedi')
+                            ->body('Eklenemeyen: '.implode(', ', $result['failed']).'. Dosya bozuk olabilir; yeniden kaydedip tekrar deneyin.')
+                            ->warning()->persistent()->send();
                     }),
                 CreateAction::make()->label('Tek kayıt ekle')->color('gray')->icon('heroicon-o-plus')
                     ->modalHeading('Albüme kayıt ekle')

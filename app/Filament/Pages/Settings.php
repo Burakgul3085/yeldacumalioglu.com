@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Filament\Support\Localized;
 use App\Filament\Support\Nav;
 use App\Models\Setting;
+use App\Support\Uploads;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
@@ -28,6 +29,8 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
  * Site ayarları: ad, görseller, iletişim, sosyal medya, SEO, görünüm, yasal metinler.
@@ -105,7 +108,7 @@ class Settings extends Page
                     Grid::make(3)->schema([
                         FileUpload::make('media.portrait')->label('Ana portre')->image()->imageEditor()->disk('public')->directory('site'),
                         FileUpload::make('media.signature')->label('İmza (şeffaf PNG / SVG)')->disk('public')->directory('site')
-                            ->acceptedFileTypes(['image/png', 'image/svg+xml', 'image/webp']),
+                            ->acceptedFileTypes(['image/png', 'image/svg+xml', 'image/webp'])->hint('PNG, SVG, WEBP · en fazla '.Uploads::mb(Uploads::IMAGE_KB)),
                         FileUpload::make('media.favicon')->label('Site ikonu (512×512)')->image()->disk('public')->directory('site'),
                         FileUpload::make('media.og_image')->label('Varsayılan paylaşım görseli (1200×630)')->image()->disk('public')->directory('site'),
                     ]),
@@ -145,7 +148,12 @@ class Settings extends Page
                                 ->schema([
                                     TextInput::make('title.tr')->label('Dosya adı')->required(),
                                     TextInput::make('title.en')->label('İngilizcesi'),
-                                    FileUpload::make('file')->label('Dosya')->disk('public')->directory('presskit')->required()->preserveFilenames(),
+                                    FileUpload::make('file')->label('Dosya')->disk('public')->directory('presskit')->required()
+                                        // herkese açık klasöre yalnızca belge/görsel; tür bazlı sınır
+                                        ->acceptedFileTypes(Uploads::PRESSKIT_TYPES)->maxSize(Uploads::DOCUMENT_KB)->rule(Uploads::perTypeRule())
+                                        ->hint(Uploads::presskitHint())
+                                        // okunur ad korunur, aynı adlı iki dosya birbirinin üzerine yazmaz
+                                        ->getUploadedFileNameForStorageUsing(fn (TemporaryUploadedFile $file) => (Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'dosya').'-'.Str::lower(Str::random(5)).'.'.$file->guessExtension()),
                                 ])->columns(3)->defaultItems(0)->addActionLabel('Dosya ekle'),
                         ]),
                 ]),

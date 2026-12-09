@@ -65,7 +65,7 @@ class TimelineEntryResource extends Resource
             Section::make('Ana fotoğraf')->description('Kırpılmadan, kendi oranında gösterilir. Dikey ya da yatay olabilir.')->schema([
                 Grid::make(3)->schema([
                     SpatieMediaLibraryFileUpload::make('image')->label('Fotoğraf')->collection('image')->image()->imageEditor()
-                        ->maxSize(20480)->columnSpan(1),
+                        ->columnSpan(1),
                     Grid::make(1)->schema([
                         Localized::tabs(fn (string $l) => [
                             TextInput::make("image_caption.{$l}")->label('Fotoğraf açıklaması')->placeholder('Dışişleri yıllarından bir hatıra')->maxLength(120),
@@ -85,7 +85,7 @@ class TimelineEntryResource extends Resource
                 ->collapsible()->schema([
                     Repeater::make('gallery')->hiddenLabel()->schema([
                         FileUpload::make('image')->label('Fotoğraf')->image()->imageEditor()->required()
-                            ->disk('public')->directory('story')->maxSize(20480)->imageResizeMode('contain')
+                            ->disk('public')->directory('story')->imageResizeMode('contain')
                             ->imageResizeTargetWidth('2400')->imageResizeTargetHeight('2400')->imageResizeUpscale(false),
                         TextInput::make('caption.tr')->label('Açıklama (TR)')->maxLength(120),
                         TextInput::make('caption.en')->label('Açıklama (EN)')->maxLength(120),

@@ -18,6 +18,10 @@ return [
         'array' => ':attribute en fazla :max öğe içerebilir.',
     ],
     'mimes' => ':attribute şu türlerden biri olmalıdır: :values.',
+    'mimetypes' => ':attribute şu türlerden biri olmalıdır: :values.',
+    'extensions' => ':attribute şu uzantılardan biri olmalıdır: :values.',
+    'uploaded' => 'Dosya yüklenemedi. Bağlantınızı kontrol edip dosyanın üzerindeki yenile simgesine tıklayarak tekrar deneyin.',
+    'array' => ':attribute bir liste olmalıdır.',
     'min' => [
         'numeric' => ':attribute en az :min olmalıdır.',
         'file' => ':attribute en az :min kilobayt olmalıdır.',
