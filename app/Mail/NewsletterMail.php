@@ -9,6 +9,7 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Headers;
+use Illuminate\Support\Str;
 
 /** Bülten e-postası: her aboneye kendi "abonelikten ayrıl" bağlantısıyla */
 class NewsletterMail extends Mailable
@@ -30,8 +31,15 @@ class NewsletterMail extends Mailable
 
     public function content(): Content
     {
+        $html = static::emailHtml((string) $this->newsletter->body);
+        $locale = $this->subscriber?->locale ?: 'tr';
+
         return new Content(markdown: 'mail.newsletter', with: [
-            'html' => static::emailHtml((string) $this->newsletter->body),
+            'title' => $this->newsletter->subject,
+            'date' => ($this->newsletter->sent_at ?? now())->locale($locale)->translatedFormat('F Y'),
+            'preheader' => Str::limit(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html)))), 130),
+            'html' => $html,
+            'web' => $locale === 'en' ? url('/en') : url('/'),
             'site' => MailSettings::fromName(),
             'unsubscribe' => $this->unsubscribeUrl(),
         ]);

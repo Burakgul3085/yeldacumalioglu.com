@@ -1,0 +1,10 @@
+{
+    "Reset your password": "Panel şifrenizi sıfırlayın",
+    "Reset Password Notification": "Panel şifrenizi sıfırlayın",
+    "You are receiving this email because we received a password reset request for your account.": "Hesabınız için bir şifre sıfırlama isteği aldık. Yeni şifrenizi belirlemek için aşağıdaki düğmeye basın.",
+    "Reset Password": "Şifremi sıfırla",
+    "This password reset link will expire in :count minutes.": "Bu bağlantı :count dakika geçerlidir.",
+    "If you did not request a password reset, no further action is required.": "Bu isteği siz yapmadıysanız bir şey yapmanıza gerek yok; şifreniz değişmez.",
+    "Hello!": "Merhaba,",
+    "Regards,": "Saygılarımızla,"
+}

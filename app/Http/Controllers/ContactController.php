@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\ConfirmSubscription;
 use App\Mail\ContactReceived;
 use App\Mail\NewContactMessage;
+use App\Mail\WelcomeSubscriber;
 use App\Models\Message;
 use App\Models\Subscriber;
 use App\Support\MailSettings;
@@ -127,8 +128,14 @@ class ContactController extends Controller
         if (! $sub || $sub->unsubscribed_at) {
             return view('pages.message', ['title' => __('site.confirm_invalid_title'), 'text' => __('site.confirm_invalid_text')]);
         }
-        $sub->confirmed_at ??= now();
-        $sub->save();
+        // ilk onayda "hoş geldiniz" e-postası (bağlantı tekrar açılırsa yeniden gitmez)
+        if (! $sub->confirmed_at) {
+            $sub->confirmed_at = now();
+            $sub->save();
+            if (MailSettings::isConfigured()) {
+                defer(fn () => rescue(fn () => Mail::to($sub->email)->send(new WelcomeSubscriber($sub)), report: true));
+            }
+        }
 
         return view('pages.message', ['title' => __('site.confirmed_title'), 'text' => __('site.confirmed_text')]);
     }

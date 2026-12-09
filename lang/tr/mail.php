@@ -1,28 +1,60 @@
 <?php
 
-// Ziyaretçilere giden e-postalar (iletişim, bülten). Panel içi e-postalar yalnızca Türkçedir.
+// Ziyaretçilere giden e-postalar (iletişim, bülten) ve ortak şablon metinleri.
 return [
+    'common' => [
+        'hello' => 'Merhaba,',
+        'regards' => 'Saygılarımızla,',
+        'button_trouble' => '":action" düğmesi çalışmazsa şu adresi tarayıcınıza yapıştırın:',
+    ],
     'contact_received' => [
-        'subject' => 'Mesajınız bize ulaştı',
+        'subject' => 'Mektubunuz bize ulaştı',
+        'eyebrow' => 'Mektubunuz ulaştı',
+        'title' => 'Mektubunuz *yola* çıktı.',
+        'preheader' => 'Mesajınızı aldık; en kısa sürede size dönüş yapacağız.',
         'greeting' => 'Sayın :name,',
-        'line' => ':date tarihinde gönderdiğiniz mesaj bize ulaştı. En kısa sürede size dönüş yapacağız.',
-        'topic' => 'Konu: :topic',
+        'line' => 'İletişim formundan gönderdiğiniz mesaj bize ulaştı. Okuyup en kısa sürede size dönüş yapacağız.',
+        'topic' => 'Konu',
+        'date' => 'Tarih',
+        'ref' => 'Kayıt no',
+        'browse' => 'Bu arada sitemizde gezinebilirsiniz:',
         'note' => 'Bu e-posta, sitemizdeki iletişim formunu doldurduğunuz için otomatik olarak gönderildi. Formu siz doldurmadıysanız bu e-postayı dikkate almayın.',
         'signoff' => 'Saygılarımızla,',
     ],
     'reply' => [
-        'original' => ':date tarihli mesajınız:',
+        'eyebrow' => 'Mektubunuza yanıt',
+        'original' => ':date tarihli mesajınız',
         'note' => 'Bu e-postayı yanıtlayarak bize doğrudan yazabilirsiniz.',
     ],
     'confirm' => [
         'subject' => 'Bülten aboneliğinizi onaylayın',
+        'eyebrow' => 'Bülten',
+        'title' => 'Bir adım *kaldı*.',
+        'preheader' => 'Aboneliğinizi başlatmak için e-posta adresinizi onaylayın.',
         'greeting' => 'Merhaba,',
         'line' => ':site bültenine abone olmak için e-posta adresinizi onaylamanız yeterli.',
         'button' => 'Aboneliğimi onayla',
         'note' => 'Bu isteği siz yapmadıysanız hiçbir şey yapmanıza gerek yok; onaylanmadıkça size bülten gönderilmez.',
     ],
+    'welcome' => [
+        'subject' => 'Bültene hoş geldiniz',
+        'eyebrow' => 'Bülten',
+        'title' => 'Aramıza *hoş* geldiniz.',
+        'preheader' => 'Aboneliğiniz başladı. Yeni sayfalardan ilk siz haberdar olacaksınız.',
+        'line' => 'Aboneliğiniz onaylandı. Yeni yazılar, kitaplar, etkinlikler ve arşivden sayfalar yayımlandıkça size haber vereceğiz.',
+        'promise' => 'Seyrek yazarız ve yalnızca paylaşmaya değer olduğunda.',
+        'explore' => 'Başlamak için birkaç sayfa:',
+        'writings' => 'Kalemimden',
+        'writings_text' => 'Yazılar ve denemeler',
+        'archive' => 'Arşiv',
+        'archive_text' => 'Fotoğraflarla geçen yıllar',
+        'events' => 'Etkinlikler',
+        'events_text' => 'Söyleşi ve imza günleri',
+    ],
     'newsletter' => [
+        'eyebrow' => 'Bülten',
         'footer' => 'Bu e-postayı :site bültenine abone olduğunuz için aldınız.',
         'unsubscribe' => 'Abonelikten ayrılın',
+        'web' => 'Siteyi ziyaret edin',
     ],
 ];

@@ -10,13 +10,17 @@ use App\Mail\ContactReceived;
 use App\Mail\MessageReplyMail;
 use App\Mail\NewContactMessage;
 use App\Mail\NewsletterMail;
+use App\Mail\WelcomeSubscriber;
 use App\Models\Message;
 use App\Models\Newsletter;
+use App\Models\Setting;
 use App\Models\Subscriber;
 use App\Models\User;
+use App\Notifications\LoginCode;
 use App\Support\MailSettings;
 use App\Support\NewsletterSender;
 use Database\Seeders\RoleSeeder;
+use Filament\Auth\Notifications\ResetPassword;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -244,6 +248,64 @@ class MailingTest extends TestCase
 
         Livewire::test(ManageMessages::class)->mountTableAction('view', $msg)
             ->assertMountedActionModalSee(['Gönderilen yanıtlar', 'Teşekkürler', 'Gmail şifresi yanlış']);
+    }
+
+    public function test_confirming_sends_a_single_welcome_email(): void
+    {
+        $this->mailReady();
+        $sub = $this->sub('okur@example.test', 'pending', 'en');
+
+        $this->get(lroute('newsletter.confirm', ['token' => $sub->token]))->assertOk();
+        $this->get(lroute('newsletter.confirm', ['token' => $sub->token]))->assertOk();
+
+        Mail::assertSent(WelcomeSubscriber::class, 1);
+        Mail::assertSent(WelcomeSubscriber::class, fn ($m) => $m->hasTo('okur@example.test') && $m->locale === 'en');
+    }
+
+    public function test_every_email_shares_the_branded_layout_with_socials_and_contact(): void
+    {
+        Setting::put('social', ['accounts' => [
+            ['platform' => 'instagram', 'label' => 'Instagram', 'url' => 'https://instagram.com/ornek'],
+            ['platform' => 'youtube', 'label' => 'YouTube', 'url' => 'https://youtube.com/@ornek'],
+        ]]);
+        Setting::put('contact', ['phone' => '+90 212 000 00 00', 'email' => 'iletisim@example.test', 'address' => ['tr' => 'Harbiye, İstanbul']]);
+
+        $msg = Message::create(['name' => 'Ayşe', 'email' => 'ayse@example.test', 'body' => 'Merhaba', 'locale' => 'tr']);
+        $sub = $this->sub('a@example.test');
+        $user = new User(['name' => 'Yelda', 'email' => 'y@example.test']);
+
+        $mails = [
+            (new LoginCode('123456', 10))->toMail($user)->render(),
+            (new ConfirmSubscription($sub))->render(),
+            (new WelcomeSubscriber($sub))->render(),
+            (new ContactReceived($msg))->render(),
+            (new MessageReplyMail($msg->replies()->create(['subject' => 'Yanıt', 'body' => 'Teşekkürler'])))->render(),
+            (new NewsletterMail(Newsletter::create(['subject' => 'Bülten', 'body' => '<p>x</p>']), $sub))->render(),
+            (new NewContactMessage($msg))->render(),
+        ];
+
+        foreach ($mails as $html) {
+            $this->assertStringContainsString('images/mail/social-instagram.png', $html);
+            $this->assertStringContainsString('https://youtube.com/@ornek', $html);
+            $this->assertStringContainsString('tel:+902120000000', $html);
+            $this->assertStringContainsString('mailto:iletisim@example.test', $html);
+            $this->assertStringContainsString('Harbiye, İstanbul', $html);
+            $this->assertStringContainsString('images/mail/monogram-YC-light.png', $html);
+        }
+        $this->assertStringContainsString('123456', $mails[0]);
+        foreach (['social-instagram', 'social-youtube', 'icon-phone', 'icon-mail', 'icon-pin', 'icon-web', 'monogram-YC-light', 'ornament'] as $img) {
+            $this->assertFileExists(public_path("images/mail/{$img}.png"));
+        }
+    }
+
+    public function test_password_reset_email_is_turkish(): void
+    {
+        $n = new ResetPassword('tok');
+        $n->url = url('/yonetim/password-reset/reset?token=tok');
+        $html = $n->toMail(new User(['name' => 'Yelda', 'email' => 'y@example.test']))->render();
+
+        $this->assertStringContainsString('Şifremi sıfırla', $html);
+        $this->assertStringNotContainsString('Reset Password', $html);
     }
 
     public function test_newsletter_html_uses_absolute_urls(): void

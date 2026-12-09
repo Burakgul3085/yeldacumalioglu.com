@@ -1,13 +1,15 @@
+{{--
+    Tüm e-postaların ortak iskeleti (bkz. layout.blade.php).
+    Yuvalar: preheader (gelen kutusu önizlemesi), subcopy (kartın altındaki küçük not),
+    footer (en alttaki özel not, ör. abonelikten ayrılma).
+--}}
 <x-mail::layout>
-{{-- Header --}}
-<x-slot:header>
-<x-mail::header :url="config('app.url')" />
-</x-slot:header>
+@isset($preheader)
+<x-slot:preheader>{{ $preheader }}</x-slot:preheader>
+@endisset
 
-{{-- Body --}}
 {!! $slot !!}
 
-{{-- Subcopy --}}
 @isset($subcopy)
 <x-slot:subcopy>
 <x-mail::subcopy>
@@ -16,14 +18,7 @@
 </x-slot:subcopy>
 @endisset
 
-{{-- Footer --}}
-<x-slot:footer>
-<x-mail::footer>
 @isset($footer)
-{!! $footer !!}
-@else
-© {{ date('Y') }} {{ setting('general.site_name') ?: config('app.name') }}
+<x-slot:footer>{!! $footer !!}</x-slot:footer>
 @endisset
-</x-mail::footer>
-</x-slot:footer>
 </x-mail::layout>
