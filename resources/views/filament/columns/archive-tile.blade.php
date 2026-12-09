@@ -9,9 +9,11 @@
     };
     $isCover = isset($coverId) && $coverId === $record->id;
 @endphp
-<div style="position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#f1ece2;display:grid;place-items:center;margin-bottom:4px">
+<div style="position:relative;width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#f1ece2;display:grid;place-items:center;margin-bottom:4px">
     @if ($src)
-        <img src="{{ $src }}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">
+        {{-- fotoğraf kırpılmadan tamamı görünür; kalan boşluğu aynı fotoğrafın bulanık, soluk hâli doldurur --}}
+        <img src="{{ $src }}" alt="" aria-hidden="true" loading="lazy" style="position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);object-fit:cover;filter:blur(14px) saturate(.9);opacity:.55">
+        <img src="{{ $src }}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
     @else
         <x-filament::icon :icon="$icon" style="width:34px;height:34px;color:#a8864a" />
     @endif
