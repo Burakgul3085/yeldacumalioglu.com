@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\MailSettings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 
@@ -26,3 +27,21 @@ Schedule::call(function () {
 
 // Eski işlem günlüğü kayıtları (1 yıldan eski) temizlenir.
 Schedule::command('activitylog:clean --days=365')->weekly();
+
+// Acil durum: e-posta gönderilemez olursa panel girişindeki e-posta kodu sunucudan kapatılır / yeniden açılır.
+//   php artisan panel:giris-kodu kapat   ·   php artisan panel:giris-kodu ac   ·   php artisan panel:giris-kodu durum
+Artisan::command('panel:giris-kodu {islem=durum : ac, kapat ya da durum}', function (string $islem) {
+    $islem = strtolower($islem);
+    if (in_array($islem, ['ac', 'aç', 'kapat'], true)) {
+        MailSettings::setLoginCodeDisabled($islem === 'kapat');
+    } elseif ($islem !== 'durum') {
+        $this->error('Kullanım: php artisan panel:giris-kodu ac|kapat|durum');
+
+        return 1;
+    }
+    $this->line('Site e-postası: '.(MailSettings::address() ?? 'ayarlanmadı')
+        .(MailSettings::isVerified() ? ' (doğrulandı)' : ' (doğrulanmadı)'));
+    $this->info('Panel girişinde e-posta kodu: '.(MailSettings::loginCodeEnabled() ? 'AÇIK' : 'KAPALI'));
+
+    return 0;
+})->purpose('Panel girişindeki e-posta doğrulama kodunu aç / kapat');

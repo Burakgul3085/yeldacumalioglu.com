@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Listeners\ProcessArchiveMedia;
 use App\Models\Imprint;
 use App\Models\MenuItem;
+use App\Support\MailSettings;
 use App\Support\Seo;
 use App\Support\Uploads;
 use Filament\Forms\Components\FileUpload;
@@ -50,6 +51,11 @@ class AppServiceProvider extends ServiceProvider
         // büyük fotoğrafın (30 MB, 50+ megapiksel) küçük boyları üretilirken GD tüm görseli
         // belleğe açar; 256 MB sınırında yükleme yarıda kalıyordu
         Event::listen(ConversionWillStartEvent::class, fn () => Uploads::raiseMemoryLimit());
+
+        // Site e-postası (Gmail) panelden ayarlanır: posta ilk kullanıldığında ve her kuyruk işinden önce
+        // kayıtlı ayarlar uygulanır (şifre değişince uzun süre çalışan kuyruk işçisi de yenisini kullanır).
+        $this->app->afterResolving('mail.manager', fn () => MailSettings::apply());
+        Event::listen(\Illuminate\Queue\Events\JobProcessing::class, fn () => MailSettings::apply());
 
         RateLimiter::for('contact', fn (Request $request) => Limit::perMinute(4)->by($request->ip()));
 

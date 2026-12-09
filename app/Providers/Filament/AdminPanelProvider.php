@@ -38,7 +38,9 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('yonetim')
-            ->login()
+            ->login(\App\Filament\Auth\Login::class)
+            // girişte e-postaya 6 haneli kod (site e-postası ayarlanıp denendiyse); kod girilen tarayıcı 30 gün hatırlanır
+            ->multiFactorAuthentication([\App\Filament\Auth\LoginCodeAuthentication::make()])
             ->passwordReset()
             ->profile(isSimple: false)
             ->brandName('Yelda Cumalıoğlu')

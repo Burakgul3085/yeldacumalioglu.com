@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\NewContactMessage;
 use App\Models\Message;
 use App\Models\Subscriber;
+use App\Support\MailSettings;
 use App\Support\Seo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -57,7 +58,7 @@ class ContactController extends Controller
             'consent_at' => now(),
         ]);
 
-        $to = ($topic['email'] ?? null) ?: setting('contact.notify_email');
+        $to = ($topic['email'] ?? null) ?: setting('contact.notify_email') ?: MailSettings::address();
         if ($to) {
             // e-posta yanıt gönderildikten sonra yollanır: posta sunucusu yavaşsa ziyaretçi beklemez
             \Illuminate\Support\defer(fn () => rescue(fn () => Mail::to($to)->send(new NewContactMessage($message)), report: true));
