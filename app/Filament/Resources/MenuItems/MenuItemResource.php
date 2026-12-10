@@ -42,6 +42,22 @@ class MenuItemResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
+    /** Menüye bağlanabilecek ek sayfalar (ana sayfa hariç: ona "Site bölümü › Ana sayfa" ile bağlanılır). */
+    protected static function extraPages()
+    {
+        return Page::query()->where('template', '!=', 'home')->orderBy('sort')->get();
+    }
+
+    /** @return array<string, string> */
+    public static function linkTypes(?MenuItem $record = null): array
+    {
+        return array_filter([
+            'route' => 'Site bölümü',
+            'page' => static::extraPages()->isNotEmpty() || $record?->link_type === 'page' ? 'Ek sayfa' : null,
+            'url' => 'Dış adres',
+        ]);
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -51,10 +67,12 @@ class MenuItemResource extends Resource
                     ->helperText('Üst menü sayfanın başında görünür. Alt menü bağlantıları alt bilgideki İçindekiler’e eklenir; listede zaten olan bir sayfaya giden bağlantı tekrar gösterilmez.'),
                 Select::make('parent_id')->label('Üst öğe')->relationship('parent', 'id', fn ($query) => $query->whereNull('parent_id'))
                     ->getOptionLabelFromRecordUsing(fn (MenuItem $r) => $r->t('label')),
-                Select::make('link_type')->label('Bağlantı türü')->options(['route' => 'Site bölümü', 'page' => 'Oluşturulan sayfa', 'url' => 'Dış adres'])->default('route')->live()->required(),
+                // "Ek sayfa" seçeneği yalnızca en az bir ek sayfa varken (ya da bu kayıt zaten bir sayfaya bağlıyken) çıkar
+                Select::make('link_type')->label('Bağlantı türü')->default('route')->live()->required()
+                    ->options(fn (?MenuItem $record) => static::linkTypes($record)),
             ]),
             Select::make('route_name')->label('Site bölümü')->options(MenuItem::ROUTES)->visible(fn (Get $get) => $get('link_type') === 'route'),
-            Select::make('page_id')->label('Sayfa')->options(fn () => Page::query()->get()->mapWithKeys(fn ($p) => [$p->id => $p->t('title')]))->visible(fn (Get $get) => $get('link_type') === 'page'),
+            Select::make('page_id')->label('Sayfa')->options(fn () => static::extraPages()->mapWithKeys(fn ($p) => [$p->id => $p->t('title')]))->visible(fn (Get $get) => $get('link_type') === 'page'),
             TextInput::make('url')->label('Adres')->url()->visible(fn (Get $get) => $get('link_type') === 'url'),
             Grid::make(2)->schema([
                 Toggle::make('new_tab')->label('Yeni sekmede aç'),

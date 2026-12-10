@@ -15,6 +15,11 @@ use App\Filament\Pages\Sections\WritingsSection;
 use App\Filament\Pages\SeoSettings;
 use App\Filament\Pages\SiteIdentity;
 use App\Filament\Resources\Books\EditBook;
+use App\Filament\Resources\MenuItems\ManageMenuItems;
+use App\Filament\Resources\MenuItems\MenuItemResource;
+use App\Filament\Resources\Pages\CreatePage;
+use App\Filament\Resources\Pages\EditPage;
+use App\Filament\Resources\Pages\ListPages;
 use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Resources\People\PersonResource;
 use App\Filament\Resources\Tags\TagResource;
@@ -219,6 +224,52 @@ class SectionPagesTest extends TestCase
 
         // ayrı liste menüde yok
         $this->get(WritingsSection::getUrl())->assertDontSee(TagResource::getUrl(), false)->assertDontSee('Türler ve etiketler');
+    }
+
+    public function test_extra_pages_cannot_break_the_home_page(): void
+    {
+        $this->login();
+        $home = Page::homePage();
+
+        // listede ana sayfa yok, boşken açıklama görünür
+        Livewire::test(ListPages::class)->assertCanNotSeeTableRecords([$home])->assertSee('Henüz ek sayfa yok');
+
+        // yeni sayfa her zaman standart sayfa olur, şablon seçilemez
+        Livewire::test(CreatePage::class)->assertFormFieldDoesNotExist('template')
+            ->fillForm(['title' => ['tr' => 'Künye'], 'slug' => 'kunye', 'is_published' => true])
+            ->call('create')->assertHasNoFormErrors();
+        $extra = Page::query()->where('slug', 'kunye')->firstOrFail();
+        $this->assertSame('default', $extra->template);
+        $this->assertTrue(Page::homePage()->is($home), 'ana sayfa değişmez');
+        Livewire::test(ListPages::class)->assertCanSeeTableRecords([$extra])->assertCanNotSeeTableRecords([$home]);
+
+        // ana sayfa kaydedilince şablonu, adresi ve yayın durumu korunur
+        Livewire::test(EditPage::class, ['record' => $home->getRouteKey()])
+            ->assertFormFieldDoesNotExist('template')->assertFormFieldHidden('is_published')->assertFormFieldHidden('slug')
+            ->call('save')->assertHasNoFormErrors();
+        $home->refresh();
+        $this->assertSame(['home', true], [$home->template, (bool) $home->is_published]);
+        $this->get('/')->assertOk();
+    }
+
+    public function test_appearance_is_only_for_the_super_admin(): void
+    {
+        $this->login('editor');
+        $this->get(Appearance::getUrl())->assertForbidden();
+        $this->get(WritingsSection::getUrl())->assertOk()->assertDontSee(Appearance::getUrl(), false);
+    }
+
+    public function test_menu_offers_page_links_only_when_extra_pages_exist(): void
+    {
+        $this->login();
+        $this->assertSame(['route', 'url'], array_keys(MenuItemResource::linkTypes()));
+        // zaten bir sayfaya bağlı eski kayıt seçeneğini kaybetmez
+        $this->assertArrayHasKey('page', MenuItemResource::linkTypes(new MenuItem(['link_type' => 'page'])));
+
+        Page::create(['title' => ['tr' => 'Künye'], 'slug' => 'kunye', 'is_published' => true, 'blocks' => []]);
+        $this->assertSame(['route', 'page', 'url'], array_keys(MenuItemResource::linkTypes()));
+        // menü ekranı açılır, düzenleme penceresi hatasız kurulur
+        Livewire::test(ManageMenuItems::class)->mountTableAction('edit', MenuItem::query()->firstOrFail())->assertHasNoErrors();
     }
 
     public function test_home_editor_points_to_the_section_screen(): void

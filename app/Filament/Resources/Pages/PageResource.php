@@ -12,7 +12,6 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ReplicateAction;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Navigation\NavigationItem;
@@ -33,6 +32,11 @@ class PageResource extends Resource
     {
         return request()->routeIs(static::getRouteBaseName().'.edit')
             && (string) request()->route('record') === (string) Page::homePage()?->getRouteKey();
+    }
+
+    public static function isHome(?Page $record): bool
+    {
+        return $record?->template === 'home';
     }
 
     public static function getNavigationItems(): array
@@ -64,11 +68,15 @@ class PageResource extends Resource
         return $schema->components([
             Section::make('Sayfa')->schema([
                 Localized::text('title', 'Sayfa adı', required: true),
-                Grid::make(4)->schema([
-                    TextInput::make('slug')->label('Adres (slug)')->helperText('Boş bırakılırsa otomatik oluşur.')->unique(ignoreRecord: true),
-                    Select::make('template')->label('Şablon')->options(Page::TEMPLATES)->default('default')->required(),
-                    DateTimePicker::make('published_at')->label('Yayın zamanı')->helperText('İleri tarih verirseniz o an yayına girer.'),
-                    Toggle::make('is_published')->label('Yayında')->default(true)->inline(false),
+                // şablon seçilmez: yeni sayfalar her zaman standart sayfadır, ana sayfanın şablonu değişmez
+                // (ikinci bir "ana sayfa" ya da ana sayfası olmayan site oluşamaz)
+                Grid::make(3)->schema([
+                    TextInput::make('slug')->label('Adres (slug)')->helperText('Boş bırakılırsa otomatik oluşur.')->unique(ignoreRecord: true)
+                        ->hidden(fn (?Page $record) => static::isHome($record)),
+                    DateTimePicker::make('published_at')->label('Yayın zamanı')->helperText('İleri tarih verirseniz o an yayına girer.')
+                        ->hidden(fn (?Page $record) => static::isHome($record)),
+                    Toggle::make('is_published')->label('Yayında')->default(true)->inline(false)
+                        ->hidden(fn (?Page $record) => static::isHome($record)),
                 ]),
             ]),
             Section::make('İçerik blokları')
@@ -81,12 +89,16 @@ class PageResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            // ana sayfa bu listede yok: menünün en üstündeki "Ana sayfa"dan düzenlenir
+            ->modifyQueryUsing(fn ($query) => $query->where('template', '!=', 'home'))
             ->reorderable('sort')
             ->defaultSort('sort')
+            ->emptyStateIcon('heroicon-o-document-duplicate')
+            ->emptyStateHeading('Henüz ek sayfa yok')
+            ->emptyStateDescription('Ana sayfa ve bölüm sayfaları (Portre, Kalemimden…) burada değil, menüdeki kendi başlıklarında. Buraya yalnızca sonradan eklediğiniz ayrı sayfalar gelir.')
             ->columns([
                 Localized::column('title', 'Sayfa'),
                 TextColumn::make('slug')->visibleFrom('md')->label('Adres')->prefix('/')->color('gray'),
-                TextColumn::make('template')->visibleFrom('md')->label('Şablon')->badge()->formatStateUsing(fn ($state) => Page::TEMPLATES[$state] ?? $state),
                 ToggleColumn::make('is_published')->label('Yayında'),
                 TextColumn::make('updated_at')->visibleFrom('md')->label('Güncellendi')->since()->sortable(),
             ])
@@ -94,11 +106,10 @@ class PageResource extends Resource
             ->recordUrl(fn (Page $r) => static::getUrl('edit', ['record' => $r]))
             ->recordActions([
                 Action::make('view')->label('Görüntüle')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
-                    ->url(fn (Page $r) => $r->template === 'home' ? url('/') : route('tr.page', $r->slug))->openUrlInNewTab(),
+                    ->url(fn (Page $r) => route('tr.page', $r->slug))->openUrlInNewTab(),
                 EditAction::make(),
                 ReplicateAction::make()->label('Kopyala')->beforeReplicaSaved(fn (Page $replica) => [$replica->slug = null, $replica->is_published = false]),
-                // ana sayfa kaydı silinemez: silinirse sitenin ana sayfası boş kalırdı
-                DeleteAction::make()->hidden(fn (Page $r) => $r->is(Page::homePage())),
+                DeleteAction::make(),
             ]);
     }
 

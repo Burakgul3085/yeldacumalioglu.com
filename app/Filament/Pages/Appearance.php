@@ -25,6 +25,12 @@ class Appearance extends SettingsPage
 
     protected ?string $subheading = 'Sitenin renkleri, gece / gündüz teması, kâğıt dokusu ve animasyonlar.';
 
+    /** Renkler sitenin kâğıt / varak havasını tek tıkla bozabilir: yalnızca süper yönetici. */
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->hasRole('super-admin');
+    }
+
     protected static function settingKeys(): array
     {
         return [
