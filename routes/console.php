@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\SitemapController;
 use App\Support\MailSettings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
@@ -15,7 +16,7 @@ Schedule::command('backup:run')->dailyAt('03:00')->withoutOverlapping();
 Schedule::command('backup:monitor')->dailyAt('09:00');
 
 // Site haritası önbelleği gece yenilenir.
-Schedule::call(fn () => cache()->forget('sitemap.xml'))->dailyAt('04:00')->name('sitemap-refresh');
+Schedule::call(fn () => SitemapController::forget())->dailyAt('04:00')->name('sitemap-refresh');
 
 // Süresi dolmuş önbellek kayıtları (veritabanı önbelleği bunları kendiliğinden silmez) her gece temizlenir.
 Schedule::call(function () {

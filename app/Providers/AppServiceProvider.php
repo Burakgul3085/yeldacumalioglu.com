@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Filament\Forms\WebAddress;
+use App\Http\Controllers\SitemapController;
 use App\Listeners\ProcessArchiveMedia;
 use App\Models\Imprint;
 use App\Models\MenuItem;
@@ -65,6 +66,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('contact', fn (Request $request) => Limit::perMinute(4)->by($request->ip()));
 
         Event::listen(MediaHasBeenAddedEvent::class, ProcessArchiveMedia::class);
+
+        // site haritası içerik değişince yeniden üretilir (yeni kitap / yazı / albüm hemen görünür)
+        foreach (SitemapController::MODELS as $model) {
+            $model::saved(fn () => SitemapController::forget());
+            $model::deleted(fn () => SitemapController::forget());
+        }
+        Event::listen(MediaHasBeenAddedEvent::class, fn () => SitemapController::forget());
 
         View::composer('layouts.site', function ($view) {
             $view->with([
