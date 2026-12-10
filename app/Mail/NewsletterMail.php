@@ -31,7 +31,7 @@ class NewsletterMail extends Mailable
 
     public function content(): Content
     {
-        $html = static::emailHtml((string) $this->newsletter->body);
+        $html = static::emailHtml((string) safe_html($this->newsletter->body));
         $locale = $this->subscriber?->locale ?: 'tr';
 
         return new Content(markdown: 'mail.newsletter', with: [

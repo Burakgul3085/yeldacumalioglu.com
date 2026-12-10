@@ -215,7 +215,7 @@
                                 <p class="sx-lead">{{ $c->lead }}</p>
                             @endif
                             @if ($c->detail)
-                                <div class="prose dropcap sx-prose">{!! $c->detail !!}</div>
+                                <div class="prose dropcap sx-prose">{{ safe_html($c->detail) }}</div>
                             @endif
                             @if ($c->quote)
                                 <blockquote class="st-quote">

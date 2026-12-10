@@ -15,7 +15,7 @@
         @endif
 
         <div class="wrap-narrow">
-            <div class="prose dropcap fade">{!! $post->t('body') !!}</div>
+            <div class="prose dropcap fade">{{ safe_html($post->t('body')) }}</div>
 
             <div class="ornament" aria-hidden="true">✦ ✦ ✦</div>
 

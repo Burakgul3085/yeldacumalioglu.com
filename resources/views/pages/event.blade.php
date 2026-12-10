@@ -71,7 +71,7 @@
                     @if ($desc !== '' || $event->url)
                         <div class="evp-story fade">
                             <span class="ar-orn evp-orn" aria-hidden="true"><i></i>✦<i></i></span>
-                            @if ($desc !== '')<div class="evp-prose">{!! $desc !!}</div>@endif
+                            @if ($desc !== '')<div class="evp-prose">{{ safe_html($desc) }}</div>@endif
                             @if ($event->url)
                                 <a href="{{ $event->url }}" class="btn" target="_blank" rel="noopener">{{ __('site.read_more') }} <x-arrow /></a>
                             @endif

@@ -3,7 +3,7 @@
         <div class="{{ ($data['width'] ?? 'narrow') === 'wide' ? 'wrap' : 'wrap-narrow' }}">
             <x-sec-head :heading="tr($data['heading'] ?? null)" :number="$number" />
             @if ($body)
-                <div @class(['prose', 'fade', 'dropcap' => $data['dropcap'] ?? false])>{!! $body !!}</div>
+                <div @class(['prose', 'fade', 'dropcap' => $data['dropcap'] ?? false])>{{ safe_html($body) }}</div>
             @endif
         </div>
     </section>

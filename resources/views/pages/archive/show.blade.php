@@ -81,7 +81,7 @@
                     @if ($meta !== '')<p class="ai-date"><span class="ai-dash" aria-hidden="true"></span>{{ $meta }}</p>@endif
 
                     @if ($desc !== '')
-                        <div class="ai-prose">{!! $desc !!}</div>
+                        <div class="ai-prose">{{ safe_html($desc) }}</div>
                     @endif
 
                     @if ($item->people->isNotEmpty() || $item->source || $item->credit)

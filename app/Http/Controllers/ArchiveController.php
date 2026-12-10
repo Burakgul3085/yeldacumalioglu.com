@@ -142,7 +142,7 @@ class ArchiveController extends Controller
         abort_unless(is_file($path), 404);
 
         $open = $item->isOnSite();
-        $headers = ['Cache-Control' => $open ? 'public, max-age=604800' : 'private, no-store'];
+        $headers = ['Cache-Control' => $open ? 'public, max-age=604800' : 'private, no-store'] + self::fileSecurityHeaders((string) $media->mime_type);
 
         $response = $request->boolean('download')
             ? response()->download($path, $media->file_name, $headers)
@@ -154,6 +154,20 @@ class ArchiveController extends Controller
         }
 
         return $this->viaServer($request, $response, $path) ?? $response;
+    }
+
+    /**
+     * Güvenlik: arşiv dosyası sitenin adresinden açılır; içine betik gömülebilen türler (SVG, HTML, XML…)
+     * tarayıcıda çalıştırılmaz (CSP sandbox), yalnızca güvenli türler (fotoğraf, PDF, video, ses) sayfada gösterilir.
+     */
+    public static function fileSecurityHeaders(string $mime): array
+    {
+        $mime = strtolower($mime);
+        $safe = (bool) preg_match('~^(image/(jpeg|png|webp|gif|avif|heic|heif|tiff|bmp)|application/pdf|video/|audio/)~', $mime);
+
+        return $safe
+            ? ['X-Content-Type-Options' => 'nosniff']
+            : ['X-Content-Type-Options' => 'nosniff', 'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox"];
     }
 
     /**
@@ -172,7 +186,7 @@ class ArchiveController extends Controller
 
         // dosya türü burada açıkça verilir (yoksa nginx'e text/html gider)
         $response = new Response('', 200, ['X-Accel-Redirect' => $uri, 'Content-Type' => $file->getFile()->getMimeType() ?: 'application/octet-stream']);
-        foreach (['Content-Disposition', 'Cache-Control', 'Last-Modified', 'X-Robots-Tag'] as $h) {
+        foreach (['Content-Disposition', 'Cache-Control', 'Last-Modified', 'X-Robots-Tag', 'X-Content-Type-Options', 'Content-Security-Policy'] as $h) {
             if ($file->headers->has($h)) {
                 $response->headers->set($h, $file->headers->get($h));
             }

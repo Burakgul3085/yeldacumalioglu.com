@@ -105,7 +105,7 @@
                                 <h3><a href="{{ lroute('books.show', $book->slug) }}">{{ $book->title }}</a></h3>
                                 @if (filled($book->subtitle))<p class="kw-sub">{{ $book->subtitle }}</p>@endif
                                 <span class="kw-rule" aria-hidden="true"></span>
-                                @if (filled(strip_tags((string) $desc)))<div class="kw-desc">{!! $desc !!}</div>@endif
+                                @if (filled(strip_tags((string) $desc)))<div class="kw-desc">{{ safe_html($desc) }}</div>@endif
                                 @if ($quote !== '')<blockquote class="kw-quote">{{ \Illuminate\Support\Str::limit($quote, 220) }}</blockquote>@endif
                                 <dl class="kw-meta">
                                     @if ($book->imprint)<div><dt>{{ __('site.pen_imprint') }}</dt><dd><a href="{{ lroute('imprints.show', $book->imprint->slug) }}">{{ $book->imprint->name }}</a></dd></div>@endif

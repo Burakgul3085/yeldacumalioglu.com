@@ -74,7 +74,7 @@
                 <div class="bd-text">
                     <span class="label label-gold fade">{{ __('site.book_page.about') }}</span>
                     @if ($desc)
-                        <div @class(['prose', 'dropcap', 'bd-prose', 'fade', 'is-short' => mb_strlen(trim(strip_tags((string) $desc))) < 420])>{!! $desc !!}</div>
+                        <div @class(['prose', 'dropcap', 'bd-prose', 'fade', 'is-short' => mb_strlen(trim(strip_tags((string) $desc))) < 420])>{{ safe_html($desc) }}</div>
                     @endif
                     @if ($quote !== '')
                         <figure class="bd-quote fade">

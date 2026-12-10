@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Rules\FileSizeByType;
+use Filament\Forms\Components\BaseFileUpload;
+use Illuminate\Http\UploadedFile;
 
 /**
  * Paneldeki tüm yükleme alanlarının ortak sınırları (KB).
@@ -39,6 +41,40 @@ final class Uploads
         'application/zip', 'application/x-zip-compressed',
         'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     ];
+
+    public const SVG_MESSAGE = 'SVG dosyası bu alana yüklenemez (içine kod gömülebilir). Lütfen PNG, JPG ya da WEBP kullanın.';
+
+    /** SVG mi? (türüne ya da uzantısına göre) */
+    public static function isSvg(mixed $file): bool
+    {
+        if (! $file instanceof UploadedFile) {
+            return false;
+        }
+        $mime = strtolower((string) $file->getMimeType());
+        $ext = strtolower((string) $file->getClientOriginalExtension());
+
+        return str_contains($mime, 'svg') || in_array($ext, ['svg', 'svgz'], true);
+    }
+
+    /**
+     * Güvenlik: SVG içine betik gömülebilir ve dosya sitenin adresinden açılınca o betik çalışır.
+     * SVG'yi açıkça kabul eden alan (ör. imza) dışındaki her yükleme alanında reddedilir.
+     */
+    public static function rejectSvgRule(BaseFileUpload $component): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail) use ($component) {
+            if (in_array('image/svg+xml', (array) $component->getAcceptedFileTypes(), true)) {
+                return;
+            }
+            foreach (is_array($value) ? $value : [$value] as $file) {
+                if (self::isSvg($file)) {
+                    $fail(self::SVG_MESSAGE);
+
+                    return;
+                }
+            }
+        };
+    }
 
     /** Dosya türüne göre sınır (KB). */
     public static function limitFor(string $mime): int

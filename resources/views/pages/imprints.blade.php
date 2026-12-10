@@ -94,7 +94,7 @@
 
                     <div class="ix-body fade">
                         @if ($h->desc)
-                            <div class="ix-desc">{!! $h->desc !!}</div>
+                            <div class="ix-desc">{{ safe_html($h->desc) }}</div>
                         @endif
                         <div class="ix-meta">
                             <span class="ix-go"><span>{{ __('site.visit_imprint') }}</span><x-arrow /></span>

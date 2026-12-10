@@ -30,7 +30,7 @@
                 </p>
                 <span class="ar-orn ab-orn fade" aria-hidden="true"><i></i>✦<i></i></span>
                 @if ($desc !== '')
-                    <div class="ab-story fade">{!! $desc !!}</div>
+                    <div class="ab-story fade">{{ safe_html($desc) }}</div>
                 @endif
                 @if ($album->visibility !== 'public')
                     <p class="ar-note fade">{{ $album->visibility === 'private' ? __('site.archive_page.album_private') : __('site.archive_page.album_unlisted') }}</p>

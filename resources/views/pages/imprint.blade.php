@@ -36,7 +36,7 @@
                     </ul>
                 @endif
                 @if ($desc)
-                    <div class="id-lede fade">{!! $desc !!}</div>
+                    <div class="id-lede fade">{{ safe_html($desc) }}</div>
                 @endif
 
                 <dl class="id-facts fade">
@@ -159,7 +159,7 @@
                 </aside>
                 <div>
                     <span class="label label-gold">{{ __('site.imprint_page.story_label') }}</span>
-                    <div class="prose dropcap id-prose fade">{!! $story !!}</div>
+                    <div class="prose dropcap id-prose fade">{{ safe_html($story) }}</div>
                 </div>
             </div>
         </section>

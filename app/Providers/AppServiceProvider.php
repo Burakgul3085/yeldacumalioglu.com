@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -32,6 +33,15 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Güvenlik: canlıda bütün bağlantılar (e-postalar, şifre sıfırlama, site haritası) yalnızca .env'deki
+        // APP_URL'den üretilir; isteğin başlıklarıyla başka bir alan adına çevrilemez.
+        if ($this->app->isProduction() && filled($root = config('app.url'))) {
+            URL::forceRootUrl($root);
+            if (str_starts_with($root, 'https://')) {
+                URL::forceScheme('https');
+            }
+        }
+
         // panelde web adresi alanları: https:// yazılmasa da kabul edilir (alandan çıkınca eklenir)
         WebAddress::register();
 
@@ -47,6 +57,8 @@ class AppServiceProvider extends ServiceProvider
             // çok dosyalı alanlarda dosyalar aynı anda en fazla 3'er gönderilir: onlarca büyük
             // dosya sunucuyu tıkayıp yüklemeleri yarıda kesmesin
             ->maxParallelUploads(3)
+            // Güvenlik: SVG içine kod gömülebilir; yalnızca SVG'yi açıkça kabul eden alan (imza) alır
+            ->rule(fn (FileUpload $component) => Uploads::rejectSvgRule($component))
             ->hint(Uploads::imageHint()));
 
         // metin editörlerinde "dosya ekle" ile görsel eklenebilir (varsayılan 12 MB yerine 30 MB)

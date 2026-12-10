@@ -68,7 +68,7 @@
                         <div data-panel id="panel-{{ $m->id }}" role="tabpanel" aria-labelledby="spine-{{ $m->id }}" @if ($i) hidden @endif>
                             <span class="label label-gold">No. {{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }} @if ($m->t('tagline')) · {{ $m->t('tagline') }} @endif</span>
                             <h3>{{ $m->name }}</h3>
-                            <div class="desc">{!! $m->t('description') !!}</div>
+                            <div class="desc">{{ safe_html($m->t('description')) }}</div>
                             <div class="meta-row">
                                 @if ($m->founded_year)
                                     <div><span class="label">{{ __('site.founded') }}</span><b>{{ $m->founded_year }}</b></div>

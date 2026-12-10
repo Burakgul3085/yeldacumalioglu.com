@@ -290,7 +290,7 @@ class SiteController extends Controller
         $custom = trim((string) tr(setting("legal.{$type}")));
         $plain = trim(preg_replace('/\s+/u', ' ', strip_tags($custom)));
         $useCustom = $plain !== '' && ! in_array($plain, self::LEGAL_PLACEHOLDERS, true);
-        $body = $useCustom ? $custom : view('legal.'.$type.'-'.(view()->exists("legal.{$type}-{$locale}") ? $locale : 'tr'), $vars)->render();
+        $body = $useCustom ? (string) safe_html($custom) : view('legal.'.$type.'-'.(view()->exists("legal.{$type}-{$locale}") ? $locale : 'tr'), $vars)->render();
 
         // içindekiler: her ana başlık (h2) bir madde; kimliği olmayanlara kimlik verilir
         $toc = [];

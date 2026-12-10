@@ -5,6 +5,7 @@ use App\Support\Locale;
 use App\Support\PageTexts;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 
 if (! function_exists('tr')) {
     /**
@@ -63,6 +64,20 @@ if (! function_exists('emphasis')) {
         $html = preg_replace('/\*(.+?)\*/u', "<{$tag}>$1</{$tag}>", $safe);
 
         return new HtmlString($html);
+    }
+}
+
+if (! function_exists('safe_html')) {
+    /**
+     * Güvenlik: panelde metin editörüyle yazılan HTML siteye basılmadan önce temizlenir
+     * (betik, olay öznitelikleri, javascript: bağlantıları atılır; başlık, liste, bağlantı, görsel kalır).
+     * Editör kutusu atlatılıp doğrudan zararlı HTML gönderilse de sitede çalışmaz.
+     */
+    function safe_html(mixed $html): HtmlString
+    {
+        $html = trim((string) $html);
+
+        return new HtmlString($html === '' ? '' : Str::sanitizeHtml($html));
     }
 }
 
