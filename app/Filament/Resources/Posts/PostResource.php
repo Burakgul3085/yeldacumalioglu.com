@@ -6,13 +6,11 @@ use App\Filament\Support\Localized;
 use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
 use App\Models\Post;
-use App\Models\Tag;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -70,10 +68,6 @@ class PostResource extends Resource
                     ]),
                     Section::make('Sınıflandırma')->schema([
                         TextInput::make('category')->label('Kategori')->datalist(['Deneme', 'Portre', 'Yayıncılık', 'Okuma', 'Anı']),
-                        Select::make('tags')->label('Etiketler')->relationship('tags', 'slug', fn ($query) => $query->where('type', 'post'))
-                            ->getOptionLabelFromRecordUsing(fn (Tag $t) => $t->t('name'))->multiple()->preload()
-                            ->createOptionForm([TextInput::make('name.tr')->label('Etiket')->required(), TextInput::make('name.en')->label('İngilizcesi')])
-                            ->createOptionUsing(fn (array $data) => Tag::create(['type' => 'post', 'name' => $data['name']])->id),
                     ]),
                     Section::make('İlk yayımlandığı yer')->collapsed()->schema([
                         TextInput::make('source_name')->label('Yayın organı')->placeholder('Onedio'),

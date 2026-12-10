@@ -5,9 +5,9 @@ namespace App\Filament\Resources\Books;
 use App\Filament\Support\Localized;
 use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
+use App\Filament\Support\TagField;
 use App\Models\Book;
 use App\Models\Person;
-use App\Models\Tag;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -148,11 +148,8 @@ class BookResource extends Resource
                         ColorPicker::make('cover_color')->label('Kapak rengi (kapak görseli yoksa)'),
                     ]),
                     Section::make('Türler')->schema([
-                        Select::make('tags')->hiddenLabel()->relationship('tags', 'slug', fn ($query) => $query->where('type', 'genre'))
-                            ->getOptionLabelFromRecordUsing(fn (Tag $t) => $t->t('name'))
-                            ->multiple()->preload()
-                            ->createOptionForm([TextInput::make('name.tr')->label('Tür adı')->required(), TextInput::make('name.en')->label('İngilizcesi')])
-                            ->createOptionUsing(fn (array $data) => Tag::create(['type' => 'genre', 'name' => $data['name']])->id),
+                        TagField::make('genre', 'Kitabın türleri', 'Tür adı')
+                            ->helperText('Kitap sayfasında görünür. Listede yoksa + ile ekleyin.'),
                     ]),
                 ]),
             ]),

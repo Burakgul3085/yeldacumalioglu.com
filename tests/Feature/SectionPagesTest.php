@@ -17,12 +17,14 @@ use App\Filament\Pages\SiteIdentity;
 use App\Filament\Resources\Books\EditBook;
 use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Resources\People\PersonResource;
+use App\Filament\Resources\Tags\TagResource;
 use App\Models\Book;
 use App\Models\Imprint;
 use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\Person;
 use App\Models\Setting;
+use App\Models\Tag;
 use App\Models\User;
 use Database\Seeders\ContentSeeder;
 use Database\Seeders\RoleSeeder;
@@ -192,6 +194,31 @@ class SectionPagesTest extends TestCase
         $this->assertSame('Ahmet Doğru', $person->fresh()->name);
         // ayrı kişi listesi menüde yok
         $this->get(WritingsSection::getUrl())->assertDontSee(PersonResource::getUrl(), false);
+    }
+
+    public function test_genres_are_created_and_renamed_inside_the_book_form(): void
+    {
+        $this->login();
+        $imprint = Imprint::query()->firstOrFail();
+        $book = Book::create(['imprint_id' => $imprint->id, 'title' => 'Deneme kitabı', 'slug' => 'deneme-kitabi']);
+        $genre = Tag::create(['type' => 'genre', 'name' => ['tr' => 'Romn', 'en' => 'Novl']]);
+        $other = Tag::create(['type' => 'genre', 'name' => ['tr' => 'Şiir']]);
+        $book->tags()->attach($genre);
+
+        $page = Livewire::test(EditBook::class, ['record' => $book->getRouteKey()]);
+        $page->callAction(TestAction::make('renameTags')->schemaComponent('tags'), ['items' => [['id' => $genre->id, 'tr' => 'Roman', 'en' => 'Novel']]])
+            ->assertHasNoActionErrors();
+
+        $this->assertEquals(['tr' => 'Roman', 'en' => 'Novel'], array_intersect_key($genre->fresh()->name, ['tr' => 1, 'en' => 1]));
+        $this->assertSame('Şiir', $other->fresh()->t('name'), 'seçili olmayan tür değişmez');
+
+        // yeni tür kutunun içinden eklenir
+        $page->callAction(TestAction::make('createOption')->schemaComponent('tags'), ['name' => ['tr' => 'Deneme', 'en' => 'Essay']])
+            ->assertHasNoActionErrors();
+        $this->assertTrue(Tag::query()->where('type', 'genre')->get()->contains(fn (Tag $t) => $t->t('name') === 'Deneme'));
+
+        // ayrı liste menüde yok
+        $this->get(WritingsSection::getUrl())->assertDontSee(TagResource::getUrl(), false)->assertDontSee('Türler ve etiketler');
     }
 
     public function test_home_editor_points_to_the_section_screen(): void

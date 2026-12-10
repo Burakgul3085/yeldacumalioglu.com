@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\ArchiveCollections;
 
 use App\Filament\Support\Localized;
+use App\Filament\Support\TagField;
 use App\Models\ArchiveItem;
-use App\Models\Tag;
 use App\Support\Uploads;
 use Closure;
 use Filament\Forms\Components\RichEditor;
@@ -61,10 +61,8 @@ class ArchiveItemForm
                     TextInput::make('embed_url')->label('Video bağlantısı (YouTube / Vimeo)')->url()->columnSpanFull(),
                     Select::make('people')->label('Fotoğraftaki kişiler')->relationship('people', 'name')->multiple()->preload()->searchable()
                         ->createOptionForm([TextInput::make('name')->label('Ad soyad')->required()->maxLength(120)]),
-                    Select::make('tags')->label('Etiketler')->relationship('tags', 'slug', fn ($query) => $query->where('type', 'archive'))
-                        ->getOptionLabelFromRecordUsing(fn (Tag $t) => $t->t('name'))->multiple()->preload()
-                        ->createOptionForm([TextInput::make('name.tr')->label('Etiket')->required(), TextInput::make('name.en')->label('İngilizcesi')])
-                        ->createOptionUsing(fn (array $data) => Tag::create(['type' => 'archive', 'name' => $data['name']])->id),
+                    TagField::make('archive', 'Etiketler', 'Etiket')
+                        ->helperText('Fotoğrafın sayfasında görünür. Listede yoksa + ile ekleyin.'),
                     TextInput::make('credit')->label('Fotoğraf / telif notu')->placeholder('Fotoğraf: …'),
                     TextInput::make('source')->label('Kaynak')->placeholder('Kişisel arşiv'),
                     Toggle::make('is_featured')->label('Ana sayfada öne çıkar'),

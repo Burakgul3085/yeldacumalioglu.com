@@ -34,6 +34,9 @@ class TagResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
+    /** Menüde yok: türler ve etiketler kitap / fotoğraf formlarının içinden eklenir ve adları oradan düzeltilir. */
+    protected static bool $shouldRegisterNavigation = false;
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
