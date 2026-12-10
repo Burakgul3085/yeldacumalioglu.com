@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages\Sections;
 
+use App\Filament\Forms\EmphasisInput;
 use App\Filament\Pages\SettingsPage;
 use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Support\Localized;
@@ -95,7 +96,11 @@ abstract class SectionPage extends SettingsPage
         if ($key = static::textsKey()) {
             foreach (array_keys(PageTexts::SECTIONS[$key]) as $field) {
                 foreach (array_keys(Locale::SUPPORTED) as $l) {
-                    $state['_texts'][$field][$l] = setting("pages.{$key}.{$field}.{$l}") ?: PageTexts::default($key, $field, $l);
+                    // yer tutucular (:count) bugünkü değeriyle gösterilir: kişi hiçbir işaret görmez
+                    $state['_texts'][$field][$l] = PageTexts::fill(
+                        (string) (setting("pages.{$key}.{$field}.{$l}") ?: PageTexts::default($key, $field, $l)),
+                        PageTexts::replacements($key),
+                    );
                 }
             }
         }
@@ -140,12 +145,12 @@ abstract class SectionPage extends SettingsPage
         $fields = [];
         if ($key = static::textsKey()) {
             $fields[] = Section::make('Sayfanın başlığı ve giriş cümlesi')
-                ->description('Sayfanın en üstünde büyük harflerle görünür. Vurgulanacak kelimeyi *yıldız* içine alın (italik ve renkli görünür). Bir dili boş bırakırsanız o dilin hazır metni kullanılır.')
+                ->description('Sayfanın en üstünde büyük harflerle görünür. Bir dili boş bırakırsanız o dilin hazır metni kullanılır.')
                 ->schema([
                     Localized::tabs(fn (string $l) => [
-                        TextInput::make("_texts.title.{$l}")->label('Başlık')->maxLength(80),
+                        EmphasisInput::make("_texts.title.{$l}")->label('Başlık')->maxLength(80),
                         Textarea::make("_texts.lede.{$l}")->label('Giriş cümlesi')->rows(3)->maxLength(400)
-                            ->helperText($key === 'imprints' ? ':count yazdığınız yere yayınevi sayısı gelir.' : null),
+                            ->helperText($key === 'imprints' ? 'Cümleyi değiştirmezseniz içindeki yayınevi sayısı, yayınevi eklendikçe kendiliğinden güncellenir. Değiştirirseniz sayıyı siz yazarsınız.' : null),
                     ], 'texts'),
                 ]);
         }
@@ -196,8 +201,9 @@ abstract class SectionPage extends SettingsPage
             foreach (array_keys(PageTexts::SECTIONS[$key]) as $field) {
                 foreach (array_keys(Locale::SUPPORTED) as $l) {
                     $value = trim((string) data_get($state, "_texts.{$field}.{$l}"));
-                    // hazır metinle aynıysa saklanmaz: hazır metin güncellenirse sitede de güncellenir
-                    data_set($pages, "{$key}.{$field}.{$l}", $value === '' || $value === PageTexts::default($key, $field, $l) ? null : $value);
+                    // hazır metinle aynıysa saklanmaz: hazır metin (ve içindeki yayınevi sayısı) sitede kendiliğinden güncel kalır
+                    $isDefault = in_array($value, [PageTexts::default($key, $field, $l), PageTexts::filledDefault($key, $field, $l)], true);
+                    data_set($pages, "{$key}.{$field}.{$l}", $value === '' || $isDefault ? null : $value);
                 }
             }
             Setting::put('pages', $pages);

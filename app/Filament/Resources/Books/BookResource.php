@@ -131,7 +131,7 @@ class BookResource extends Resource
                     Section::make('Satın alma bağlantıları')->schema([
                         Repeater::make('purchase_links')->hiddenLabel()->schema([
                             TextInput::make('label')->label('Mağaza')->placeholder('Destek Dükkan')->required(),
-                            TextInput::make('url')->label('Adres')->url()->required(),
+                            TextInput::make('url')->label('Adres')->webAddress()->required(),
                         ])->columns(2)->defaultItems(0)->addActionLabel('Mağaza ekle'),
                     ]),
                 ]),
@@ -140,7 +140,7 @@ class BookResource extends Resource
                         Toggle::make('is_published')->label('Sitede yayında')->default(true),
                         Toggle::make('is_featured')->label('Öne çıkan'),
                         Toggle::make('is_own')->label('Yelda Cumalıoğlu\'nun kendi kitabı')->live()->helperText('"Kalemimden" bölümünde gösterilir.'),
-                        TextInput::make('slug')->label('Adres (slug)')->unique(ignoreRecord: true),
+                        TextInput::make('slug')->label('Sayfa adresi')->helperText('Boş bırakırsanız başlıktan kendiliğinden oluşur; boşluk ve Türkçe harfler otomatik düzeltilir.')->unique(ignoreRecord: true),
                     ]),
                     Section::make('Kapak')->schema([
                         SpatieMediaLibraryFileUpload::make('cover')->label('Ön kapak')->collection('cover')->image()->imageEditor(),

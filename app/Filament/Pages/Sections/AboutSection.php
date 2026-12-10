@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages\Sections;
 
+use App\Filament\Forms\EmphasisInput;
 use App\Filament\Support\Localized;
 use App\Filament\Support\Nav;
 use App\Support\Uploads;
@@ -54,8 +55,8 @@ class AboutSection extends SectionPage
                         Textarea::make("about.intro.{$l}")->label('Giriş paragrafı')->rows(4)->maxLength(600)
                             ->placeholder('Bir yayıncının, bir yazarın ve bir kurucunun aynı hayatta buluştuğu yol…'),
                         TextInput::make("about.portrait_caption.{$l}")->label('Portre açıklaması')->maxLength(80)->placeholder('İstanbul, 2024'),
-                        TextInput::make("about.closing.{$l}")->label('Kapanış cümlesi')->maxLength(160)
-                            ->placeholder('Hikâye *sürüyor*.')->helperText('*kelime* vurgulu (italik, renkli) görünür.'),
+                        EmphasisInput::make("about.closing.{$l}")->label('Kapanış cümlesi')->maxLength(160)
+                            ->placeholder('Hikâye *sürüyor*.'),
                     ], 'about'),
                 ])->columnSpan(2),
             ]),

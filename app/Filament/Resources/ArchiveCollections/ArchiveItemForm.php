@@ -58,7 +58,7 @@ class ArchiveItemForm
 
             Section::make('Ayrıntılar (isteğe bağlı)')->collapsed()->compact()->schema([
                 Grid::make(2)->schema([
-                    TextInput::make('embed_url')->label('Video bağlantısı (YouTube / Vimeo)')->url()->columnSpanFull(),
+                    TextInput::make('embed_url')->label('Video bağlantısı (YouTube / Vimeo)')->webAddress()->columnSpanFull(),
                     Select::make('people')->label('Fotoğraftaki kişiler')->relationship('people', 'name')->multiple()->preload()->searchable()
                         ->createOptionForm([TextInput::make('name')->label('Ad soyad')->required()->maxLength(120)]),
                     TagField::make('archive', 'Etiketler', 'Etiket')
@@ -66,7 +66,7 @@ class ArchiveItemForm
                     TextInput::make('credit')->label('Fotoğraf / telif notu')->placeholder('Fotoğraf: …'),
                     TextInput::make('source')->label('Kaynak')->placeholder('Kişisel arşiv'),
                     Toggle::make('is_featured')->label('Ana sayfada öne çıkar'),
-                    TextInput::make('slug')->label('Adres (slug)')->unique(ArchiveItem::class, 'slug', ignoreRecord: true),
+                    TextInput::make('slug')->label('Sayfa adresi')->helperText('Boş bırakırsanız başlıktan kendiliğinden oluşur; boşluk ve Türkçe harfler otomatik düzeltilir.')->unique(ArchiveItem::class, 'slug', ignoreRecord: true),
                 ]),
             ]),
         ];

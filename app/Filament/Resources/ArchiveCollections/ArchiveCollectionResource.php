@@ -75,7 +75,7 @@ class ArchiveCollectionResource extends Resource
                         ? route('tr.archive.collection', ['collection' => $record->slug, 'k' => $record->share_token]) : null)
                     ->helperText('Bu bağlantıyı paylaştığınız kişi albümü ve içindeki fotoğrafları görebilir.'),
                 Section::make('Ayrıntılar (isteğe bağlı)')->collapsed()->compact()->schema([
-                    TextInput::make('slug')->label('Adres (slug)')->unique(ignoreRecord: true)
+                    TextInput::make('slug')->label('Sayfa adresi')->helperText('Boş bırakırsanız başlıktan kendiliğinden oluşur; boşluk ve Türkçe harfler otomatik düzeltilir.')->unique(ignoreRecord: true)
                         ->helperText('Boş bırakılırsa albüm adından oluşturulur.'),
                 ]),
             ]),

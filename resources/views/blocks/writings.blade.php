@@ -50,7 +50,7 @@
                 @if (filled($note) || $sign)
                     <figure class="pen-sign fade">
                         <span class="ps-orn" aria-hidden="true"><i></i>✦<i></i></span>
-                        @if (filled($note))<blockquote class="ps-note">{!! emphasis(e($note)) !!}</blockquote>@endif
+                        @if (filled($note))<blockquote class="ps-note">{{ emphasis($note) }}</blockquote>@endif
                         @if ($sign)<img class="ps-img" src="{{ $sign }}" alt="{{ __('site.footer.signature', ['name' => setting('general.site_name', 'Yelda Cumalıoğlu')]) }}" loading="lazy" decoding="async">@endif
                         <figcaption class="ps-cap">{{ tr($data['note_caption'] ?? null) ?: __('site.pen_signed') }}</figcaption>
                     </figure>

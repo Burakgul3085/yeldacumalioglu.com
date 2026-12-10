@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Imprints;
 
+use App\Filament\Forms\TextListInput;
 use App\Filament\Support\Localized;
 use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
@@ -51,9 +52,9 @@ class ImprintResource extends Resource
                     TextInput::make('name')->label('Yayınevi adı')->required()->columnSpan(2),
                     TextInput::make('short_name')->label('Kitap sırtındaki ad')->helperText('Boşsa tam ad yazılır.'),
                     TextInput::make('founded_year')->label('Kuruluş yılı'),
-                    TextInput::make('slug')->label('Adres (slug)')->unique(ignoreRecord: true),
+                    TextInput::make('slug')->label('Sayfa adresi')->helperText('Boş bırakırsanız başlıktan kendiliğinden oluşur; boşluk ve Türkçe harfler otomatik düzeltilir.')->unique(ignoreRecord: true),
                     TextInput::make('editor')->label('Genel yayın yönetmeni'),
-                    TextInput::make('website')->label('Web sitesi')->url()->columnSpan(2),
+                    TextInput::make('website')->label('Web sitesi')->webAddress()->columnSpan(2),
                 ]),
             ]),
             Section::make('Raf görünümü')->description('Ana sayfadaki kitap rafında bu yayınevinin kitap sırtı.')->schema([
@@ -70,7 +71,8 @@ class ImprintResource extends Resource
             ])->description('Ana sayfadaki 3D rafta bu yayınevinin kitabı. Kapakta yayınevi logosu görünür.'),
             Section::make('Metinler')->schema([
                 Localized::tabs(fn (string $l) => [
-                    TextInput::make("tagline.{$l}")->label('Alan / slogan')->placeholder('Edebiyat · Araştırma · Anı'),
+                    TextListInput::make("tagline.{$l}", ' · ')->label('Alanları')
+                        ->helperText('Her alanı yazıp Enter’a basın (ör. Edebiyat, Araştırma, Anı). Yayınevinin sayfasında ayrı etiketler olarak görünür.'),
                     RichEditor::make("description.{$l}")->label('Kısa tanıtım')->toolbarButtons([['bold', 'italic', 'link']]),
                     RichEditor::make("story.{$l}")->label('Yayınevinin hikâyesi (detay sayfası)'),
                 ], 'imprint'),
@@ -84,7 +86,7 @@ class ImprintResource extends Resource
             Section::make('Sosyal medya')->collapsed()->schema([
                 Repeater::make('socials')->hiddenLabel()->schema([
                     Select::make('platform')->label('Platform')->options(self::platforms())->required(),
-                    TextInput::make('url')->label('Adres')->url()->required(),
+                    TextInput::make('url')->label('Adres')->webAddress()->required(),
                 ])->columns(2)->defaultItems(0)->addActionLabel('Hesap ekle'),
             ]),
             Toggle::make('is_active')->label('Sitede göster')->default(true),

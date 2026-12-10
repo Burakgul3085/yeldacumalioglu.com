@@ -71,7 +71,7 @@ class PageResource extends Resource
                 // şablon seçilmez: yeni sayfalar her zaman standart sayfadır, ana sayfanın şablonu değişmez
                 // (ikinci bir "ana sayfa" ya da ana sayfası olmayan site oluşamaz)
                 Grid::make(3)->schema([
-                    TextInput::make('slug')->label('Adres (slug)')->helperText('Boş bırakılırsa otomatik oluşur.')->unique(ignoreRecord: true)
+                    TextInput::make('slug')->label('Sayfa adresi')->helperText('Boş bırakırsanız başlıktan kendiliğinden oluşur; boşluk ve Türkçe harfler otomatik düzeltilir.')->unique(ignoreRecord: true)
                         ->hidden(fn (?Page $record) => static::isHome($record)),
                     DateTimePicker::make('published_at')->label('Yayın zamanı')->helperText('İleri tarih verirseniz o an yayına girer.')
                         ->hidden(fn (?Page $record) => static::isHome($record)),

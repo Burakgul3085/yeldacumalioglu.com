@@ -61,7 +61,7 @@ class PostResource extends Resource
                         DateTimePicker::make('published_at')->label('Yayın tarihi')->default(now()),
                         Toggle::make('is_published')->label('Yayında')->default(true),
                         Toggle::make('is_featured')->label('Öne çıkan'),
-                        TextInput::make('slug')->label('Adres (slug)')->unique(ignoreRecord: true),
+                        TextInput::make('slug')->label('Sayfa adresi')->helperText('Boş bırakırsanız başlıktan kendiliğinden oluşur; boşluk ve Türkçe harfler otomatik düzeltilir.')->unique(ignoreRecord: true),
                     ]),
                     Section::make('Kapak')->schema([
                         SpatieMediaLibraryFileUpload::make('cover')->hiddenLabel()->collection('cover')->image()->imageEditor(),
@@ -71,7 +71,7 @@ class PostResource extends Resource
                     ]),
                     Section::make('İlk yayımlandığı yer')->collapsed()->schema([
                         TextInput::make('source_name')->label('Yayın organı')->placeholder('Onedio'),
-                        TextInput::make('source_url')->label('Adres')->url(),
+                        TextInput::make('source_url')->label('Adres')->webAddress(),
                     ]),
                 ]),
             ]),

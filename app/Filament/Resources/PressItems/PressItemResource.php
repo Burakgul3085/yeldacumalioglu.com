@@ -55,7 +55,7 @@ class PressItemResource extends Resource
                 Select::make('type')->label('Tür')->options(PressItem::TYPES)->default('interview')->required(),
                 DatePicker::make('published_on')->label('Tarih'),
                 TextInput::make('author')->label('Muhabir / programcı'),
-                TextInput::make('url')->label('Bağlantı')->url()->columnSpan(2),
+                TextInput::make('url')->label('Bağlantı')->webAddress()->columnSpan(2),
             ]),
             SpatieMediaLibraryFileUpload::make('clipping')->label('Kupür / ekran görüntüsü')->collection('clipping')->multiple()->image()->reorderable(),
             Grid::make(2)->schema([

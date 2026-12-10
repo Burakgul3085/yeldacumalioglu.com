@@ -1,6 +1,12 @@
 @php
     $motto = tr(setting('footer.motto')) ?: __('site.footer.motto');
     $sealText = tr(setting('footer.seal')) ?: __('site.footer.seal', ['name' => mb_strtoupper($siteName, 'UTF-8')]);
+    // dairede başa dönerken yazı birbirine yapışmasın: sonda ayraç yoksa eklenir (panelde kimse ayraç yazmak zorunda değil)
+    $sealText = rtrim($sealText);
+    if (! str_ends_with($sealText, '·')) {
+        $sealText .= ' ·';
+    }
+    $sealText .= ' ';
     $phone = setting('contact.phone');
     $address = tr(setting('contact.address'));
     $email = setting('contact.email');

@@ -73,7 +73,7 @@ class MenuItemResource extends Resource
             ]),
             Select::make('route_name')->label('Site bölümü')->options(MenuItem::ROUTES)->visible(fn (Get $get) => $get('link_type') === 'route'),
             Select::make('page_id')->label('Sayfa')->options(fn () => static::extraPages()->mapWithKeys(fn ($p) => [$p->id => $p->t('title')]))->visible(fn (Get $get) => $get('link_type') === 'page'),
-            TextInput::make('url')->label('Adres')->url()->visible(fn (Get $get) => $get('link_type') === 'url'),
+            TextInput::make('url')->label('Adres')->webAddress()->visible(fn (Get $get) => $get('link_type') === 'url'),
             Grid::make(2)->schema([
                 Toggle::make('new_tab')->label('Yeni sekmede aç'),
                 Toggle::make('is_active')->label('Aktif')->default(true),

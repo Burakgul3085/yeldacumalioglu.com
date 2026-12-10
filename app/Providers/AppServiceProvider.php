@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Filament\Forms\WebAddress;
 use App\Listeners\ProcessArchiveMedia;
 use App\Models\Imprint;
 use App\Models\MenuItem;
@@ -12,6 +13,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
@@ -29,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // panelde web adresi alanları: https:// yazılmasa da kabul edilir (alandan çıkınca eklenir)
+        WebAddress::register();
+
         // panelde tek şifre kuralı (kullanıcı ekranı + profil): en az 10 karakter, büyük/küçük harf ve rakam
         Password::defaults(fn () => Password::min(10)->mixedCase()->numbers());
 
@@ -55,7 +60,7 @@ class AppServiceProvider extends ServiceProvider
         // Site e-postası (Gmail) panelden ayarlanır: posta ilk kullanıldığında ve her kuyruk işinden önce
         // kayıtlı ayarlar uygulanır (şifre değişince uzun süre çalışan kuyruk işçisi de yenisini kullanır).
         $this->app->afterResolving('mail.manager', fn () => MailSettings::apply());
-        Event::listen(\Illuminate\Queue\Events\JobProcessing::class, fn () => MailSettings::apply());
+        Event::listen(JobProcessing::class, fn () => MailSettings::apply());
 
         RateLimiter::for('contact', fn (Request $request) => Limit::perMinute(4)->by($request->ip()));
 

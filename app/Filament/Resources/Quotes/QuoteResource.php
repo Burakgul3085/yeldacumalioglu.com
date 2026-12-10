@@ -2,13 +2,13 @@
 
 namespace App\Filament\Resources\Quotes;
 
+use App\Filament\Forms\EmphasisInput;
 use App\Filament\Support\Localized;
 use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
 use App\Models\Quote;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
@@ -40,8 +40,9 @@ class QuoteResource extends Resource
     {
         return $schema->components([
             Localized::tabs(fn (string $l, bool $d) => [
-                Textarea::make("text.{$l}")->label('Söz')->rows(3)->required($d)
-                    ->helperText('Altın renkte vurgulanacak kısmı *yıldız* içine alın: Benim rakibim diğer yayınevleri değil, *cehalet.*'),
+                EmphasisInput::make("text.{$l}")->label('Söz')->required($d)->multiline()->gold()
+                    ->placeholder('Benim rakibim diğer yayınevleri değil, *cehalet.*')
+                    ->hint('Vurgu: kelimeyi seçip ✦ Vurgula’ya basın (sitede altın renkte görünür)'),
             ], 'quote'),
             Grid::make(3)->schema([
                 TextInput::make('source')->label('Kaynak')->placeholder('Sabah Pazar'),

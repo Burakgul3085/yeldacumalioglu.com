@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\TimelineEntries;
 
+use App\Filament\Forms\EmphasisInput;
 use App\Filament\Support\Localized;
 use App\Filament\Support\Nav;
 use App\Filament\Support\PanelResource;
@@ -57,8 +58,8 @@ class TimelineEntryResource extends Resource
                         ->helperText('Ana sayfadaki zaman tünelinde ve Portre sayfasında giriş cümlesi olarak görünür.'),
                     RichEditor::make("detail.{$l}")->label('Uzun anlatım (Portre sayfası)')
                         ->toolbarButtons([['bold', 'italic', 'link'], ['h3', 'blockquote', 'bulletList'], ['undo', 'redo']]),
-                    Textarea::make("quote.{$l}")->label('Öne çıkan alıntı (isteğe bağlı)')->rows(2)->maxLength(300)
-                        ->helperText('Bölümün içinde büyük italik harflerle öne çıkar. *kelime* vurgulu görünür.'),
+                    EmphasisInput::make("quote.{$l}")->label('Öne çıkan alıntı (isteğe bağlı)')->maxLength(300)->multiline()
+                        ->helperText('Bölümün içinde büyük italik harflerle öne çıkar.'),
                 ], 'timeline'),
                 TextInput::make('quote_by')->label('Alıntı kime ait?')->placeholder('Yelda Cumalıoğlu, Sabah Pazar · 2015')->maxLength(120),
             ]),

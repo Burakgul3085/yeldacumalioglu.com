@@ -2,6 +2,8 @@
 
 namespace App\Filament\Support;
 
+use App\Filament\Forms\EmphasisInput;
+use App\Filament\Forms\TextListInput;
 use App\Filament\Pages\Sections\SectionPage;
 use App\Models\Quote;
 use Filament\Forms\Components\Builder;
@@ -10,7 +12,6 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
@@ -18,10 +19,11 @@ use Filament\Schemas\Components\Html;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 
 /**
  * Sayfa oluşturucu blokları. Her blok ön yüzde resources/views/blocks/{tip}.blade.php ile çizilir.
- * Başlıklarda *yıldız* arasındaki kelime italik ve vurgu renginde görünür.
+ * Başlıklarda "Vurgula" ile seçilen kelime italik ve vurgu renginde görünür (veride *yıldız* olarak saklanır).
  */
 class PageBlocks
 {
@@ -77,7 +79,9 @@ class PageBlocks
             Grid::make(3)->schema([
                 Toggle::make('hidden')->label('Bu bloğu gizle'),
                 Toggle::make('numbered')->label('Bölüm numarası göster (§ I)')->default($numbered),
-                TextInput::make('anchor')->label('Bağlantı kimliği (#)')->helperText('Ör. yayinevleri — menüden bu bölüme kaydırmak için'),
+                TextInput::make('anchor')->label('Bölümün kısa adı (isteğe bağlı)')
+                    ->helperText('Menüden doğrudan bu bölüme inmek için. Ör. yayınevleri — boşluk ve Türkçe harfler otomatik düzeltilir.')
+                    ->dehydrateStateUsing(fn (?string $state) => Str::slug((string) $state, '-', 'tr') ?: null),
             ]),
         ]);
     }
@@ -85,7 +89,7 @@ class PageBlocks
     protected static function heading(string $default = ''): Tabs
     {
         return Localized::tabs(fn (string $l) => [
-            TextInput::make("heading.{$l}")->label('Bölüm başlığı')->helperText('Vurgulanacak kelimeyi *yıldız* içine alın: Kitapların doğduğu *evler*'),
+            EmphasisInput::make("heading.{$l}")->label('Bölüm başlığı')->placeholder('Kitapların doğduğu *evler*'),
         ], 'heading');
     }
 
@@ -106,8 +110,9 @@ class PageBlocks
                     TextInput::make("line_1.{$l}")->label('Büyük başlık — 1. satır')->required($d),
                     TextInput::make("line_2.{$l}")->label('Büyük başlık — 2. satır (italik)'),
                 ]),
-                TextInput::make("roles.{$l}")->label('Unvanlar')->helperText('Virgülle ayırın: Yayıncı, Yazar, Destek Medya Grubu Kurucusu'),
-                TextInput::make("stamp.{$l}")->label('Dönen mühür yazısı')->placeholder('KİTAPLA BÜYÜYEN BİR HAYAT · 2006 ·'),
+                TextListInput::make("roles.{$l}", ', ')->label('Unvanlar')->helperText('Her unvanı yazıp Enter’a basın; sırasını sürükleyerek değiştirin. Ör. Yayıncı, Yazar'),
+                TextInput::make("stamp.{$l}")->label('Dönen mühür yazısı')->placeholder('KİTAPLA BÜYÜYEN BİR HAYAT · 2006')
+                    ->helperText('Fotoğrafın köşesindeki dönen mühürde yazılır; sonuna ayraç koymanıza gerek yok.'),
             ], 'hero'),
             Grid::make(2)->schema([
                 Select::make('quote_id')->label('Öne çıkan söz')->options(fn () => Quote::query()->orderBy('sort')->get()->mapWithKeys(fn ($q) => [$q->id => str($q->t('text'))->limit(80)]))->searchable(),
@@ -240,7 +245,7 @@ class PageBlocks
             Section::make('Yazarın notu ve imza')->description('Yazı yokken kitapların altında görünür. İmza: Site geneli › Site kimliği.')->compact()->collapsed()->schema([
                 Toggle::make('signature')->label('İmzayı göster')->default(true),
                 Localized::tabs(fn (string $l) => [
-                    Textarea::make("note.{$l}")->label('Not (isteğe bağlı)')->rows(3)->helperText('Kısa bir cümle ya da paragraf. Vurgu için *yıldız* kullanın.'),
+                    EmphasisInput::make("note.{$l}")->label('Not (isteğe bağlı)')->multiline()->helperText('Kısa bir cümle ya da paragraf.'),
                     TextInput::make("note_caption.{$l}")->label('İmzanın altındaki yazı')->placeholder($l === 'tr' ? 'Yazarın kaleminden' : "From the author's pen"),
                 ], 'note'),
             ]),

@@ -79,3 +79,28 @@
    fareyle tıklamada çerçeve yok, klavyeyle gezerken sitenin altın rengi */
 .fi-ta-content-grid .fi-ta-record-content:focus:not(:focus-visible) { outline: none; }
 .fi-ta-content-grid .fi-ta-record-content:focus-visible { outline: 2px solid #A8864A; outline-offset: 4px; border-radius: .5rem; }
+
+/* "Vurgula" düğmeli metin kutusu (App\Filament\Forms\EmphasisInput): yazan kişi yıldız işareti görmez,
+   seçtiği kelime kutuda da sitedeki gibi italik ve bordo görünür */
+.yc-emph { position: relative; display: flex; flex-direction: column; }
+.yc-emph-bar { display: flex; align-items: center; gap: .5rem; padding: .3rem .4rem; border-bottom: 1px solid rgb(0 0 0 / .06); }
+.dark .yc-emph-bar { border-bottom-color: rgb(255 255 255 / .08); }
+.yc-emph-btn { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .6rem; border-radius: .4rem;
+    font-size: .8125rem; font-weight: 500; color: rgb(87 83 78); background: transparent; transition: background-color .15s, color .15s; }
+.yc-emph-btn span { color: #A8864A; }
+.yc-emph-btn:hover { background: rgb(168 134 74 / .12); }
+.yc-emph-btn.is-on { background: rgb(168 52 59 / .1); color: #A8343B; }
+.yc-emph-btn:focus-visible { outline: 2px solid #A8864A; outline-offset: 1px; }
+.dark .yc-emph-btn { color: rgb(214 211 209); }
+.yc-emph-tip { font-size: .75rem; color: #A8343B; }
+.yc-emph-box { position: relative; }
+.yc-emph-editor, .yc-emph-ph { padding: .375rem .75rem; font-size: .875rem; line-height: 1.5rem; }
+.yc-emph-editor { min-height: 2.25rem; outline: none; white-space: pre-wrap; overflow-wrap: anywhere; color: rgb(28 25 23); }
+.dark .yc-emph-editor { color: #fff; }
+.yc-emph.is-multiline .yc-emph-editor { min-height: 4.5rem; }
+.yc-emph-editor em, .yc-emph-ph em { font-style: italic; color: #A8343B; }
+.dark .yc-emph-editor em { color: #E3A0A5; }
+.yc-emph-ph { position: absolute; inset: 0; pointer-events: none; color: rgb(168 162 158); overflow: hidden; }
+.yc-emph-ph em { color: rgb(168 162 158); }
+@media (prefers-reduced-motion: reduce) { .yc-emph-btn { transition: none; } }
+.yc-emph.is-gold .yc-emph-editor em { color: #A8864A; }

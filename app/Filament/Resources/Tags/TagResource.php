@@ -42,7 +42,7 @@ class TagResource extends Resource
         return $schema->components([
             Select::make('type')->label('Kullanım yeri')->options(Tag::TYPES)->required(),
             Localized::text('name', 'Ad', required: true),
-            TextInput::make('slug')->label('Adres (slug)'),
+            TextInput::make('slug')->label('Sayfa adresi')->helperText('Boş bırakırsanız başlıktan kendiliğinden oluşur; boşluk ve Türkçe harfler otomatik düzeltilir.'),
         ])->columns(1);
     }
 
@@ -52,7 +52,7 @@ class TagResource extends Resource
             ->columns([
                 Localized::column('name', 'Ad')->weight('bold'),
                 TextColumn::make('type')->label('Kullanım')->badge()->formatStateUsing(fn ($state) => Tag::TYPES[$state] ?? $state),
-                TextColumn::make('slug')->visibleFrom('md')->label('Slug')->color('gray'),
+                TextColumn::make('slug')->visibleFrom('md')->label('Adres')->color('gray'),
             ])
             ->filters([SelectFilter::make('type')->label('Kullanım')->options(Tag::TYPES)])
             ->recordActions([EditAction::make(), DeleteAction::make()]);

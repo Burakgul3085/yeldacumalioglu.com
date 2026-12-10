@@ -2,16 +2,20 @@
 
 namespace App\Filament\Pages\Sections;
 
+use App\Filament\Forms\EmphasisInput;
 use App\Filament\Support\Localized;
 use App\Filament\Support\Nav;
 use App\Support\MapLink;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Html;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 
 /** İletişim sayfası: adres, telefon, e-posta, saatler, harita, form konuları, form onay cümlesi, bülten başlığı. */
 class ContactSection extends SectionPage
@@ -68,15 +72,19 @@ class ContactSection extends SectionPage
                 Textarea::make("contact.hours.{$l}")->label('Görüşme saatleri (isteğe bağlı)')->rows(2)->placeholder('Hafta içi 10.00 – 18.00'),
                 TextInput::make("contact.response.{$l}")->label('Yanıt notu (isteğe bağlı)')->placeholder('Mesajlar genellikle iki iş günü içinde yanıtlanır.'),
                 Textarea::make("contact.intro.{$l}")->label('İletişim sayfası giriş metni')->rows(3),
-                TextInput::make("contact.newsletter_heading.{$l}")->label('Bülten başlığı')->placeholder('Yeni sayfalardan *haberdar* olun.'),
+                EmphasisInput::make("contact.newsletter_heading.{$l}")->label('Bülten başlığı')->placeholder('Yeni sayfalardan *haberdar* olun.'),
             ], 'contact'),
             Section::make('Form konuları')->description('Ziyaretçi konu seçer; her konu farklı e-postaya yönlendirilebilir.')->schema([
                 Repeater::make('contact.topics')->hiddenLabel()->schema([
-                    TextInput::make('key')->label('Kod')->required()->alphaDash(),
+                    // konunun iç adı kişiye sorulmaz: yeni konuda Türkçe adından üretilir, eskilerde aynen kalır
+                    // (gelen mesajlar bu ada bağlı olduğu için konu adı değişse de iç ad değişmez)
+                    Hidden::make('key')->dehydrateStateUsing(fn (?string $state, Get $get) => filled($state)
+                        ? $state
+                        : (Str::slug((string) $get('label.tr'), '_', 'tr') ?: 'konu_'.Str::lower(Str::random(6)))),
                     TextInput::make('label.tr')->label('Konu')->required(),
                     TextInput::make('label.en')->label('İngilizcesi'),
                     TextInput::make('email')->label('Yönlendirilecek e-posta')->email(),
-                ])->columns(4)->defaultItems(0)->addActionLabel('Konu ekle'),
+                ])->columns(3)->defaultItems(0)->addActionLabel('Konu ekle'),
             ]),
             Section::make('Formun onay cümlesi')->description('Formun gönder düğmesinin üstünde, KVKK metnine bağlantıyla görünür.')->schema([
                 Localized::tabs(fn (string $l) => [

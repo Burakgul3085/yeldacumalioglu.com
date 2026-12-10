@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\Imprint;
+
 /**
  * Bölüm sayfalarının büyük başlığı ve giriş cümlesi.
  *
@@ -26,6 +28,33 @@ final class PageTexts
         $locale ??= app()->getLocale();
         $custom = setting("pages.{$section}.{$field}.{$locale}");
         $text = filled($custom) ? (string) $custom : self::default($section, $field, $locale);
+
+        return self::fill($text, $replace);
+    }
+
+    /**
+     * Varsayılan metindeki yer tutucuların bugünkü değerleri (panelde metin bu değerlerle gösterilir;
+     * kişi ":count" gibi bir işaret görmez). Sitedeki değerle aynı olmalı.
+     *
+     * @return array<string, string>
+     */
+    public static function replacements(string $section): array
+    {
+        return match ($section) {
+            'imprints' => ['count' => (string) Imprint::active()->count()],
+            default => [],
+        };
+    }
+
+    /** Varsayılan metin, yer tutucuları bugünkü değerleriyle doldurulmuş (panelde gösterilen hâli). */
+    public static function filledDefault(string $section, string $field, string $locale): string
+    {
+        return self::fill(self::default($section, $field, $locale), self::replacements($section));
+    }
+
+    /** @param array<string, string> $replace */
+    public static function fill(string $text, array $replace): string
+    {
         foreach ($replace as $key => $value) {
             $text = str_replace(':'.$key, (string) $value, $text);
         }

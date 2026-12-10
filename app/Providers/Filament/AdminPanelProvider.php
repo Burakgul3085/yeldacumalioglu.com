@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\Login;
+use App\Filament\Auth\LoginCodeAuthentication;
 use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Support\Nav;
 use App\Filament\Widgets\LatestMessages;
@@ -38,9 +40,9 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('yonetim')
-            ->login(\App\Filament\Auth\Login::class)
+            ->login(Login::class)
             // girişte e-postaya 6 haneli kod (site e-postası ayarlanıp denendiyse); kod girilen tarayıcı 30 gün hatırlanır
-            ->multiFactorAuthentication([\App\Filament\Auth\LoginCodeAuthentication::make()])
+            ->multiFactorAuthentication([LoginCodeAuthentication::make()])
             ->passwordReset()
             ->profile(isSimple: false)
             ->brandName('Yelda Cumalıoğlu')
@@ -99,7 +101,7 @@ class AdminPanelProvider extends PanelProvider
             // giriş / şifre sayfaları: altın noktalardan portreli sahne ve site atmosferinde form (yalnızca oturum açılmamışken)
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => auth()->check() ? '' : Blade::render("@vite(['resources/css/admin-login.css', 'resources/js/admin-login.js'])"))
             // oturum açıkken panel düzeltmeleri (koyu tema simgesi, açık zemin logo önizlemesi)
-            ->renderHook(PanelsRenderHook::HEAD_END, fn () => auth()->check() ? Blade::render("@vite('resources/css/admin.css')") : '')
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => auth()->check() ? Blade::render("@vite(['resources/css/admin.css', 'resources/js/admin.js'])") : '')
             // SPA koruması: panel dışına (siteye) giden bir geçiş sayfa yeniden yüklenerek yapılır. Aksi halde sitenin
             // CSS'i panelin <head>'inde kalır ve geri dönünce panel bozuk görünür (yenileyince düzelirdi).
             ->renderHook(PanelsRenderHook::BODY_END, fn () => new HtmlString('<script>(function () {

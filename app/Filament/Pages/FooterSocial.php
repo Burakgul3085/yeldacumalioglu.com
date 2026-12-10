@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Forms\EmphasisInput;
 use App\Filament\Resources\Imprints\ImprintResource;
 use App\Filament\Support\Localized;
 use App\Filament\Support\Nav;
@@ -37,9 +38,10 @@ class FooterSocial extends SettingsPage
         return [
             Section::make('Alt bilgi')->schema([
                 Localized::tabs(fn (string $l) => [
-                    TextInput::make("footer.motto.{$l}")->label('Kapanış cümlesi')
-                        ->placeholder('Kitaplarla geçen bir ömrün *açık* defteri.')->helperText('*kelime* vurgulu (italik, renkli) görünür.'),
-                    TextInput::make("footer.seal.{$l}")->label('Mühür yazısı (dairesel)')->placeholder('YELDA CUMALIOĞLU KİTAPLIĞINDAN · İSTANBUL · '),
+                    EmphasisInput::make("footer.motto.{$l}")->label('Kapanış cümlesi')
+                        ->placeholder('Kitaplarla geçen bir ömrün *açık* defteri.'),
+                    TextInput::make("footer.seal.{$l}")->label('Mühür yazısı (dairesel)')->placeholder('YELDA CUMALIOĞLU KİTAPLIĞINDAN · İSTANBUL')
+                        ->helperText('Alt bilgideki dönen mühürde daire boyunca yazılır; sonuna ayraç koymanıza gerek yok.'),
                 ], 'footer'),
             ]),
             Section::make('Sosyal medya hesapları')->description('Sırayı sürükleyerek değiştirebilirsiniz.')->schema([
@@ -47,7 +49,7 @@ class FooterSocial extends SettingsPage
                     Select::make('platform')->label('Platform')->options(ImprintResource::platforms())->required(),
                     TextInput::make('label')->label('Görünen ad')->placeholder('Instagram'),
                     TextInput::make('handle')->label('Kullanıcı adı')->placeholder('@yeldac7')->helperText('Boş bırakılırsa adresten üretilir.'),
-                    TextInput::make('url')->label('Adres')->url()->required(),
+                    TextInput::make('url')->label('Adres')->webAddress()->required(),
                 ])->columns(4)->reorderable()->defaultItems(0)->addActionLabel('Hesap ekle'),
             ]),
         ];

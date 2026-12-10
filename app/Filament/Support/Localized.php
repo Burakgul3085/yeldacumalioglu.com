@@ -5,7 +5,6 @@ namespace App\Filament\Support;
 use App\Support\Locale;
 use Closure;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -61,15 +60,15 @@ class Localized
     /** Tüm içeriklerde ortak SEO bölümü */
     public static function seoSection(): Section
     {
-        return Section::make('Arama motoru (SEO)')
-            ->description('Boş bırakılırsa başlık ve özetten otomatik üretilir.')
+        return Section::make('Google’da nasıl görünsün? (isteğe bağlı)')
+            ->description('Google aramalarında ve paylaşılan bağlantılarda görünen başlık ve kısa açıklama. Boş bırakılırsa sayfanın kendi başlığı ve özetinden otomatik üretilir.')
             ->collapsed()
             ->schema([
                 static::tabs(fn (string $l) => [
-                    TextInput::make("seo.title.{$l}")->label('SEO başlığı')->maxLength(70),
-                    Textarea::make("seo.description.{$l}")->label('SEO açıklaması')->rows(2)->maxLength(170),
+                    TextInput::make("seo.title.{$l}")->label('Google’da görünen başlık')->maxLength(70),
+                    Textarea::make("seo.description.{$l}")->label('Google’da görünen kısa açıklama')->rows(2)->maxLength(170),
                 ], 'seo'),
-                FileUpload::make('seo.image')->label('Paylaşım görseli (1200×630)')->image()->disk('public')->directory('seo'),
+                FileUpload::make('seo.image')->label('Bağlantı paylaşılınca görünen görsel (yatay, en iyi 1200×630)')->image()->disk('public')->directory('seo'),
             ]);
     }
 }
