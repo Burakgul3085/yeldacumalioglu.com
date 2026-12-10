@@ -25,6 +25,9 @@ Schedule::call(function () {
     }
 })->dailyAt('04:15')->name('cache-prune');
 
+// Ajanda: zamanı gelen hatırlatıcılar ve sabah özeti (08.00) e-postayla gönderilir.
+Schedule::command('agenda:send')->everyMinute()->withoutOverlapping(10);
+
 // Eski işlem günlüğü kayıtları (1 yıldan eski) temizlenir.
 Schedule::command('activitylog:clean --days=365')->weekly();
 

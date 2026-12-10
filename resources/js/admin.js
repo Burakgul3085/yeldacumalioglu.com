@@ -280,3 +280,52 @@
         };
     };
 })();
+
+/**
+ * Ajanda: sürükle-bırak (tekrarsız kayıtlar başka güne / saate taşınır) ve
+ * haftalık görünümdeki "şimdi" çizgisinin dakikada bir ilerlemesi.
+ */
+window.ycAgenda = function ($wire) {
+    return {
+        dragging: null,
+        drag(e, id) {
+            this.dragging = id;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', String(id));
+        },
+        end() {
+            this.dragging = null;
+            this.$root.querySelectorAll('.is-drop').forEach((el) => el.classList.remove('is-drop'));
+        },
+        over(e) {
+            if (this.dragging === null) return;
+            e.dataTransfer.dropEffect = 'move';
+            e.currentTarget.classList.add('is-drop');
+        },
+        leave(e) {
+            if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('is-drop');
+        },
+        drop(e, date, hour = null) {
+            const id = this.dragging ?? parseInt(e.dataTransfer.getData('text/plain'), 10);
+            this.end();
+            if (!id) return;
+            $wire.moveEntry(id, date, hour);
+        },
+    };
+};
+
+window.ycAgendaNow = function (minutes, hourHeight) {
+    return {
+        top: (minutes / 60) * hourHeight,
+        init() {
+            const start = Date.now();
+            this.timer = setInterval(() => {
+                const m = Math.min(minutes + (Date.now() - start) / 60000, 24 * 60 - 1);
+                this.top = (m / 60) * hourHeight;
+            }, 60000);
+        },
+        destroy() {
+            clearInterval(this.timer);
+        },
+    };
+};

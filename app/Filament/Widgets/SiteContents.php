@@ -11,7 +11,7 @@ use Filament\Widgets\Widget;
  */
 class SiteContents extends Widget
 {
-    protected static ?int $sort = -2;
+    protected static ?int $sort = -1;
 
     /** Kartlar menü gibi sayfayla birlikte gelir (sonradan yüklenip kaymaz). */
     protected static bool $isLazy = false;

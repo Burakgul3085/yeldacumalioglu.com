@@ -8,6 +8,7 @@ use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Support\Nav;
 use App\Filament\Widgets\LatestMessages;
 use App\Filament\Widgets\SiteContents;
+use App\Filament\Widgets\TodayAgenda;
 use App\Filament\Widgets\Welcome;
 use App\Models\Page;
 use Filament\Facades\Filament;
@@ -83,20 +84,20 @@ class AdminPanelProvider extends PanelProvider
                 NavigationItem::make('Siteyi görüntüle')
                     ->url(fn () => url('/'), shouldOpenInNewTab: true)
                     ->icon('heroicon-o-globe-alt')
-                    ->sort(-1),
+                    ->sort(0),
                 // ana sayfanın blokları: en sık düzenlenen sayfa tek tıkla açılır
                 NavigationItem::make('Ana sayfa')
                     ->icon('heroicon-o-squares-2x2')
                     ->url(fn () => ($home = Page::homePage()) ? PageResource::getUrl('edit', ['record' => $home]) : PageResource::getUrl())
                     ->isActiveWhen(fn () => PageResource::isEditingHome())
                     ->visible(fn () => PageResource::canAccess())
-                    ->sort(0),
+                    ->sort(1),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([Dashboard::class])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([Welcome::class, SiteContents::class, LatestMessages::class])
+            ->widgets([Welcome::class, TodayAgenda::class, SiteContents::class, LatestMessages::class])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => Blade::render('<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"><style>.fi-simple-header-heading,.fi-header-heading{font-family:"Cormorant Garamond",serif;font-weight:500;letter-spacing:-.01em;font-size:2rem}</style>'))
             // giriş / şifre sayfaları: altın noktalardan portreli sahne ve site atmosferinde form (yalnızca oturum açılmamışken)
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => auth()->check() ? '' : Blade::render("@vite(['resources/css/admin-login.css', 'resources/js/admin-login.js'])"))
