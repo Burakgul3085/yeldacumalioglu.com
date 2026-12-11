@@ -6,7 +6,7 @@
     $days = (int) $today->diffInDays($start->copy()->startOfDay(), false);
     $time = $start->format('H:i') !== '00:00' ? $start->format('H:i') : null;
     $ends = $event->ends_at && $event->ends_at->format('H:i') !== '00:00' && $event->ends_at->isSameDay($start) ? $event->ends_at->format('H:i') : null;
-    $desc = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $event->t('description'))));
+    $desc = plain_text($event->t('description'));
     $mono = setting('general.monogram', 'YC');
     $tag = $href ? 'a' : 'article';
     $heading = $size === 'page' ? 'h1' : 'h3';

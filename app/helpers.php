@@ -187,3 +187,16 @@ if (! function_exists('page_text')) {
         return PageTexts::get($section, $field, $replace);
     }
 }
+
+if (! function_exists('plain_text')) {
+    /**
+     * Zengin metni tek satır düz metne çevirir. Paragraf ve satır sonları boşluk olur;
+     * böylece "cümle.</p><p>Yeni" özetlerde "cümle.Yeni" diye bitişmez.
+     */
+    function plain_text(?string $html): string
+    {
+        $html = preg_replace('~<(br|/p|/h[1-6]|/li|/blockquote|/div)\b[^>]*>~i', '$0 ', (string) $html);
+
+        return trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+    }
+}

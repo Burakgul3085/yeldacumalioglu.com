@@ -89,7 +89,7 @@
                                 $cover = $photos->first();
                                 $coverUrl = $cover ? ($cover->hasGeneratedConversion('thumb') ? $cover->getUrl('thumb') : $cover->getUrl()) : null;
                                 $place = collect([$e->venue, $e->city])->filter()->join(' · ');
-                                $text = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $e->t('description'))));
+                                $text = plain_text($e->t('description'));
                             @endphp
                             <li class="fade" style="--k: {{ $loop->index % 4 }}">
                                 <a class="evx-item" href="{{ lroute('events.show', $e->slug) }}">

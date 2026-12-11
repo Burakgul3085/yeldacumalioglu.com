@@ -66,7 +66,7 @@
                             $title = trim((string) $i->t('title'));
                             $date = $i->dateLabel();
                             $meta = collect([$date, $i->location])->filter()->join(' · ');
-                            $note = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $i->t('description'))));
+                            $note = plain_text($i->t('description'));
                             $img = $i->previewUrl('large', $token);
                             $embed = $i->embedSrc();
                             $kind = $embed ? 'video' : ($img ? 'img' : 'doc');
