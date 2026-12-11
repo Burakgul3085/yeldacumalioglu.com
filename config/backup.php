@@ -237,7 +237,8 @@ return [
         'notifiable' => Notifiable::class,
 
         'mail' => [
-            'to' => env('BACKUP_MAIL_TO', env('MAIL_FROM_ADDRESS')),
+            // boş bırakılırsa (BACKUP_MAIL_TO=) site e-posta adresine gider; boş değer yapılandırmayı bozmasın
+            'to' => env('BACKUP_MAIL_TO') ?: env('MAIL_FROM_ADDRESS', 'hello@example.com'),
 
             'from' => [
                 'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
