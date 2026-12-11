@@ -126,6 +126,8 @@ class BookResource extends Resource
                         Localized::tabs(fn (string $l) => [
                             RichEditor::make("description.{$l}")->label('Arka kapak / tanıtım yazısı'),
                             Textarea::make("excerpt.{$l}")->label('Kitaptan alıntı')->rows(3),
+                            RichEditor::make("story.{$l}")->label('Kitabın hikâyesi (kitap sayfasında uzun anlatım)')
+                                ->helperText('Kitap nasıl doğdu, neyi anlatıyor, yazar onun için ne söyledi? Ara başlık ve alıntı kullanabilirsiniz. Yalnızca kitabın kendi sayfasında, künyenin altında görünür.'),
                         ], 'book'),
                     ]),
                     Section::make('Satın alma bağlantıları')->schema([

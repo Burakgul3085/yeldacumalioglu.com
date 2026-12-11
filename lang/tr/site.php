@@ -179,6 +179,7 @@ return [
     'book_page' => [
         'reading' => 'Okuma süresi',
         'about' => 'Kitap hakkında',
+        'story' => 'Kitabın hikâyesi',
         'colophon' => 'Künye',
         'catalog' => 'Katalog fişi',
         'to_colophon' => 'Künyeye in',

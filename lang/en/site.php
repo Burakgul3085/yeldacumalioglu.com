@@ -178,6 +178,7 @@ return [
     'book_page' => [
         'reading' => 'Reading time',
         'about' => 'About the book',
+        'story' => 'The story of the book',
         'colophon' => 'Colophon',
         'catalog' => 'Catalogue card',
         'to_colophon' => 'To the colophon',

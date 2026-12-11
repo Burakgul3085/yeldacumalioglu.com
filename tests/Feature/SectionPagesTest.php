@@ -201,6 +201,28 @@ class SectionPagesTest extends TestCase
         $this->get(WritingsSection::getUrl())->assertDontSee(PersonResource::getUrl(), false);
     }
 
+    public function test_book_story_is_edited_in_the_panel_and_shown_on_the_book_page(): void
+    {
+        $this->login();
+        $book = Book::create(['title' => 'Hikâyeli kitap', 'slug' => 'hikayeli-kitap', 'is_own' => true, 'is_published' => true]);
+
+        Livewire::test(EditBook::class, ['record' => $book->getRouteKey()])
+            ->fillForm(['story' => ['tr' => '<h3>Nasıl doğdu</h3><p>Bir fotoğraftan doğdu.</p><blockquote><p>Yazarın sözü</p></blockquote>', 'en' => '<p>Born from a photograph.</p>']])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertStringContainsString('Bir fotoğraftan doğdu.', $book->fresh()->t('story', 'tr'));
+
+        $this->get(route('tr.books.show', 'hikayeli-kitap'))->assertOk()
+            ->assertSee('Kitabın hikâyesi')->assertSee('Nasıl doğdu')->assertSee('Yazarın sözü');
+        $this->get(route('en.books.show', 'hikayeli-kitap'))->assertOk()
+            ->assertSee('The story of the book')->assertSee('Born from a photograph.');
+
+        // hikâye boşsa bölüm hiç görünmez
+        $book->update(['story' => null]);
+        $this->get(route('tr.books.show', 'hikayeli-kitap'))->assertOk()->assertDontSee('Kitabın hikâyesi');
+    }
+
     public function test_genres_are_created_and_renamed_inside_the_book_form(): void
     {
         $this->login();

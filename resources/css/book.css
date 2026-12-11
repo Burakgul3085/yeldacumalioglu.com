@@ -46,6 +46,13 @@
 .bd-prose.is-short { margin-top: 26px; font-weight: 300; font-size: clamp(30px, 2.7vw, 46px); line-height: 1.3; letter-spacing: -.005em; }
 .bd-prose.is-short > p:first-of-type::first-letter { font-size: 3.1em; line-height: .8; padding-top: .04em; }
 
+/* ---------- Kitabın hikâyesi: tek sütun, okunaklı satır boyu ---------- */
+.bd-story { padding: clamp(70px, 8vw, 120px) 0; border-top: 1px solid var(--rule); }
+.bd-story-in { max-width: 820px; }
+.bd-story-prose { margin-top: 22px; font-size: clamp(19px, 1.45vw, 22px); line-height: 1.7; }
+.bd-story-prose h3 { margin-top: 1.9em; }
+.bd-story-prose blockquote { margin: 1.6em 0; }
+
 .bd-quote { position: relative; margin-top: clamp(40px, 4.4vw, 60px); padding: 34px 0 0 clamp(26px, 3vw, 44px); border-left: 1px solid var(--gold); }
 .bd-q { position: absolute; left: clamp(16px, 2vw, 30px); top: -18px; font-family: var(--serif); font-size: 120px; line-height: 1; color: var(--gold); opacity: .4; }
 .bd-quote blockquote { position: relative; font-family: var(--serif); font-style: italic; font-weight: 300; font-size: clamp(26px, 2.4vw, 38px); line-height: 1.32; }

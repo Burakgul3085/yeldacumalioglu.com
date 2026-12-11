@@ -54,6 +54,12 @@ return [
             'serve' => true, // yönetim panelinde süreli imzalı önizleme bağlantıları için
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/_arsiv-dosya',
             'visibility' => 'private',
+            // "private" yalnızca sahibine (0600/0700) açar; dönüşümleri kuyruk işçisi (deploy) yazar, dosyayı web
+            // sunucusu (www-data) okur. Grup izni ikisinin de erişmesini sağlar; başkalarına kapalı kalır.
+            'permissions' => [
+                'file' => ['public' => 0664, 'private' => 0660],
+                'dir' => ['public' => 0775, 'private' => 0770],
+            ],
             'throw' => false,
             'report' => false,
         ],

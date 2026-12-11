@@ -15,7 +15,7 @@ class Book extends Model implements HasMedia
 
     protected $guarded = ['id'];
 
-    protected array $localized = ['description', 'excerpt'];
+    protected array $localized = ['description', 'excerpt', 'story'];
 
     protected $casts = [
         'purchase_links' => 'array',

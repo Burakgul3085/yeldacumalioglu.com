@@ -8,6 +8,7 @@
     $hours = $book->page_count ? max(1, (int) round($book->page_count * 1.5 / 60)) : null;
     $desc = filled(trim(strip_tags((string) $book->t('description')))) ? $book->t('description') : null;
     $quote = trim(strip_tags((string) $book->t('excerpt')));
+    $story = filled(trim(strip_tags((string) $book->t('story')))) ? $book->t('story') : null;
     $links = collect($book->purchase_links ?? [])->filter(fn ($l) => filled($l['url'] ?? null))->values();
     $tags = $book->tags->pluck('name')->filter();
     $label = collect([$number ? __('site.writings_page.book_no', ['no' => roman($number)]) : null, $book->format])->filter()->join(' · ');
@@ -128,6 +129,16 @@
             </aside>
         </div>
     </section>
+
+    {{-- ============ Kitabın hikâyesi (uzun anlatım) ============ --}}
+    @if ($story)
+        <section class="bd-story" id="hikaye">
+            <div class="wrap bd-story-in">
+                <span class="label label-gold fade">{{ __('site.book_page.story') }}</span>
+                <div class="prose dropcap bd-story-prose fade">{{ safe_html($story) }}</div>
+            </div>
+        </section>
+    @endif
 
     {{-- ============ Sıradaki kitap(lar) ve aynı raftan ============ --}}
     @if ($prev || $next || $related->isNotEmpty())
